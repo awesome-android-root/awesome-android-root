@@ -36,7 +36,7 @@ html.dark {
 .doc-breadcrumb a { color: var(--accent); }
 
 /* Directory badges retain their colors without changing the original list layout. */
-.entry-chip { display: inline-block; margin: var(--space-1) var(--space-1) var(--space-1) 0; padding: 0 var(--space-2); border: 1px solid color-mix(in srgb, currentColor 28%, var(--border)); border-radius: var(--radius-small); font-size: var(--type-1); line-height: 1.7; font-weight: 500; vertical-align: baseline; }
+.entry-chip { display: inline-flex; align-items: center; margin: var(--space-1) var(--space-1) var(--space-1) 0; padding: 0 var(--space-2); border: 1px solid color-mix(in srgb, currentColor 28%, var(--border)); border-radius: var(--radius-small); font-size: var(--type-1); line-height: 1; font-weight: 500; vertical-align: middle; }
 .entry-chip--magisk { color: color-mix(in srgb, var(--badge-magisk) 60%, var(--text-muted)); }
 .entry-chip--kernelsu { color: color-mix(in srgb, var(--badge-kernelsu) 60%, var(--text-muted)); }
 .entry-chip--apatch { color: color-mix(in srgb, var(--badge-apatch) 60%, var(--text-muted)); }
