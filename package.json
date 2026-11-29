@@ -58,10 +58,10 @@
     "vitepress"
   ],
   "devDependencies": {
-    "@lucide/vue": "^1.81.0",
+    "@lucide/vue": "^1.83.0",
     "@types/bun": "^1.4.5",
     "@types/markdown-it": "^14.2.0",
-    "@vite-pwa/vitepress": "^2.0.5",
+    "@vite-pwa/vitepress": "^2.0.6",
     "magicast": "^0.5.5",
     "pagefind": "^1.6.0",
     "puppeteer-core": "^25.19.0",
