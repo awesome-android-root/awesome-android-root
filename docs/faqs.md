@@ -1,7 +1,7 @@
 ---
 layout: doc
 title: Android Rooting FAQ & Troubleshooting
-description: "Complete Android rooting FAQ with step-by-step solutions and emergency fixes for beginners and experts. Updated for Android 14/15."
+description: "Android rooting FAQ: choosing a root method, bootloader and partition basics, OTA updates, banking apps and Play Integrity, modules and unrooting."
 head:
   - - meta
     - property: og:title

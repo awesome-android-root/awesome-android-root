@@ -74,6 +74,9 @@ jobs:
       - name: Build documentation
         run: bun run docs:build
 
+      - name: Validate llms.txt, llms-full.txt and Markdown copies
+        run: bun run test:llms
+
       # ubuntu-latest includes Google Chrome. puppeteer-core uses that binary;
       # do not download Chromium or install its OS packages for this smoke test.
       - name: Smoke-test built search in installed Chrome
