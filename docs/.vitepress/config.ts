@@ -1,9 +1,11 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
 import { withPwa } from '@vite-pwa/vitepress'
+import { finalizeLlmsOutputs } from '../../scripts/llms-output.ts'
 import { writePageIndex } from '../../scripts/page-index.ts'
 import { buildSearchIndex } from '../../scripts/search-index.ts'
 import { markdownOptions } from './markdown/index.ts'
-import { SITE_NAME } from './site/constants.ts'
+import { SITE, SITE_NAME } from './site/constants.ts'
+import { LLMS_DESCRIPTION, LLMS_SECTIONS } from './site/llms.ts'
 import { pwa } from './site/pwa.ts'
 import { head, sitemap, transformHead } from './site/seo.ts'
 import { nav, sidebar } from './site/sidebar.ts'
@@ -17,6 +19,20 @@ export default withPwa(defineConfig<DefaultTheme.Config & { llms: { copyText: st
   base: process.env.SITE_BASE || '/',
   async buildEnd(site) {
     await buildSearchIndex(site.outDir, site.srcDir)
+    // vitepress-plugin-llms has written llms.txt, llms-full.txt and the
+    // per-page Markdown copies during the client build; fix their links and
+    // structure before the page index reads the copies.
+    const llms = await finalizeLlmsOutputs({
+      outDir: site.outDir,
+      srcDir: site.srcDir,
+      pages: site.pages,
+      base: site.site.base,
+      title: SITE_NAME,
+      description: LLMS_DESCRIPTION,
+      origin: SITE,
+      sections: LLMS_SECTIONS
+    })
+    console.log(`LLM outputs: ${llms.links} internal links rewritten in ${llms.copies} Markdown copies; llms-full.txt has ${llms.documents} documents`)
     const pages = await writePageIndex(site.outDir, site.srcDir, site.pages)
     console.log(`WebMCP page index: ${pages} pages in ${site.outDir}/page-index.json`)
   },

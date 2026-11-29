@@ -79,6 +79,40 @@ emitted by vitepress-plugin-llms (`/index.md`, `/rooting-guides.md`,
 build fails if a listed page has no Markdown copy, since WebMCP `get_page` would
 otherwise return an error.
 
+## llms-output.ts
+
+Runs from VitePress `buildEnd`, after vitepress-plugin-llms has written its
+files, and finishes the AI-readable outputs. The plugin copies each source page
+verbatim, but `x/index.md` is published at `/x.md`, so a relative link such as
+`./magisk-guide.md` in `rooting-guides/index.md` would resolve to the missing
+`/magisk-guide.md`, and clean routes (`/faqs`) would point agents at HTML.
+
+* **Markdown copies:** every internal link is resolved against its source file
+  with `check-links.ts` (`analyzeMarkdown`, `resolveLocalTarget`) and rewritten
+  to the root-relative Markdown endpoint from `page-index.ts` `pageLocations()`,
+  with `SITE_BASE`, fragments and queries kept. External, `mailto:`, `tel:`,
+  protocol-relative and fragment-only links, code and frontmatter are left
+  alone. Reference-style or ambiguous links fail the build instead of being
+  guessed. Public assets point at their published file.
+* **llms-full.txt:** rebuilt from the rewritten copies, so the bundle and the
+  per-page files always match. It opens with a title, summary, a numbered
+  document directory grouped like `llms.txt`, and an explanation of the
+  `<!-- document N of M: URL -->` / `<!-- end of document N of M -->` markers
+  around each page. Per-page frontmatter (`url`, `description`) is kept.
+
+`llms.txt` itself comes from the plugin's `customLLMsTxtTemplate`, using the
+dedicated LLM navigation in `docs/.vitepress/site/llms.ts` (`LLMS_SECTIONS`).
+That list names every page exactly once; the human sidebar in `sidebar.ts`
+repeats groups per route on purpose and is not used for `llms.txt`. A new page
+must be added to `LLMS_SECTIONS` or to `UNLISTED_PAGES` in `page-index.ts`, otherwise
+`tests/unit/llms.test.ts` fails.
+
+`bun run test:llms` (`tests/llms.spec.ts`) checks the built output without a
+server or browser: `llms.txt` lists every page and the bundle exactly once,
+`llms-full.txt` holds every page once and matches the copies, and every link in
+every Markdown copy reaches the same page, file and anchor as its source link,
+through the published Markdown URL.
+
 ## prepare-build.ts
 
 Fetches full git history when `.git/shallow` is present, because VitePress needs
@@ -113,9 +147,10 @@ run `bun install`. The repository intentionally does not track `bun.lock`.
 
 ```bash
 bun run typecheck       # native Bun checks, separate runtime environments
-bun run test            # unit tests in tests/unit (entries, links, Markdown, MCP, middleware, page index, search, SEO)
+bun run test            # unit tests in tests/unit (entries, links, LLM outputs, Markdown, MCP, middleware, page index, search, SEO)
 bun run lint            # internal links and entry lint (blocking on errors)
 bun run docs:build      # generate counts, render VitePress, then index Pagefind
+bun run test:llms       # llms.txt, llms-full.txt and Markdown copies in the build (no browser)
 bun run test:search     # two search smoke tests; uses installed Google Chrome
 bun run test:webmcp     # WebMCP integration tests; uses installed Google Chrome
 bun run check           # all of the above checks, including build/browser tests

@@ -107,6 +107,21 @@ bun run check:links
 
 External links should be authoritative and verified when relevant.
 
+### AI-readable outputs
+
+`llms.txt`, `llms-full.txt` and the per-page Markdown copies (`/faqs.md`,
+`/rooting-guides.md`) are generated during `docs:build`. Never edit them by hand.
+
+* `docs/.vitepress/site/llms.ts` (`LLMS_SECTIONS`) is the navigation for
+  `llms.txt` and the `llms-full.txt` directory. When adding, removing or moving a
+  page, list it there exactly once, or add it to `UNLISTED_PAGES` in
+  `scripts/page-index.ts`. Do not feed the human sidebar to the LLM plugin; it
+  repeats groups per route on purpose.
+* Write internal links as ordinary relative or root-relative inline links.
+  `scripts/llms-output.ts` rewrites them to published Markdown URLs. It fails
+  the build on reference-style links that need rewriting instead of guessing.
+* Keep LLM files and Markdown copies out of the sitemap.
+
 ### Titles and meta descriptions
 
 Target lengths for every page:
@@ -195,16 +210,17 @@ before completing site/search changes:
 ```bash
 bun run typecheck
 bun run test         # focused unit tests
+bun run test:llms    # llms.txt, llms-full.txt and Markdown copies of the last build
 bun run test:search  # two built-site search smoke tests; requires Google Chrome or CHROMIUM_PATH
-bun run check        # types, unit tests, lint, production build and search smoke tests
+bun run check        # types, unit tests, lint, production build, LLM output and browser tests
 ```
 
 Search uses Pagefind generated from rendered HTML. Preserve entry anchors,
 configured-base URLs, lazy loading, keyboard/focus behavior and retry recovery.
 Keep focused regression tests rather than expanding a broad browser matrix.
 
-CI runs internal links, entry lint, typecheck, unit tests, the build and browser
-search tests as blocking steps. `docs:build` also runs
+CI runs internal links, entry lint, typecheck, unit tests, the build, LLM output
+tests and browser tests as blocking steps. `docs:build` also runs
 `index:build` and generates Pagefind. See `scripts/README.md` for local search
 and validation commands. The build needs full git history
 because of `lastUpdated`.
@@ -216,6 +232,22 @@ For Cloudflare Pages, use `bun run docs:build` as the build command and
 For site configuration or theme changes, build the site and manually inspect affected behavior when practical.
 
 Build success alone does not prove factual correctness or external link validity.
+
+### Tests
+
+Add or keep a test only when it guards behavior that can regress: logic in
+`scripts/` or the theme, or a public contract such as URLs, anchors, generated
+outputs, or WebMCP tools.
+
+* Do not commit one-time checks. Verify a fix, a content string, a version
+  claim, a description, or a reported reproduction manually during the task.
+* Do not duplicate what `check:links`, `lint:entries`, typecheck or another
+  test already enforces. Extend an existing test before adding a file.
+* A new regression test must fail without the fix. Check this before
+  committing.
+* Use browser tests only for behavior that needs a real browser. Check built
+  files directly when a file is enough.
+* Remove tests for features that no longer exist.
 
 ## 8. Contributions
 

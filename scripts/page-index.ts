@@ -37,14 +37,17 @@ export function pageLocations(relativePath: string): Omit<PageIndexEntry, 'title
   return { route: `/${relativePath.replace(/\.md$/, '')}`, markdown: `/${relativePath}` }
 }
 
-/** First level-one heading outside the frontmatter and code fences. */
+/**
+ * First level-one heading outside the frontmatter and code fences, without a
+ * VitePress custom anchor such as `{#magisk-vs-kernelsu-vs-apatch}`.
+ */
 export function markdownTitle(markdown: string): string | undefined {
   const body = markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
   let inFence = false
   for (const line of body.split(/\r?\n/)) {
     if (/^\s*(```|~~~)/.test(line)) inFence = !inFence
     else if (!inFence) {
-      const title = /^#\s+(.+?)\s*$/.exec(line)?.[1]
+      const title = /^#\s+(.+?)\s*$/.exec(line)?.[1]?.replace(/\s*\{#[^}\s]+\}$/, '')
       if (title) return title
     }
   }

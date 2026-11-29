@@ -34,11 +34,61 @@ export function analyzeMarkdown(md: MarkdownRenderer, text: string, relativePath
   return { anchors, links }
 }
 
-const inside = (root: string, file: string): boolean => {
+export const inside = (root: string, file: string): boolean => {
   const path = relative(root, file)
   return path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path)
 }
 const isFile = (file: string): boolean => statSync(file, { throwIfNoEntry: false })?.isFile() === true
+
+/** External destinations (`https:`, `mailto:`, `tel:`, protocol-relative): never resolved or rewritten. */
+/** Root-relative files VitePress generates in the build output, not source or public files. */
+export const GENERATED_SITE_FILES: ReadonlySet<string> = new Set(['/sitemap.xml'])
+
+export const isExternalHref = (href: string): boolean => /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href)
+
+export interface HrefParts {
+  /** Raw path as written, without query or fragment. */
+  rawPath: string
+  /** Raw `?query`, including the `?`, or an empty string. */
+  query: string
+  /** Raw `#fragment`, including the `#`, or an empty string. */
+  hash: string
+  /** Percent-decoded path used for file lookup. */
+  path: string
+  /** Percent-decoded fragment used for anchor lookup. */
+  anchor: string
+}
+
+/** Split a local href; throws URIError on invalid percent-encoding. */
+export function splitHref(href: string): HrefParts {
+  const hashIndex = href.indexOf('#')
+  const beforeHash = hashIndex < 0 ? href : href.slice(0, hashIndex)
+  const hash = hashIndex < 0 ? '' : href.slice(hashIndex)
+  const queryIndex = beforeHash.indexOf('?')
+  const rawPath = queryIndex < 0 ? beforeHash : beforeHash.slice(0, queryIndex)
+  const query = queryIndex < 0 ? '' : beforeHash.slice(queryIndex)
+  return { rawPath, query, hash, path: decodeURIComponent(rawPath), anchor: decodeURIComponent(hash.slice(1)) }
+}
+
+/**
+ * Resolve a decoded local link path written in `source` to a source page or
+ * public asset, the way VitePress routes it: `./page.md`, `./page`,
+ * `page.html`, `./dir/` (its index.md), root-relative and base-prefixed paths.
+ */
+export function resolveLocalTarget(docs: string, path: string, source: string, base = '/'): string | undefined {
+  // Pagefind/cleanUrls and source .md links must resolve to the same page.
+  if (base !== '/' && path.startsWith(base)) path = '/' + path.slice(base.length)
+  const absolute = path.startsWith('/')
+  const stem = resolve(absolute ? docs : dirname(source), absolute ? path.slice(1) : path)
+  if (!inside(docs, stem)) return undefined
+  const clean = stem.replace(/\.html$/, '.md')
+  for (const candidate of [clean, `${clean}.md`, join(clean, 'index.md')]) {
+    if (isFile(candidate)) return candidate
+  }
+  const publicFile = resolve(docs, 'public', path.replace(/^\//, ''))
+  if (inside(join(docs, 'public'), publicFile) && isFile(publicFile)) return publicFile
+  return undefined
+}
 
 /** Check source routes/public assets; no built site, network or Python needed. */
 export async function checkLinks(docs: string, base = '/'): Promise<LinkCheckResult> {
@@ -53,20 +103,7 @@ export async function checkLinks(docs: string, base = '/'): Promise<LinkCheckRes
     }
     return analysis
   }
-  function findTarget(path: string, source: string): string | undefined {
-    // Pagefind/cleanUrls and source .md links must resolve to the same page.
-    if (base !== '/' && path.startsWith(base)) path = '/' + path.slice(base.length)
-    const absolute = path.startsWith('/')
-    const stem = resolve(absolute ? docs : dirname(source), absolute ? path.slice(1) : path)
-    if (!inside(docs, stem)) return undefined
-    const clean = stem.replace(/\.html$/, '.md')
-    for (const candidate of [clean, `${clean}.md`, join(clean, 'index.md')]) {
-      if (isFile(candidate)) return candidate
-    }
-    const publicFile = resolve(docs, 'public', path.replace(/^\//, ''))
-    if (inside(join(docs, 'public'), publicFile) && isFile(publicFile)) return publicFile
-    return undefined
-  }
+  const findTarget = (path: string, source: string) => resolveLocalTarget(docs, path, source, base)
 
   const files = readdirSync(docs, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.md') && !file.split(sep).some((part) => part.startsWith('.') || part === 'public' || part === 'node_modules'))
@@ -77,15 +114,13 @@ export async function checkLinks(docs: string, base = '/'): Promise<LinkCheckRes
     const source = join(docs, name)
     const current = analyzeFile(source)
     for (const { href, line } of current.links) {
-      if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href)) continue
+      if (isExternalHref(href)) continue
       checked++
       const location = `${name.split(sep).join('/')}:${line}`
-      const hash = href.indexOf('#')
       let path: string
       let anchor: string
       try {
-        path = decodeURIComponent((hash < 0 ? href : href.slice(0, hash)).split('?')[0])
-        anchor = hash < 0 ? '' : decodeURIComponent(href.slice(hash + 1))
+        ({ path, anchor } = splitHref(href))
       } catch {
         errors.push(`${location}: invalid URL encoding in "${href}"`)
         continue
@@ -93,7 +128,7 @@ export async function checkLinks(docs: string, base = '/'): Promise<LinkCheckRes
       // Generated by VitePress, not a source/public file. No blanket allowance
       // for /images/: typos and missing assets must fail like other local links.
       const sitePath = base !== '/' && path.startsWith(base) ? '/' + path.slice(base.length) : path
-      if (sitePath === '/sitemap.xml' && !anchor) continue
+      if (GENERATED_SITE_FILES.has(sitePath) && !anchor) continue
       const target = path ? findTarget(path, source) : source
       if (!target) {
         errors.push(`${location}: broken link "${href}"`)

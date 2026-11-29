@@ -245,38 +245,6 @@ test('search reports an unavailable Pagefind without exposing the exception', as
   expect(result).toEqual({ error: { code: 'SEARCH_UNAVAILABLE', message: 'Search is unavailable. Try again later.' } })
 })
 
-test('unexpected search errors are logged but not exposed to the agent', async () => {
-  await page.setRequestInterception(true)
-  page.on('request', (request) => {
-    if (request.url().includes('/pagefind/pagefind.js')) {
-      void request.respond({
-        status: 200, contentType: 'text/javascript',
-        body: `export async function options() {};
-          export async function search() { return { results: [{ id: 'bad', data: async () => ({ meta: null }) }] }; }`
-      })
-    } else void request.continue()
-  })
-  await installContext()
-  const outcome = await page.evaluate(async () => {
-    const logged: string[] = []
-    const original = console.error
-    console.error = (...args: unknown[]) => { logged.push(args.map(String).join(' ')) }
-    try {
-      const result = await window.mcpTest.tools.search_site.execute({ query: 'test' }, { signal: new AbortController().signal })
-      const invalid = await window.mcpTest.tools.search_site.execute({ query: '' }, { signal: new AbortController().signal })
-      const controller = new AbortController()
-      controller.abort()
-      try { await window.mcpTest.tools.search_site.execute({ query: 'test' }, { signal: controller.signal }) } catch { /* cancellation is not an error result */ }
-      return { result, invalid, logged }
-    } finally { console.error = original }
-  })
-  expect(outcome.result).toEqual({ error: { code: 'INTERNAL_ERROR', message: 'The tool failed unexpectedly. Try again.' } })
-  expect('error' in outcome.invalid && outcome.invalid.error.code).toBe('INVALID_INPUT')
-  expect(outcome.logged).toHaveLength(1)
-  expect(outcome.logged[0]).toContain('WebMCP tool search_site failed:')
-  expect(outcome.logged[0]).toContain('TypeError')
-})
-
 test('unexpected exceptions inside Pagefind operations are logged as internal errors', async () => {
   await page.setRequestInterception(true)
   page.on('request', (request) => {

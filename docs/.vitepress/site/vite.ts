@@ -1,12 +1,12 @@
 import { rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import type { DefaultTheme, UserConfig } from 'vitepress'
+import type { UserConfig } from 'vitepress'
 import type { Plugin } from 'vite'
 import llmstxt from 'vitepress-plugin-llms'
 import { UNLISTED_PAGES } from '../../../scripts/page-index.ts'
+import { LLMS_DESCRIPTION, llmsDetails, llmsSidebar, llmsTxtTemplate } from './llms.ts'
 
-const isLlmPageLink = (link: unknown): link is string =>
-  typeof link === 'string' && link.startsWith('/') && link !== '/' && !link.includes('#')
+const base = process.env.SITE_BASE || '/'
 
 const systemFontsPlugin: Plugin = {
   name: 'aar-system-fonts',
@@ -32,30 +32,17 @@ const dropAppIndexFromDist: Plugin = {
   }
 }
 
-function llmsSidebar(sidebar: DefaultTheme.Sidebar = []): DefaultTheme.Sidebar {
-  const sanitizeItems = (items: DefaultTheme.SidebarItem[] = []): DefaultTheme.SidebarItem[] => items.flatMap((item) => {
-    const nestedItems = item.items ? sanitizeItems(item.items) : undefined
-    const link = isLlmPageLink(item.link) ? item.link : undefined
-    if (!link && (!nestedItems || nestedItems.length === 0)) return []
-    const sanitized = { ...item }
-    if (typeof sanitized.text === 'string') sanitized.text = sanitized.text.replace(/<[^>]+>/g, '').trim()
-    if (link) sanitized.link = link
-    else delete sanitized.link
-    if (nestedItems) sanitized.items = nestedItems
-    else delete sanitized.items
-    return [sanitized]
-  })
-  if (Array.isArray(sidebar)) return sanitizeItems(sidebar)
-  return Object.fromEntries(Object.entries(sidebar).map(([route, value]) => [
-    route, Array.isArray(value) ? sanitizeItems(value) : { ...value, items: sanitizeItems(value.items) }
-  ]))
-}
-
 export const vite: UserConfig['vite'] = {
   plugins: [
     llmstxt({
+      // A dedicated list with each page once; the visual sidebars repeat
+      // links for navigation and would duplicate llms.txt entries.
       sidebar: llmsSidebar,
+      customLLMsTxtTemplate: llmsTxtTemplate(base),
+      customTemplateVariables: { description: LLMS_DESCRIPTION, details: llmsDetails(base) },
       excludeIndexPage: false,
+      // Safety net: a page missing from llmsSidebar still appears, under
+      // "Other", and tests/unit/llms.test.ts fails until it is listed.
       includeUnlistedPages: true,
       // Keep 404 and the maintainer-only count page out of llms.txt and
       // llms-full.txt. Their per-page Markdown copies are still emitted, so
