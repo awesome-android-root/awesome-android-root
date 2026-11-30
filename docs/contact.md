@@ -1,5 +1,5 @@
 ---
-title: Contact Awesome Android Root
+title: Contact & Support Channels
 description: Contact the Awesome Android Root project about documentation, corrections, contributions, and security reports.
 search: false
 ---

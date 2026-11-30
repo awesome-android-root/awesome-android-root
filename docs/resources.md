@@ -11,7 +11,7 @@ head:
       content: Android Rooting Resources - Complete Guide & Tools Collection
   - - meta
     - property: og:description
-      content: Ultimate collection of Android rooting resources including tools, communities, guides, and expert materials for safe device customization and root access.
+      content: Curated reference of Android rooting resources including firmware archives, flashing tools, communities, and official documentation.
   - - meta
     - property: og:image
       content: https://awesome-android-root.xyz/images/og/resources.png

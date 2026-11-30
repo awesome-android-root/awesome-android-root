@@ -169,7 +169,17 @@ adb reboot bootloader
 
 ### Step 2: Unlock Bootloader
 
-Verify the command for the exact device. For example, LineageOS documents `fastboot flashing unlock` for the Nothing Phone [(1)](https://wiki.lineageos.org/devices/Spacewar/install/) and [(2)](https://wiki.lineageos.org/devices/Pong/install/). Follow the on-device confirmation. **Unlocking wipes data.** Do not try a different unlock command as a generic fallback if it fails; check the model's instructions and eligibility.
+::: danger DATA WIPE WARNING
+Confirming `fastboot flashing unlock` **permanently erases all user data** via a factory reset. Back up everything off-device first.
+:::
+
+Verify the command for the exact device. LineageOS documents `fastboot flashing unlock` for the Nothing Phone [(1)](https://wiki.lineageos.org/devices/Spacewar/install/) and [(2)](https://wiki.lineageos.org/devices/Pong/install/), and newer Nothing Phone / CMF models use the same standard fastboot command:
+
+```bash
+fastboot flashing unlock
+```
+
+Follow the on-device Volume/Power confirmation prompt. Do not try a different unlock command as a generic fallback if it fails; check the model's instructions and eligibility.
 
 ### Step 3: Complete Setup
 
@@ -184,12 +194,12 @@ After automatic factory reset:
 
 ### Determine Correct Image
 
-The image depends on the exact phone and firmware, not the currently running Android version. For example:
+The image and low-level tooling depend on the exact Nothing or CMF model and firmware, not the currently running Android version:
 
-- **Phone (1):** community reports describe patching `boot.img`, including on [Android 15](https://github.com/broisnees/phone).
-- **Phone (2), model A065:** a [device-specific community discussion](https://xdaforums.com/t/guide-unlock-bootloader-root-with-magisk-stock-and-patched-boot-images-model-a065-eea.4605979/page-32) identifies `boot.img`, despite its Android 13 launch.
+- **Phone (1) (`Spacewar`) and Phone (2) (`Pong`):** Qualcomm Snapdragon models where Magisk patches `boot.img` (including on Nothing OS updates based on Android 15+; see [Phone (1) notes](https://github.com/broisnees/phone) and [Phone (2) A065 XDA thread](https://xdaforums.com/t/guide-unlock-bootloader-root-with-magisk-stock-and-patched-boot-images-model-a065-eea.4605979/page-32)).
+- **Newer Nothing & CMF models:** `Phone (3)` and `(3a)` series use Qualcomm Snapdragon, while `Phone (2a)` / `(2a) Plus` and `CMF Phone (1)` / `(2) Pro` use MediaTek Dimensity. Many Android 13+ launch models separate the generic ramdisk into `init_boot.img` (for Magisk / KernelSU LKM) while keeping the kernel in `boot.img` (for APatch), and unbrick procedures differ between Qualcomm EDL and MediaTek BROM/Preloader.
 
-Other Nothing/CMF models may use `init_boot` or another layout. Check the exact model, build, ramdisk image, partition and slot with [Magisk upstream](https://topjohnwu.github.io/Magisk/install.html#getting-started) and a trusted device-specific source. Magisk's Ramdisk field or the presence of a file named `init_boot.img` alone does not determine the target.
+Check the exact model, build, ramdisk image, partition, and slot with [Magisk upstream](https://topjohnwu.github.io/Magisk/install.html#getting-started) and a trusted device-specific source. Magisk's Ramdisk field or the presence of a file named `init_boot.img` alone does not determine the target.
 
 ### Method 1: Boot Image Patching
 

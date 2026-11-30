@@ -75,27 +75,6 @@ head:
   - - link
     - rel: dns-prefetch
       href: https://kernelsu-next.github.io
-  - - script
-    - type: application/ld+json
-    - |
-      {
-        "@context": "https://schema.org",
-        "@type": "TechArticle",
-        "@id": "https://awesome-android-root.xyz/rooting-guides/kernelsu-guide#article",
-        "headline": "KernelSU Root Guide: Installation, Modules & Troubleshooting",
-        "description": "KernelSU installation, GKI and LKM modes, KernelSU Next, metamodules, WebUI, app profiles and troubleshooting.",
-        "image": "https://awesome-android-root.xyz/images/og/kernelsu-guide.png",
-        "author": { "@id": "https://awesome-android-root.xyz/#organization" },
-        "publisher": { "@id": "https://awesome-android-root.xyz/#organization" },
-        "datePublished": "2025-01-12",
-        "dateModified": "2026-10-14",
-        "mainEntityOfPage": {
-          "@id": "https://awesome-android-root.xyz/rooting-guides/kernelsu-guide#webpage"
-        },
-        "articleSection": "Android Rooting Guides",
-        "inLanguage": "en-US",
-        "isAccessibleForFree": true
-      }
 ---
 
 # KernelSU Root Installation Guide
@@ -295,7 +274,7 @@ A [metamodule](https://kernelsu.org/guide/metamodule.html) provides the mounting
 |------------|----------|-------|
 | **[meta-overlayfs](https://kernelsu.org/guide/metamodule.html)** | OverlayFS + ext4 image | The reference implementation named in the KernelSU docs. Its repository has moved between owners, so follow the link in the official docs rather than an old bookmark |
 | **[Hybrid Mount](https://github.com/Hybrid-Mount/meta-hybrid_mount)** | OverlayFS + Magic Mount + VFS, per module and per path | Listed as a metamodule in the official module repository, WebUI, config via `config.toml` |
-| **[mountify](https://github.com/backslashxx/mountify)** | OverlayFS with tmpfs/ext4 sparse storage | Works on APatch and Magisk as well as KernelSU |
+| **mountify** | OverlayFS with tmpfs/ext4 sparse storage | Upstream `backslashxx/mountify` repository was removed from GitHub; check current status in the [official module repository](https://modules.kernelsu.org/) before relying on forks |
 | **[Magic Mount RS](https://github.com/Tools-cx-app/meta-magic_mount-rs)** | Magic Mount semantics | Check the project's manager and device requirements |
 | **[ZeroMount](https://github.com/Enginex0/zeromount)** | VFS path redirection, with OverlayFS and Magic Mount fallbacks | Optional SUSFS integration; the project marks it beta |
 | **[NoMount](https://github.com/maxsteeel/nomount)** | Mountless: VFS path redirection with per-app UID isolation | Requires kernel integration; check whether a prebuilt module supports your exact kernel. The newer [NoMount Suite](https://github.com/Bouteillepleine/NoMount-Suite) uses its own kernel engine and is in beta |
@@ -335,7 +314,7 @@ Browse modules at the [official module repository](https://modules.kernelsu.org/
 Modules can expose a small web interface that the Manager renders in its embedded WebView. The module places its page at `webroot/index.html` and uses KernelSU's JavaScript APIs for module actions. Treat a WebUI page like executable code from the module author: it can perform privileged actions.
 
 - Open it from the module card in the Manager, not from an arbitrary URL.
-- Standalone hosts exist for modules with WebUI support outside the Manager: [KsuWebUIStandalone](https://github.com/5ec1cff/KsuWebUIStandalone), [MMRL](https://github.com/MMRLApp/MMRL) and its portable [WebUI X](https://github.com/MMRLApp/WebUI-X-Portable) runtime.
+- Standalone hosts exist for modules with WebUI support outside the Manager: [MMRL](https://github.com/MMRLApp/MMRL), its portable [WebUI X](https://github.com/MMRLApp/WebUI-X-Portable) runtime, and the archived [KsuWebUIStandalone](https://github.com/5ec1cff/KsuWebUIStandalone) project.
 - Check the module's own documentation for the Manager or host version it expects.
 
 

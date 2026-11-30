@@ -29,27 +29,6 @@ head:
   - - meta
     - name: article:tag
       content: Play Integrity
-  - - script
-    - type: application/ld+json
-    - |
-      {
-        "@context": "https://schema.org",
-        "@type": "TechArticle",
-        "@id": "https://awesome-android-root.xyz/rooting-guides/temporary-root-solutions#article",
-        "headline": "Bootloader Mods & Temporary Root",
-        "description": "A practical comparison of Android temporary root, bootloader modification tools and their limitations.",
-        "image": "https://awesome-android-root.xyz/images/og.png",
-        "author": { "@id": "https://awesome-android-root.xyz/#organization" },
-        "publisher": { "@id": "https://awesome-android-root.xyz/#organization" },
-        "datePublished": "2026-08-07",
-        "dateModified": "2026-10-15",
-        "mainEntityOfPage": {
-          "@id": "https://awesome-android-root.xyz/rooting-guides/temporary-root-solutions#webpage"
-        },
-        "articleSection": "Android Rooting Guides",
-        "inLanguage": "en-US",
-        "isAccessibleForFree": true
-      }
 ---
 
 # Bootloader Mods & Temporary Root {#bootloader-mods-temporary-root}
@@ -103,7 +82,7 @@ Session behavior, module compatibility, persistent changes and recovery are cove
 These tools modify the MediaTek boot chain rather than the boot or init_boot partition. Kaeru injects code into LK (Little Kernel) to add fastboot commands and change boot-mode key mappings. Fenrir patches `bl2_ext` so the Preloader skips verification on supported devices and can spoof the reported lock state.
 
 - **[Kaeru](https://github.com/R0rt1z2/kaeru)** - ARMv7 payload that gets arbitrary code execution inside MediaTek LK bootloaders. It can register custom fastboot commands, remap key-combo boot modes, and remove the unlocked-bootloader boot warning. Bootloader-lock spoofing is opt-in, toggled from fastboot. `FOSS` (AGPL-3.0)
-- **[Fenrir](https://github.com/R0rt1z2/fenrir)** - Proof-of-concept exploit for a secure-boot flaw on the Nothing Phone (2a), CMF Phone 1, and a small set of other MediaTek devices. It patches `bl2_ext` so the Preloader skips verification, breaking the chain of trust from EL3 onward, and can spoof the device's reported lock state. `FOSS` (AGPL-3.0)
+- **[Fenrir](https://github.com/R0rt1z2/fenrir)** - Archived proof-of-concept exploit for a secure-boot flaw on the Nothing Phone (2a), CMF Phone 1, and a small set of other MediaTek devices. It patches `bl2_ext` so the Preloader skips verification, breaking the chain of trust from EL3 onward, and can spoof the device's reported lock state. `FOSS` (AGPL-3.0)
 
 <span id="supporting-toolchain"></span>
 

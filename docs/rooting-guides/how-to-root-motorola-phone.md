@@ -195,14 +195,10 @@ Be careful not to remove part of the unlock key when removing the junk, spaces a
 ### Step 2: Request Unlock Code
 
 1. Visit [Motorola Bootloader Unlock](https://en-us.support.motorola.com/app/standalone/bootloader/unlock-your-device-a)
-
 2. Sign in with your Motorola account
-
-3. Unlocking your device and installing your own software might cause the device to stop working, disable important features and functionality.
-
-4. Paste the string on the website and check eligibility. If eligible, follow the portal's instructions to request the unlock key.
-
-5. **Check email:** If the key does not arrive, check spam and consult Motorola support. Do not share the key publicly.
+3. Paste your scrubbed unlock data string and click **Can my device be unlocked?**
+4. Review Motorola's legal and warranty terms, accept the agreement if eligible, and click **Request Unlock Key**
+5. **Check email:** Copy the 20-character unlock key sent to your Motorola account email (check spam if delayed; never share the key publicly)
 
 ### Step 3: Save Unlock Code
 
@@ -226,6 +222,10 @@ Or hardware keys:
 3. Release at fastboot screen
 
 ### Step 2: Unlock with Code
+
+::: danger DATA WIPE & WARRANTY WARNING
+Running `fastboot oem unlock` **permanently erases all user data** and records the unlock under Motorola's warranty policy. Back up all files off-device before proceeding.
+:::
 
 ```bash
 # Verify fastboot connection
@@ -264,7 +264,7 @@ Confirm the image containing the relevant Magisk ramdisk and its destination fro
 
 **Step 1: Get stock firmware**
 
-Obtain the original firmware for the exact model, region and **installed build**, and keep a recovery copy. [Motorola Software Fix](https://en-us.support.motorola.com/app/softwarefix) can identify and restore supported phones; its Rescue workflow offers the available update, not necessarily the currently installed build, and **erases data**. A community mirror such as [Lolinet](https://mirrors.lolinet.com/firmware/moto/) is not Motorola support. Verify the source and exact build before using any file. If the matching image is unavailable, stop rather than using launch firmware or another variant.
+Obtain the original firmware for the exact model, region and **installed build**, and keep a recovery copy. [Motorola Software Fix](https://en-us.support.motorola.com/app/softwarefix) can identify and restore supported phones; its Rescue workflow offers the available update, not necessarily the currently installed build, and **erases data**. A community mirror such as [Lolinet](https://mirrors.lolinet.com/firmware/lenomola/) is not Motorola support. Verify the source and exact build before using any file. If the matching image is unavailable, stop rather than using launch firmware or another variant.
 
 **Step 2: Patch on the phone**
 

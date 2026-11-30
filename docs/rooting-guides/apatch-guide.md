@@ -89,7 +89,10 @@ APatch patches the kernel in `boot.img` and provides kernel-level root access wi
 
 ### APatch vs Other Root Solutions
 
-Use the [framework comparison](./root-framework-comparison.md) to choose an installation model. Do **not** run APatch together with Magisk or KernelSU on the same active slot; use one root stack at a time.
+Use the [framework comparison](./root-framework-comparison.md) to choose an installation model. Unlike mainline KernelSU (which targets GKI 2.0+ kernels starting at 5.10), APatch patches ARM64 kernels `3.18` through `6.12` directly when `CONFIG_KALLSYMS` is enabled, making it an option on older non-GKI kernels that lack a custom KernelSU kernel.
+
+> [!WARNING]
+> Do **not** run APatch together with Magisk or KernelSU on the same active slot. Use one root stack at a time.
 
 
 ## Compatibility and Requirements

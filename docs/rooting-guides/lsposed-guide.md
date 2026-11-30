@@ -1,14 +1,14 @@
 ---
 layout: doc
-title: Complete LSPosed Framework Guide
-description: "Master LSPosed framework - the modern Xposed implementation. Comprehensive installation guide with module management and customization."
+title: "Vector & LSPosed Framework Guide"
+description: "Install and configure Vector or legacy LSPosed on rooted Android devices with Zygisk, module scope rules, libxposed APIs, and recovery tips."
 head:
   - - meta
     - property: og:title
-      content: Complete LSPosed Framework Guide - Modern Xposed Implementation
+      content: "Vector & LSPosed Framework Guide - Xposed on Modern Android"
   - - meta
     - property: og:description
-      content: Install LSPosed framework with our comprehensive guide. Modern Xposed implementation with Zygisk integration and advanced module management.
+      content: Install and configure Vector or legacy LSPosed on rooted Android devices with Zygisk, module scope rules, and recovery tips.
   - - meta
     - property: og:image
       content: https://awesome-android-root.xyz/images/og/lsposed-guide.png
@@ -17,10 +17,10 @@ head:
       content: "@awsm_and_root"
   - - meta
     - name: twitter:title
-      content: Complete LSPosed Framework Guide
+      content: "Vector & LSPosed Framework Guide"
   - - meta
     - name: twitter:description
-      content: Modern Xposed framework implementation with LSPosed. Advanced Android customization and module management.
+      content: Install and configure Vector or legacy LSPosed with Zygisk, per-app module scopes, and bootloop recovery.
   - - meta
     - name: twitter:image
       content: https://awesome-android-root.xyz/images/og/lsposed-guide.png

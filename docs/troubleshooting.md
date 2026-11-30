@@ -460,6 +460,8 @@ Use current [SDK Platform Tools](https://developer.android.com/studio/releases/p
 | Fastboot works but flash command fails | Record the exact error; check lock state, partition name and bootloader vs userspace fastbootd |
 | Recovery has only sideload | That recovery may not offer an interactive ADB shell |
 
+**Bootloader `fastboot` vs userspace `fastbootd`:** `adb reboot bootloader` enters the hardware bootloader (used for `boot`, `init_boot`, `vendor_boot`, and unlock commands). `adb reboot fastboot` (or `fastboot reboot fastboot`) enters [userspace `fastbootd`](https://source.android.com/docs/core/ota/dynamic_partitions/implement#fastbootd) inside recovery, which is required when flashing logical partitions inside `super` (`system`, `product`, `vendor`). Flashing a dynamic partition from the hardware bootloader fails with `Partition not found`.
+
 **Windows:** install signed OEM/Google USB drivers appropriate to the device and mode. Check Device Manager while in Android, recovery and bootloader, since each may need a different driver. Do not disable driver-signature enforcement as routine advice.
 
 **Linux:** install distribution-maintained Android udev rules and configure your user's device-access group. Reconnect after applying rules. Avoid world-writable USB rules or running all ADB sessions as root.
@@ -634,21 +636,20 @@ Samsung support varies by model, region, carrier and firmware. Do not infer unlo
 
 ---
 
-### Nothing Phone (1/2/2a)
+### Nothing Phone & CMF Series {#nothing-phone-1-2-2a}
 
 **Common Issues:**
 
 1. **Official unlock supported**
-   - Enable OEM unlocking in Developer Options
-   - Standard fastboot unlock process
+   - Enable OEM unlocking in Developer Options across Phone (1/2/2a/3/3a) and CMF Phone models
+   - Standard `fastboot flashing unlock` process wipes all user data
 
-2. **Custom recovery availability**
-   - TWRP support varies by model
-   - Check XDA for latest builds
+2. **Model-specific partition and SoC differences**
+   - Phone (1) and Phone (2) patch `boot.img`; newer Android 13+ launch models (`2a`, `3`, `3a`, CMF) typically use `init_boot.img` for Magisk and `boot.img` for KernelSU/APatch
+   - Snapdragon models (`1`, `2`, `3`, `3a`) and MediaTek Dimensity models (`2a`, `2a Plus`, CMF) use different low-level unbrick tools
 
 3. **Nothing OS updates**
-   - Frequent updates may require re-patching
-   - Keep stock images for your version
+   - Incremental OTAs fail if stock partitions are modified; keep matching stock images for your exact Nothing OS build
 
 **Resources:**
 - [How to Root Nothing Phone](./rooting-guides/how-to-root-nothing-phone.md)
@@ -750,8 +751,8 @@ Samsung support varies by model, region, carrier and firmware. Do not infer unlo
    - Can manually trigger via root apps
 
 2. **I/O Scheduler**
-   - BFQ, mq-deadline, noop options
-   - Device/kernel dependent
+   - Modern blk-mq kernels expose options such as `mq-deadline`, `kyber`, `bfq`, or `none`
+   - Device and kernel dependent
 
 **Warning:** Performance tuning can affect stability and battery life. Test changes thoroughly and revert if issues occur.
 
@@ -773,10 +774,10 @@ Avoid repeatedly clearing banking-app data: this can remove device registration 
 
 | Cause | Solution |
 |:---|:---|
-| Root detection | Hide root from app |
-| Module conflict | Disable modules, identify culprit |
-| Modified system files | Restore system partition |
-| Security checks | Use root hiding modules |
+| Module or Zygisk hook conflict | Reboot with modules disabled first, then re-enable one at a time to isolate the culprit |
+| Root or mount detection | Configure Magisk DenyList, KernelSU App Profile umount, or APatch exclusion for the app |
+| Modified system or SELinux state | Remove offending system overlays or restore unmodified stock partitions |
+| Attestation / Play Integrity check | Diagnose separately via [Play Integrity and Banking Apps](#play-integrity-and-banking-apps) |
 
 **Diagnostic:**
 
@@ -851,6 +852,8 @@ Record the time of failure, reproduction steps, exact build, kernel, root manage
    # Follow the exact model's relock procedure; expect data loss.
    ```
 
+If you unroot because of banking, payment, or workplace MDM policies, see [Non-Root Alternatives](./non-root-alternatives.md) for ADB, Shizuku, DNS ad blocking, and debloating tools that work on a locked stock device.
+
 ---
 
 ## Getting Help
@@ -877,23 +880,21 @@ Logs: [Attach logcat, dmesg if available]
 
 **Good Example:**
 ```
-Device: OnePlus 9 Pro LE2125
-Firmware: OxygenOS 14.0.0.600 (Android 14)
+Device: OnePlus 12 CPH2581
+Firmware: OxygenOS 16.0.0.402 (Android 16)
 Bootloader: Unlocked
-Root: Magisk 27.0
+Root: KernelSU Next (LKM via init_boot)
 Recovery: Stock
 
-Problem: Device bootloops after installing Module X
-Steps Taken: Tried booting to recovery, can't access ADB
-Error: Stuck on OnePlus logo, no response
+Problem: Device bootloops after installing audio module
+Steps Taken: Booted Safe Mode to disable modules, confirmed clean boot
+Error: Stuck on boot animation when module is enabled
 ```
 
 ### Where to Get Help
 
-**XDA Developers**
-- Device-specific forums
-- ROM and kernel threads
-- [https://forum.xda-developers.com/](https://forum.xda-developers.com/)
+**XDA Forums**
+- Device-specific forums, ROM and kernel threads: [xdaforums.com](https://xdaforums.com/)
 
 **Reddit Communities**
 - [r/AndroidRoot](https://reddit.com/r/AndroidRoot)
@@ -901,12 +902,7 @@ Error: Stuck on OnePlus logo, no response
 - [r/LineageOS](https://reddit.com/r/LineageOS)
 - [r/Awesome_Android_Root](https://reddit.com/r/Awesome_Android_Root)
 
-**Telegram Groups**
-- @MagiskUpdates (official news)
-- @KernelSU (discussions)
-- Device-specific groups
-
-**GitHub Issues**
+**GitHub Issues (Upstream Bugs Only)**
 - Magisk: [topjohnwu/Magisk](https://github.com/topjohnwu/Magisk)
 - KernelSU: [tiann/KernelSU](https://github.com/tiann/KernelSU)
 - APatch: [bmax121/APatch](https://github.com/bmax121/APatch)
@@ -959,6 +955,7 @@ Error: Stuck on OnePlus logo, no response
 - [Backup Tools](./apps-and-modules/backup.md)
 
 **General Resources:**
+- [Non-Root Alternatives](./non-root-alternatives.md)
 - [FAQ](./faqs.md)
 - [Contributing](./contributing.md)
 - [About](./about.md)

@@ -1,14 +1,14 @@
 ---
 layout: doc
 title: Custom ROM Installation Guide
-description: "Master guide to install custom Android ROMs - LineageOS, GrapheneOS, Pixel Experience, CalyxOS. Transform your device with privacy-focused alternatives."
+description: "Step-by-step guide to installing custom Android ROMs such as LineageOS, GrapheneOS, PixelOS, and CalyxOS, including backups, recovery, and verification."
 head:
   - - meta
     - property: og:title
       content: Custom ROM Installation Guide - Android Alternatives
   - - meta
     - property: og:description
-      content: Install custom Android ROMs with our comprehensive guide covering LineageOS, GrapheneOS, Pixel Experience and privacy-focused alternatives.
+      content: Step-by-step guide to installing custom Android ROMs such as LineageOS, GrapheneOS, PixelOS, and CalyxOS, with prerequisites and recovery steps.
   - - meta
     - property: og:image
       content: https://awesome-android-root.xyz/images/og/custom-rom.png
@@ -17,7 +17,7 @@ head:
       content: Custom ROM Installation Guide - Android Alternatives
   - - meta
     - name: twitter:description
-      content: Install custom Android ROMs like LineageOS, GrapheneOS, Pixel Experience with step-by-step guide.
+      content: Install custom Android ROMs such as LineageOS, GrapheneOS, PixelOS, and CalyxOS safely with step-by-step instructions.
   - - meta
     - name: twitter:creator
       content: "@awsm_and_root"
@@ -327,7 +327,7 @@ Pixel Experience's archived manifest is not an active installation source. For [
 - Format Data (not just wipe) if switching ROM families
 - Reflash ROM + correct GApps
 - Ensure required base firmware/vendor is installed
-- Check active slot; try switching slots
+- Inspect the active slot (`fastboot getvar current-slot`), **do not** blindly switch slots (`--set-active`) across mismatched firmware/anti-rollback versions
 - Last resort: restore backup or reflash stock
 
 #### Decryption issues in recovery:
@@ -375,20 +375,20 @@ Pixel Experience's archived manifest is not an active installation source. For [
 
 - **OTA updates:**
   - Many ROMs support seamless A/B OTAs
-  - LineageOS/Pixel Experience often include an Updater app
+  - LineageOS, PixelOS, and CalyxOS include a built-in Updater app
   - If using custom recovery, ensure OTA compatibility (virtual A/B may sidestep recovery entirely)
 
 ### Community Resources
 
-- [XDA Developers](https://forum.xda-developers.com/) - device forums, guides, kernels
+- [XDA Forums](https://xdaforums.com/) - device forums, guides, kernels
 - [r/LineageOS](https://reddit.com/r/LineageOS) - user discussions
 - [GitHub Issues](https://github.com/LineageOS) - bugs and development
 - [FAQ](../faqs.md) · [Troubleshooting](../troubleshooting.md)
 - [Join Community](../about.md#community-and-contributions)
 
-Official Resources:
+Official Directories:
+- [LineageOS Devices Wiki](https://wiki.lineageos.org/devices/)
 - [CustomROMBay.org](https://customrombay.org/)
-- [Pixel Experience Telegram](https://t.me/s/pixelexperience)
 
 
 ::: tip **Custom ROM Success Tips**
