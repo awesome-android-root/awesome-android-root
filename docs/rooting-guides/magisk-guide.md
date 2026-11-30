@@ -26,7 +26,7 @@ head:
       content: https://awesome-android-root.xyz/images/og/magisk-guide.png
   - - meta
     - name: twitter:image:alt
-      content: Magisk Root Guide - Universal Systemless Rooting
+      content: Magisk Root Guide - Systemless Android Rooting
   - - meta
     - name: author
       content: Awesome Android Root Project
@@ -288,7 +288,7 @@ Recovery-based manual removal requires a compatible recovery that can mount and 
 
 ### Understanding Play Integrity
 
-Magisk does not provide built-in root hiding. Enforced DenyList reverts Magisk modifications in selected processes; it does not guarantee that an app will accept the device. Use the canonical [Play Integrity and banking-app guide](../troubleshooting.md#play-integrity-and-banking-apps) for diagnosis, limitations and optional community tools.
+Magisk does not provide built-in root hiding: **MagiskHide was removed in Magisk v24** and replaced by **Zygisk** and **DenyList** ([upstream FAQ](https://topjohnwu.github.io/Magisk/faq.html)). Enforced DenyList reverts Magisk mounts and changes in selected processes, and **Settings → Hide the Magisk app** repackages the manager under a randomized package name and stub APK to avoid basic package-name lookups, but neither alters bootloader state or guarantees passing Play Integrity. Use the canonical [Play Integrity and banking-app guide](../troubleshooting.md#play-integrity-and-banking-apps) for diagnosis, limitations, and optional community tools.
 
 ## Updates and Maintenance
 
@@ -423,7 +423,7 @@ and [tutorial](../general-guides/android-adblocking.md). The [performance module
 **Support Communities:**
 - [Reddit r/Magisk](https://www.reddit.com/r/Magisk/) - Community discussions
 - [Telegram Magisk](https://t.me/magiskapp) - Official chat
-- [XDA Device Forums](https://forum.xda-developers.com/) - Device-specific help
+- [XDA Device Forums](https://xdaforums.com/) - Device-specific help
 
 ### Getting Help
 

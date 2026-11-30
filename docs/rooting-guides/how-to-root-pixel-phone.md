@@ -157,6 +157,11 @@ adb reboot bootloader
 ```
 
 ### Step 2: Unlock
+
+::: danger DATA WIPE WARNING
+Confirming `fastboot flashing unlock` **permanently erases all user data** via a mandatory factory reset. Back up everything off-device first, and do not run `fastboot flashing unlock_critical` unless a low-level repair procedure for your exact Pixel model explicitly requires it.
+:::
+
 ```bash
 fastboot flashing unlock
 ```
@@ -219,7 +224,7 @@ fastboot devices
 fastboot getvar current-slot
 ```
 
-On standard A/B devices, unsuffixed `fastboot flash` commands for a slotted partition target the current active slot by default ([AOSP](https://source.android.com/docs/core/ota/ab/ab_implement#kernel-slot-arguments)); `fastboot getvar current-slot` reports the slot selected for the next boot. Use these examples only if that is the intended slot and the image matches its firmware. For a different slot, follow the exact-device procedure instead.
+On standard A/B devices, unsuffixed `fastboot flash` commands for a slotted partition target the current active slot by default ([AOSP](https://source.android.com/docs/core/ota/ab/ab_implement#kernel-slot-arguments)); `fastboot getvar current-slot` reports the slot selected for the next boot. Note that `boot` and `init_boot` are flashed from the hardware **bootloader** (`adb reboot bootloader`), whereas logical partitions inside `super` use userspace **`fastbootd`** (`adb reboot fastboot`). Use these examples only if the active slot is the intended slot and the image matches its firmware. For a different slot, follow the exact-device procedure instead.
 
 Run **only one** of the following commands, for the verified image and intended slot. If the target is not `boot` or `init_boot`, stop and use the [Magisk guide](./magisk-guide.md#step-3-flash-patched-image) and model-specific instructions instead.
 

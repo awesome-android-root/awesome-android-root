@@ -205,7 +205,7 @@ The newest route, and the reason SUSFS no longer forces a kernel rebuild on GKI 
   ksud susfs autoload status
   ```
   This is arm64 only. Set the fallback KMI if boot-time detection is unreliable.
-- **Other variants** The kernel modules themselves are published by [susfs4ksu-lkm](https://github.com/inforcqb/susfs4ksu-lkm).
+- **Other variants** The kernel modules themselves are published by [susfs4ksu-for-lkm](https://github.com/inforcqb/susfs4ksu-for-lkm).
 
 You still need the userspace module from the previous section: the loadable kernel module provides the kernel half, not the rules.
 
@@ -272,7 +272,7 @@ Recovery basics live in the [KernelSU Guide](./kernelsu-guide.md#troubleshooting
 | SUSFS patches and tool (upstream) | [gitlab.com/simonpunk/susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu) |
 | SUSFS for KernelSU (module) | [github.com/sidex15/susfs4ksu-module](https://github.com/sidex15/susfs4ksu-module) |
 | BRENE | [github.com/rrr333nnn333/BRENE](https://github.com/rrr333nnn333/BRENE) |
-| SUSFS LKM source | [github.com/inforcqb/susfs4ksu-lkm](https://github.com/inforcqb/susfs4ksu-lkm) |
+| SUSFS LKM source | [github.com/inforcqb/susfs4ksu-for-lkm](https://github.com/inforcqb/susfs4ksu-for-lkm) |
 | KernelSU-Next (SUSFS kernel module management) | [github.com/KernelSU-Next/KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next) |
 | Build a KernelSU kernel | [kernelsu.org/guide/how-to-build.html](https://kernelsu.org/guide/how-to-build.html) |
 

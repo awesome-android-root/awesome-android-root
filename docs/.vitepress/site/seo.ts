@@ -38,8 +38,7 @@ const ARTICLE_ROUTES = new Set([
   '/non-root-alternatives',
   '/resources',
   '/contributing',
-  '/troubleshooting',
-  '/count'
+  '/troubleshooting'
 ])
 function isArticleRoute(route: string) {
   const [section] = route.split('/').filter(Boolean)
@@ -140,9 +139,11 @@ export function transformHead({ pageData }: TransformContext): HeadConfig[] {
   const dateModified = pageData.lastUpdated
     ? new Date(pageData.lastUpdated).toISOString()
     : undefined
-  const published = pageData.frontmatter?.date
-    ? new Date(pageData.frontmatter.date)
-    : firstPublishedDate(relativePath)
+  const published = !isArticleRoute(route)
+    ? null
+    : pageData.frontmatter?.date
+      ? new Date(pageData.frontmatter.date)
+      : firstPublishedDate(relativePath)
   // Omit rather than invent a date when git history is unavailable.
   const datePublished = published && !Number.isNaN(published.getTime())
     ? published.toISOString()

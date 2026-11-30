@@ -211,7 +211,7 @@ before completing site/search changes:
 bun run typecheck
 bun run test         # focused unit tests
 bun run test:llms    # llms.txt, llms-full.txt and Markdown copies of the last build
-bun run test:search  # two built-site search smoke tests; requires Google Chrome or CHROMIUM_PATH
+bun run test:browser # built-site search, filter and WebMCP smoke tests; requires Google Chrome or CHROMIUM_PATH
 bun run check        # types, unit tests, lint, production build, LLM output and browser tests
 ```
 

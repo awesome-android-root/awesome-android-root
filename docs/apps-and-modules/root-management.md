@@ -93,7 +93,7 @@ Exploits such as **DirtyFrag (CVE-2026-43284)** and **GhostLock (CVE-2026-43499)
 > LSPosed allows you to use Xposed modules, that can modify or extend the functionality of your Android system and apps.
 
 - **[⭐ Vector](https://github.com/JingMatrix/Vector)** - Provides an LSPosed-based hooking framework with dynamic module loading. `FOSS` `[M]`
-- **[LSPosed](https://lsposed.zip)** - Provides an ART hooking framework using LSPlant and APIs compatible with the original Xposed. Runs through Riru or Zygisk. `Proprietary`
+- **[LSPosed](https://lsposed.zip)** - Actively maintained closed-source ART hooking framework supporting libxposed and legacy Xposed modules through Zygisk on Android 8.1 to 17. `Proprietary`
 - **[Vector-SR](https://github.com/byemaxx/Vector-SR)** - Improves soft-restart recovery for Vector's ART hooking framework under Magisk or KernelSU with Zygisk. Android 8.1 to 17. `FOSS` `[M]` `[K]`
 
 > [!TIP]
