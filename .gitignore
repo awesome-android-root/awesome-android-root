@@ -12,9 +12,5 @@ docs/public/count.json
 __pycache__/
 *.pyc
 
-# Bun lockfile is not tracked
-bun.lock
-
-
 # Local tooling and browser-test artifacts
 .cache/

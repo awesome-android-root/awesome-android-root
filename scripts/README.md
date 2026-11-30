@@ -143,7 +143,8 @@ bun run check:links
 ## TypeScript and validation
 
 Use the pinned Bun version in `.bun-version` and Node version in `.nvmrc`, then
-run `bun install`. The repository intentionally does not track `bun.lock`.
+run `bun install`. `bun.lock` is tracked; use `bun install --frozen-lockfile`
+when you want the install to fail instead of changing it.
 
 ```bash
 bun run typecheck       # native Bun checks, separate runtime environments
