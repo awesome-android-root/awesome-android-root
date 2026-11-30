@@ -173,6 +173,12 @@ Full package manager with Shizuku support: disable or uninstall system apps, blo
 
 [GitHub](https://github.com/MuntashirAkon/AppManager)
 
+#### BakaBlocker
+
+On-device debloater and background firewall that removes bloatware (`--user 0`) and restricts background app activity (`AppOps`) without root or a PC using its built-in Wireless Debugging Auto-Bridge. Requires Android 10+ (Android 11+ for PC-free setup).
+
+[GitLab](https://gitlab.com/YKupriyanov/BakaBlocker) | [Codeberg](https://codeberg.org/11010001101001/BakaBlocker)
+
 **Quick ADB alternative:**
 
 ```bash
