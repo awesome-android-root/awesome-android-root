@@ -222,7 +222,7 @@ Choose based on your device's kernel support, module needs, and bootloader state
 - **APatch (advanced users on ARM64 kernels 3.18 to 6.12):** Patches the kernel inside `boot.img` directly, protects access with a **SuperKey**, and supports both Android modules (APM) and kernel patch modules (KPM).
 - **Temporary root (locked bootloader on specific vulnerable builds):** Uses loaders such as DirtyFrag or GhostLock to grant in-memory root until the next full reboot; see [Temporary Root Without Unlocking](./rooting-guides/root-without-unlocking-bootloader.md).
 
-For Xposed/ART hooking on any of the three persistent frameworks, pair a single Zygisk provider with **[Vector (or LSPosed)](./rooting-guides/lsposed-guide.md)**. See the [Root Methods Comparison](#root-methods-comparison) table below and the full [Root Framework Comparison](./rooting-guides/root-framework-comparison.md) for side-by-side details.
+For Xposed/`libxposed` ART hooking on any of the three persistent frameworks, pair a single Zygisk provider with **[LSPosed (`lsposed.zip`) or open-source Vector](./rooting-guides/lsposed-guide.md)**. See the [Root Methods Comparison](#root-methods-comparison) table below and the full [Root Framework Comparison](./rooting-guides/root-framework-comparison.md) for side-by-side details.
 
 ---
 
@@ -613,11 +613,12 @@ Follow only the manufacturer/model-specific relock procedure after restoring and
 - [r/Magisk](https://reddit.com/r/Magisk) - Magisk-specific
 - [r/Awesome_Android_Root](https://reddit.com/r/Awesome_Android_Root) - This project's community
 
-**Official Project Trackers:**
+**Official Project Trackers & Releases:**
 - [Magisk GitHub](https://github.com/topjohnwu/Magisk)
 - [KernelSU GitHub](https://github.com/tiann/KernelSU)
 - [APatch GitHub](https://github.com/bmax121/APatch)
-- [Vector (LSPosed) GitHub](https://github.com/JingMatrix/Vector)
+- [LSPosed Official Site (`lsposed.org`)](https://lsposed.org/) & [Downloads (`lsposed.zip`)](https://lsposed.zip/)
+- [Vector (Open-Source LSPosed Fork) GitHub](https://github.com/JingMatrix/Vector)
 
 **When Asking for Help:**
 

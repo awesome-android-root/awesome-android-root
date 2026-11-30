@@ -262,16 +262,16 @@ There is no supported way around FRP on a device you cannot prove you own.
 
 ### Framework and Advanced Guides
 
-**Vector / LSPosed Framework**
+**LSPosed / Vector Framework**
 
-ART hooking framework for running Xposed modules on rooted devices:
+ART hooking frameworks for running Xposed and `libxposed` modules on rooted devices:
 
-- **Vector (Recommended):** [GitHub](https://github.com/JingMatrix/Vector) - Open-source (GPLv3), actively maintained for Android 8.1 through Android 17 Beta, supporting modern libxposed API 100/101/102 (`v2.2`) and legacy Xposed modules
-- **Original LSPosed (Archived):** [GitHub](https://github.com/LSPosed/LSPosed) - Legacy public releases (`v1.9.2`) covering Android 8.1 through Android 14
-- Requires one active Zygisk provider (Magisk's built-in Zygisk, or ZygiskNext / ReZygisk / NeoZygisk on KernelSU and APatch)
+- **Official LSPosed (Closed-Source 2.x):** [lsposed.zip](https://lsposed.zip/) ([lsposed.org](https://lsposed.org/)) - Actively maintained closed-source releases (`v2.2.2`) from the original LSPosed team, supporting Android 8.1 through Android 17 QPR3, `libxposed` API 101/102, and legacy Xposed modules
+- **Vector (Open-Source):** [GitHub](https://github.com/JingMatrix/Vector) - Actively maintained GPL-3.0 fork supporting Android 8.1 through Android 17 Beta, `libxposed` API 101/102 (`v2.2`), and legacy Xposed modules with auditable source code
+- Requires one active Zygisk provider (Magisk's built-in Zygisk, or ZygiskNext / ReZygisk / NeoZygisk on Magisk, KernelSU, and APatch)
 
 > [!IMPORTANT]
-> See our [Complete Vector / LSPosed Guide](./lsposed-guide.md) for current release details, Zygisk pairing, module scope configuration, and recovery steps.
+> See our [Complete LSPosed / Vector Guide](./lsposed-guide.md) for side-by-side differences between `lsposed.zip` (closed-source) and Vector (open-source), API compatibility, installation, and module scope configuration.
 
 **Custom ROM Installation**
 
