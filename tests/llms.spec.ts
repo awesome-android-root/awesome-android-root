@@ -9,7 +9,6 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { createMarkdownRenderer } from 'vitepress'
 import type { MarkdownRenderer } from 'vitepress'
-import { markdownOptions } from '../docs/.vitepress/markdown/index.ts'
 import { LLMS_DESCRIPTION, LLMS_SECTIONS } from '../docs/.vitepress/site/llms.ts'
 import { analyzeMarkdown, isExternalHref, resolveLocalTarget, splitHref } from '../scripts/check-links.ts'
 import { documentEnd, documentStart, withBase } from '../scripts/llms-output.ts'
@@ -35,7 +34,7 @@ const markdownUrls = LISTED.map((entry) => withBase(base, entry.markdown))
 const pageByMarkdown = new Map(SOURCE_PAGES.map((page) => [withBase(base, pageLocations(page).markdown), page]))
 
 let md: MarkdownRenderer
-beforeAll(async () => { md = await createMarkdownRenderer(DOCS, markdownOptions, base) })
+beforeAll(async () => { md = await createMarkdownRenderer(DOCS, {}, base) })
 
 describe('llms.txt', () => {
   const text = read('llms.txt')

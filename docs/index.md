@@ -54,7 +54,7 @@ hero:
   image:
     light: /images/logo.svg
     dark: /images/logo_dark.svg
-    alt: Awesome Android Root - Ultimate Rooting Hub Logo
+    alt: Awesome Android Root Logo
   actions:
     - theme: brand
       text: Browse Root Apps

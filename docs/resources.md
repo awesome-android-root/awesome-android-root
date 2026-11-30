@@ -11,7 +11,7 @@ head:
       content: Android Rooting Resources - Complete Guide & Tools Collection
   - - meta
     - property: og:description
-      content: Ultimate collection of Android rooting resources including tools, communities, guides, and expert materials for safe device customization and root access.
+      content: Curated reference of Android rooting resources including firmware archives, flashing tools, communities, and official documentation.
   - - meta
     - property: og:image
       content: https://awesome-android-root.xyz/images/og/resources.png
@@ -124,7 +124,8 @@ Check the [Magisk release notes](https://github.com/topjohnwu/Magisk/releases) f
 | **[KernelSU Next](./rooting-guides/kernelsu-guide.md)** | Alternative kernel-based root implementation | Use this fork's own manager and compatibility instructions | [GitHub](https://github.com/KernelSU-Next/KernelSU-Next) |
 | **[SukiSU Nova](./rooting-guides/kernelsu-guide.md)** | KernelSU fork with KPM support and built-in SUSFS controls | Developed independently of KernelSU; kernel support differs from upstream | [GitHub](https://github.com/SukiSU-Nova/SukiSU-Nova) |
 | **[APatch](./rooting-guides/apatch-guide.md)** | Kernel patching, Android modules and kernel patch modules | ARM64 and kernel configuration requirements; protect the SuperKey | [GitHub](https://github.com/bmax121/APatch) |
-| **[Vector](./rooting-guides/lsposed-guide.md)** | Xposed-compatible ART hooking, formerly JingMatrix's LSPosed fork | Requires a supported root and Zygisk environment; not a standalone root solution | [GitHub](https://github.com/JingMatrix/Vector) |
+| **[LSPosed](./rooting-guides/lsposed-guide.md)** | Actively maintained Xposed/`libxposed` ART hooking framework (2.x) | Closed-source releases (`lsposed.zip`); requires root + Zygisk | [lsposed.zip](https://lsposed.zip/) · [lsposed.org](https://lsposed.org/) |
+| **[Vector](./rooting-guides/lsposed-guide.md)** | Open-source GPL-3.0 ART hooking fork of LSPosed | Requires a supported root and Zygisk environment; not a standalone root solution | [GitHub](https://github.com/JingMatrix/Vector) |
 
 > [!WARNING]
 > No root framework guarantees banking-app compatibility or invisibility. Exploit-based temporary root is firmware-specific and is not a general alternative to bootloader unlocking. Verify exploit claims independently before running an APK with kernel privileges.
@@ -204,7 +205,7 @@ Check the [Magisk release notes](https://github.com/topjohnwu/Magisk/releases) f
 |:-----------|:-----|:--------|:-----|
 | **MMRL** | Multi-repository module manager | Supports Magisk, KernelSU and APatch; inspect each module's source | [GitHub](https://github.com/MMRLApp/MMRL) |
 | **Magisk Modules Alt Repo** | Magisk module repository | Community-submitted modules, browsable with MMRL | [GitHub](https://github.com/Magisk-Modules-Alt-Repo) |
-| **LSPosed Modules** | Xposed modules | App modifications | [Repository](https://github.com/Xposed-Modules-Repo) |
+| **LSPosed Modules** | Xposed & `libxposed` modules | App and system modifications | [modules.lsposed.org](https://modules.lsposed.org/) · [GitHub](https://github.com/Xposed-Modules-Repo) |
 | **Apps & Modules Index** | Curated collection | 800+ apps and modules | [Collection](./apps-and-modules/index.md) |
 | **IzzyOnDroid** | F-Droid repo | FOSS apps | [IzzyOnDroid](https://apt.izzysoft.de/fdroid/) |
 | **KernelSU Module Repo** | KernelSU modules | Official module repository | [modules.kernelsu.org](https://modules.kernelsu.org/) |

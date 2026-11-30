@@ -36,28 +36,6 @@ head:
   - - meta
     - name: article:tag
       content: KernelSU
-  - - script
-    - type: application/ld+json
-    - |
-      {
-        "@context": "https://schema.org",
-        "@type": "TechArticle",
-        "@id": "https://awesome-android-root.xyz/rooting-guides/root-without-unlocking-bootloader#article",
-        "headline": "Temporary Root Without Unlocking the Bootloader",
-        "description": "Use DirtyFrag or GhostLock for temporary Android root on supported builds without unlocking the bootloader. Check setup, risks and limits.",
-        "image": "https://awesome-android-root.xyz/images/og.png",
-        "author": { "@id": "https://awesome-android-root.xyz/#organization" },
-        "publisher": { "@id": "https://awesome-android-root.xyz/#organization" },
-        "datePublished": "2026-08-26",
-        "dateModified": "2026-10-21",
-        "mainEntityOfPage": {
-          "@id": "https://awesome-android-root.xyz/rooting-guides/root-without-unlocking-bootloader#webpage"
-        },
-        "articleSection": "Android Rooting Guides",
-        "inLanguage": "en-US",
-        "isAccessibleForFree": true
-      }
-
 ---
 
 # Temporary Root Without Unlocking the Bootloader

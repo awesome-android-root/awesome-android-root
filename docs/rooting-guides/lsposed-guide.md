@@ -1,14 +1,14 @@
 ---
 layout: doc
-title: Complete LSPosed Framework Guide
-description: "Master LSPosed framework - the modern Xposed implementation. Comprehensive installation guide with module management and customization."
+title: "LSPosed & Vector Framework Guide"
+description: "Install and configure LSPosed (lsposed.zip) or open-source Vector on rooted Android devices with Zygisk, libxposed APIs, module scopes, and recovery."
 head:
   - - meta
     - property: og:title
-      content: Complete LSPosed Framework Guide - Modern Xposed Implementation
+      content: "LSPosed & Vector Framework Guide - Xposed on Modern Android"
   - - meta
     - property: og:description
-      content: Install LSPosed framework with our comprehensive guide. Modern Xposed implementation with Zygisk integration and advanced module management.
+      content: Install and configure closed-source LSPosed (lsposed.zip) or open-source Vector on rooted Android devices with Zygisk, module scopes, and recovery.
   - - meta
     - property: og:image
       content: https://awesome-android-root.xyz/images/og/lsposed-guide.png
@@ -17,10 +17,10 @@ head:
       content: "@awsm_and_root"
   - - meta
     - name: twitter:title
-      content: Complete LSPosed Framework Guide
+      content: "LSPosed & Vector Framework Guide"
   - - meta
     - name: twitter:description
-      content: Modern Xposed framework implementation with LSPosed. Advanced Android customization and module management.
+      content: Install and configure LSPosed (lsposed.zip) or open-source Vector with Zygisk, per-app module scopes, and bootloop recovery.
   - - meta
     - name: twitter:image
       content: https://awesome-android-root.xyz/images/og/lsposed-guide.png
@@ -55,14 +55,15 @@ head:
 
 # Complete LSPosed / Vector Framework Guide
 
-Vector and LSPosed are ART hooking frameworks: modules can change application and system behavior in memory. Installing a framework does not guarantee that a particular module, ROM or banking app will work.
+LSPosed and Vector are Zygisk-based ART hooking frameworks that let Xposed and `libxposed` modules modify app and system behavior in memory without altering system partitions. Both are actively maintained with different licensing models: **LSPosed 2.x** is distributed by the original LSPosed team as closed-source releases via **[lsposed.zip](https://lsposed.zip/)**, while **Vector** is an open-source (GPL-3.0) continuation on GitHub. Installing either framework does not guarantee that a given module, vendor ROM, or banking app will work.
 
 ## Essential Resources
 
-- [Vector README](https://github.com/JingMatrix/Vector#readme), [stable releases](https://github.com/JingMatrix/Vector/releases) and [master CI builds](https://github.com/JingMatrix/Vector/actions/workflows/core.yml?query=branch%3Amaster)
-- [Legacy LSPosed README](https://github.com/LSPosed/LSPosed#readme) and [GitHub releases](https://github.com/LSPosed/LSPosed/releases)
-- [Root preparation](./index.md#prerequisites-and-safety), [Magisk](./magisk-guide.md) and [KernelSU](./kernelsu-guide.md)
-- [Xposed/LSPosed modules](../apps-and-modules/)
+- **Official LSPosed (Closed-Source 2.x):** [Official website (`lsposed.org`)](https://lsposed.org/), [latest release download (`lsposed.zip`)](https://lsposed.zip/), [changelog](https://lsposed.zip/changelog.md), and [official Telegram channel](https://t.me/LSPosed)
+- **Vector (Open-Source Fork):** [Vector README](https://github.com/JingMatrix/Vector#readme), [stable releases](https://github.com/JingMatrix/Vector/releases), and [master CI builds](https://github.com/JingMatrix/Vector/actions/workflows/core.yml?query=branch%3Amaster)
+- **Module Directories:** [Official Xposed Module Repository](https://modules.lsposed.org/) and our [curated Xposed/LSPosed modules](../apps-and-modules/)
+- **Root Prerequisites:** [Root preparation](./index.md#prerequisites-and-safety), [Magisk](./magisk-guide.md), [KernelSU](./kernelsu-guide.md), and [APatch](./apatch-guide.md)
+- **Historical Archive:** [Legacy open-source LSPosed (`v1.9.2`, Oct 2023)](https://github.com/LSPosed/LSPosed/releases) for Android 8.1 through 14
 
 <span id="background-the-lsposed-ecosystem"></span>
 <span id="what-is-lsposed"></span>
@@ -71,29 +72,42 @@ Vector and LSPosed are ART hooking frameworks: modules can change application an
 
 ## Choosing Your Version
 
-- **Vector:** use this path when you need the publicly developed Zygisk-based framework and its modern libxposed support. Select a stable release that meets the module's documented requirements; CI is a separate testing channel, not a promise of stable compatibility.
-- **Legacy LSPosed:** use a specific GitHub release only when your Android build and modules fit that release's documented requirements. Do not assume the legacy distribution implements Vector's APIs or supports newer Android releases.
+After public source releases in `LSPosed/LSPosed` stopped at `v1.9.2` in October 2023, the original LSPosed team resumed active development in the **2.x** series as closed-source builds published at [lsposed.zip](https://lsposed.zip/) (linked from [lsposed.org](https://lsposed.org/)). Separately, JingMatrix and community contributors maintain **Vector** as an open-source GPL-3.0 fork.
 
-This guide's legacy path refers to the public `LSPosed/LSPosed` GitHub distribution, not unverified binaries from download sites or messaging channels. Do not mix managers or framework ZIPs from different projects, and never install both frameworks together.
+| Aspect | Official LSPosed 2.x (`lsposed.zip`) | Vector (`JingMatrix/Vector`) | Legacy LSPosed (`v1.9.2`) |
+|--------|--------------------------------------|------------------------------|---------------------------|
+| **Maintainer** | Original LSPosed team | JingMatrix & open-source contributors | Original LSPosed team (inactive public tree) |
+| **Source & License** | Closed-source (`Proprietary`) | Open-source (`GPL-3.0`) | Open-source (`GPL-3.0`) |
+| **Distribution** | [lsposed.zip](https://lsposed.zip/) & [@LSPosed](https://t.me/LSPosed) | [GitHub Releases](https://github.com/JingMatrix/Vector/releases) | [GitHub Releases](https://github.com/LSPosed/LSPosed/releases) |
+| **Maintenance Status** | Actively maintained (`v2.2.2`, Nov 2026) | Actively maintained (`v2.2` stable + canary CI) | Unmaintained since October 2023 |
+| **Android Versions** | Android 8.1 through Android 17 QPR3 | Android 8.1 through Android 17 Beta | Android 8.1 through Android 14 |
+| **Supported APIs** | Classic Xposed (`82`) + `libxposed` API 101 & 102 | Classic Xposed (`82`) + `libxposed` API 101 & 102 | Classic Xposed (`82`) + experimental API 100 |
+| **Notable Extras** | `lspctl` CLI, `dex2oat` wrapper injection, `action.sh` launcher, XZ-compressed ZIP | Hot reload for API 102 modules, public issue tracker & auditable code | Riru and early Zygisk builds |
 
 ### Which one should I use?
 
-Choose by the target module's framework/API requirements and your exact Android/ROM build. A higher API number does not guarantee backwards compatibility with every module, and switching frameworks is not a reliable detection-hiding strategy.
+- **Choose Official LSPosed (`lsposed.zip`)** if you want the original team's actively maintained 2.x builds, Android 17 QPR3 fixes, and built-in `lspctl` CLI tooling, and you accept running closed-source binaries whose source code cannot be audited independently.
+- **Choose Vector** if you require publicly auditable open-source (`GPL-3.0`) code, transparent GitHub issue tracking, and API 102 hot-reload support.
+- **Avoid Legacy LSPosed `v1.9.2`** on Android 15 and newer; keep it only when an older Android 8.1-14 setup specifically requires an unmigrated API 100 module (or use Vector `v2.0` for API 100).
+
+Download Official LSPosed only from [lsposed.zip](https://lsposed.zip/) (as listed on [lsposed.org](https://lsposed.org/)) or the official [@LSPosed](https://t.me/LSPosed) channel, and Vector only from [JingMatrix/Vector](https://github.com/JingMatrix/Vector/releases). Never install both frameworks at the same time or mix managers across projects.
 
 ## Prerequisites
 
 ### Mandatory Requirements
 
-1. Complete the [universal preparation checklist](./index.md#pre-rooting-checklist) and have a module-disable/recovery plan.
-2. Use a root manager supported by the chosen framework. Vector's [README](https://github.com/JingMatrix/Vector#compatibility) calls for a recent Magisk or KernelSU installation with a working Zygisk environment (for example [NeoZygisk](https://github.com/JingMatrix/NeoZygisk)). KernelSU needs a separately installed compatible provider; root alone is insufficient. Use one provider at a time and follow its requirements.
-3. Check Android support in the chosen release. At review on **2026-11-26**, Vector's README lists **Android 8.1–17 Beta** and the legacy LSPosed README lists **8.1–14**. These upstream ranges do not guarantee compatibility with every vendor ROM or module.
-4. Verify the module API against the table below and its author's requirements.
+1. Complete the [universal preparation checklist](./index.md#pre-rooting-checklist) and keep a module-disable/recovery plan ready.
+2. Use a current root manager with **one active Zygisk implementation**:
+   - **Magisk:** Built-in Zygisk, or a standalone provider ([ZygiskNext, ReZygisk, or NeoZygisk](../resources.md#zygisk-implementations)) with built-in Zygisk disabled.
+   - **KernelSU / APatch:** Install one compatible standalone Zygisk provider. Note that LSPosed `v2.2.1+` requires **KernelSU Manager `1.0.1+`**, and its XZ-compressed installer requires a root manager released after August 2024.
+3. Verify Android version support in the release changelog ([lsposed.zip/changelog.md](https://lsposed.zip/changelog.md) or [Vector releases](https://github.com/JingMatrix/Vector/releases)). Both LSPosed `v2.2.2` and Vector `v2.2` target **Android 8.1 through Android 17**, though individual vendor ROMs (such as One UI, HyperOS, or OriginOS/FuntouchOS) can still exhibit build-specific quirks.
+4. Check the target module's required API generation against the table below before flashing.
 
 ## Device Compatibility
 
 <span id="rom-compatibility"></span>
 
-Use upstream release notes and issue reports for the exact ROM and build. Brand-level ratings such as “excellent” or “unsupported” are not a substitute for testing the framework, Zygisk provider and module together.
+Use upstream changelogs and issue reports for your exact ROM and Android build. Test the framework and Zygisk provider cleanly before enabling modules.
 
 <span id="api-102-the-current-standard"></span>
 <span id="api-101-the-previous-standard"></span>
@@ -101,15 +115,14 @@ Use upstream release notes and issue reports for the exact ROM and build. Brand-
 
 ### Module API Compatibility {#api-compatibility-check}
 
-| Module API | Verified upstream information | What to check before installing |
-|------------|-------------------------------|---------------------------------|
-| Legacy Xposed API | Both project READMEs describe legacy Xposed support | Module's Android/ROM requirements and scope; legacy Xposed is not libxposed API 100 |
-| libxposed API 100 | [Vector v2.1 notes](https://github.com/JingMatrix/Vector/releases/tag/v2.1) identify v2.0 as the API 100 line | Author's required build; do not downgrade blindly for an old module |
-| libxposed API 101 | [Vector v2.1](https://github.com/JingMatrix/Vector/releases/tag/v2.1) migrated to API 101 with breaking changes | Exact framework release required by the module; newer APIs do not establish backwards compatibility |
-| libxposed API 102 | [Vector v2.2](https://github.com/JingMatrix/Vector/releases/tag/v2.2) introduced API 102 | Module's API target and release requirements; do not infer support for other API generations |
-| Experimental / CI APIs | Vector's README ties CI support to the module/service API submodule commits in that build | Exact commits and module build; CI features are not a stable-release guarantee |
+| Module API | Official LSPosed 2.x (`lsposed.zip`) | Vector (`JingMatrix/Vector`) | Compatibility Notes |
+|------------|--------------------------------------|------------------------------|---------------------|
+| **Classic Xposed API (`82`)** | Supported (`v2.x`) | Supported (`v2.x`) | Legacy modules cannot call modern `libxposed` APIs in LSPosed `v2.0.3+` |
+| **libxposed API 100** | Not supported in `2.x` (dropped) | Supported in `v2.0` only; dropped in [v2.1+](https://github.com/JingMatrix/Vector/releases/tag/v2.1) | Experimental pre-release API; modules built only for API 100 will not load on LSPosed `2.x` or Vector `2.1+` |
+| **libxposed API 101** | Supported since `v2.0.1` | Supported since [v2.1](https://github.com/JingMatrix/Vector/releases/tag/v2.1) | Breaking interface update over API 100; supported in current stable releases of both frameworks |
+| **libxposed API 102** | Supported since `v2.1.0` (current `v2.2.2`) | Supported since [v2.2](https://github.com/JingMatrix/Vector/releases/tag/v2.2) | Adds hot-reload lifecycle callbacks; modules targeting API 102+ cannot call legacy Xposed APIs |
 
-API information was checked on **2026-11-26**. When changing this table, check the tagged release notes and API submodule revisions together; do not infer API support in the legacy LSPosed distribution from Vector's version numbers.
+API status verified on **2026-11-30** against [lsposed.zip/changelog.md](https://lsposed.zip/changelog.md), [@LSPosed release notes](https://t.me/s/lsposed), and [Vector releases](https://github.com/JingMatrix/Vector/releases).
 
 ## Installation Guide
 
@@ -118,38 +131,35 @@ API information was checked on **2026-11-26**. When changing this table, check t
 <span id="step-3-install-the-module"></span>
 <span id="step-4-open-the-manager"></span>
 
-### Method 1: Vector with Magisk {#method-1-magisk-manager-installation-recommended}
+### Method 1: Magisk Installation {#method-1-magisk-manager-installation-recommended}
 
-1. Establish a working Zygisk environment using Magisk's built-in implementation or a provider supported by Vector. Follow the provider's instructions and disable conflicting providers. Reboot and verify it is active.
-2. Download the **system-module ZIP** from [Vector stable releases](https://github.com/JingMatrix/Vector/releases). Read its release notes before updating. For example, v2.2 requires removing a separately installed v2.1 manager before upgrading; its parasitic manager needs no such removal.
-3. In Magisk, open **Modules > Install from storage**, select the ZIP and review the installer result.
-4. Reboot, open the framework manager from its system notification and confirm that the framework is active before enabling modules.
+1. Enable a single Zygisk provider (either **Magisk > Settings > Zygisk**, or one standalone Zygisk module with built-in Zygisk turned off), reboot, and confirm Zygisk reports active.
+2. Download **one** framework ZIP:
+   - **Official LSPosed (Closed-Source):** Download the latest release ZIP from [lsposed.zip](https://lsposed.zip/).
+   - **Vector (Open-Source):** Download the system-module ZIP from [Vector stable releases](https://github.com/JingMatrix/Vector/releases) (remove any standalone v2.1 manager APK first if upgrading to parasitic v2.2+).
+3. In Magisk, open **Modules > Install from storage** and select the downloaded ZIP. Do **not** flash LSPosed 2.x from custom recovery (TWRP/OrangeFox); the 2.x installer explicitly rejects recovery installation.
+4. Reboot, then open the parasitic manager from its status-bar notification (or via the module's **Action** button in your root manager) and confirm the framework shows active before enabling modules.
 
-For debugging only, use the separate [master CI channel](https://github.com/JingMatrix/Vector/actions/workflows/core.yml?query=branch%3Amaster). GitHub requires login to download artifacts. Follow upstream artifact instructions, use the matching manager, and do not install arbitrary PR artifacts.
+### Method 2: KernelSU or APatch Installation {#method-2-kernelsu-installation}
 
-### Method 2: Vector with KernelSU {#method-2-kernelsu-installation}
+1. Confirm a working KernelSU (`v1.0.1+` manager for LSPosed `v2.2.1+`, plus a [metamodule](./kernelsu-guide.md#metamodules-and-modules) if required by your modules) or APatch setup.
+2. Install **one** compatible Zygisk module ([ZygiskNext, ReZygisk, or NeoZygisk](../resources.md#zygisk-implementations)), reboot, and verify Zygisk is active.
+3. Download either the **Official LSPosed** ZIP from [lsposed.zip](https://lsposed.zip/) or the **Vector** ZIP from [GitHub Releases](https://github.com/JingMatrix/Vector/releases).
+4. Install the ZIP via **Modules > Install from storage** in KernelSU Manager or APatch, reboot, and launch the manager from its system notification or module **Action** button.
 
-1. Verify a working KernelSU installation and the module support required by your selected variant.
-2. Install a Vector-compatible Zygisk provider through the manager, following that provider's instructions. Reboot and verify it is active.
-3. Download the Vector system-module ZIP from [stable releases](https://github.com/JingMatrix/Vector/releases), not a legacy LSPosed ZIP.
-4. Install through **KernelSU Manager > Modules**, then reboot and open Vector from its system notification. Verify activation before adding modules.
+### Method 3: Legacy Open-Source LSPosed (`v1.9.2`, Android 8.1-14 Only)
 
-### Method 3: Legacy LSPosed with Magisk
-
-1. Check the [legacy README](https://github.com/LSPosed/LSPosed#install) and the chosen [GitHub release](https://github.com/LSPosed/LSPosed/releases) for Android and Magisk requirements. This is not the Vector installation path.
-2. For the Zygisk distribution, enable Magisk Zygisk and reboot. Download the release's **Zygisk ZIP**, not the Riru flavor. Riru is a separate legacy setup and is not covered here.
-3. Remove any other ART hooking framework using its documented uninstall process before installing this one; reboot between changes.
-4. Install the ZIP through **Magisk > Modules > Install from storage**, reboot and open LSPosed from its notification. Use only the manager belonging to that release.
+Use [LSPosed v1.9.2 on GitHub](https://github.com/LSPosed/LSPosed/releases) (`LSPosed-v1.9.2-7024-zygisk-release.zip`) only on Android 8.1 through 14 when an older setup specifically requires it. Uninstall any existing LSPosed 2.x or Vector module and reboot before switching.
 
 ## Module Management
 
 ### How to Enable a Module
 
 1. Check [API compatibility](#api-compatibility-check) and the [module safety checklist](./index.md#module-safety).
-2. Install the module APK from its upstream source.
-3. Open the framework manager, select the module and enable it.
-4. Select only the required apps in **Scope**. Include System Framework only if the module author requires it; hooking it can affect the whole device.
-5. Restart the target app or reboot as directed by the module, then test before enabling another module.
+2. Install the module APK from [modules.lsposed.org](https://modules.lsposed.org/) or the module developer's upstream repository.
+3. Open the LSPosed or Vector manager, select the module, and toggle it on.
+4. Select only the recommended target apps in **Scope** (on Official LSPosed `v2.2.1+`, advanced users with developer mode enabled can also inspect or manage modules and scopes via the `lspctl` CLI). Include **System Framework** (`android`) only when the module explicitly requires it.
+5. Force-stop the target app (or reboot if System Framework was selected; API 102 modules on supported builds can hot-reload) and test one module at a time.
 
 ## Troubleshooting
 
@@ -194,6 +204,7 @@ Disable hooked modules first. Remove the framework through the same root manager
 
 ## Next Steps
 
-- [Module catalog](../apps-and-modules/) - select modules for the installed framework and ROM.
-- [Vector upstream support](https://github.com/JingMatrix/Vector#support-and-contribution) - debugging and issue-report requirements.
+- [Module catalog](../apps-and-modules/) and [modules.lsposed.org](https://modules.lsposed.org/) - browse modules compatible with your installed framework and Android build.
+- [Official LSPosed (`lsposed.org`)](https://lsposed.org/) and [changelog (`lsposed.zip/changelog.md`)](https://lsposed.zip/changelog.md) - official closed-source release downloads, release notes, and bug-report address.
+- [Vector upstream support](https://github.com/JingMatrix/Vector#support-and-contribution) - open-source debugging and issue-report requirements.
 - [Troubleshooting](../troubleshooting.md) - shared app compatibility and recovery guidance.

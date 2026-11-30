@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { checkLinks } from '../../scripts/check-links.ts'
+import { checkLinks, navigationLinks } from '../../scripts/check-links.ts'
 import { entryAnchor } from '../../docs/.vitepress/shared/entries.ts'
 
 async function fixture(files: Record<string, string>, run: (root: string) => Promise<void>) {
@@ -63,5 +63,23 @@ test('missing references, anchors, images and traversal fail instead of being si
     expect(result.errors.join('\n')).toContain('missing anchor #absent on guide.md')
     expect(result.errors.join('\n')).toContain('broken link "/images/missing.svg"')
     expect(result.errors.every((error) => /^index\.md:\d+:/.test(error))).toBe(true)
+  })
+})
+
+test('navigation and sidebar routes and anchors are validated alongside Markdown links', async () => {
+  await fixture({
+    'index.md': '# Home\n',
+    'guide.md': '## Existing\n'
+  }, async (root) => {
+    const links = navigationLinks(
+      [{ text: 'Guide', link: '/guide#existing' }, { text: 'GitHub', link: 'https://github.com/example' }],
+      { '/guide': [{ text: 'Group', items: [{ text: 'Missing Anchor', link: '/guide#absent' }, { text: 'Missing Page', link: '/nope' }] }] },
+      '/sub/'
+    )
+    const result = await checkLinks(root, '/sub/', links)
+    expect(result.errors).toEqual([
+      'sidebar.ts:sidebar/guide/Group/Missing Anchor: missing anchor #absent on guide.md',
+      'sidebar.ts:sidebar/guide/Group/Missing Page: broken link "/sub/nope"'
+    ])
   })
 })

@@ -386,22 +386,17 @@ Once Knox trips to 0x1, it is permanent. Flashing stock firmware does NOT reset 
 
 ## Community Resources
 
-**Samsung Resources:**
-- [samloader](https://github.com/topjohnwu/samloader-rs) - Firmware downloader and flashing tool recommended by Magisk upstream
-- [SamFrew](https://samfrew.com/) and [Frija](https://github.com/SlackingVeteran/frija) - Community firmware sources
-- [Samsung Developers](https://developer.samsung.com/) - Drivers and tools
+**Samsung Firmware & Flashing Tools:**
+- **[samloader-rs](https://github.com/topjohnwu/samloader-rs)** and **[Bifrost](https://github.com/zacharee/SamloaderKotlin)** - Open-source Samsung firmware downloaders
+- **[Frija](https://github.com/SlackingVeteran/frija)** and **[SamFrew](https://samfrew.com/)** - Windows downloader and community firmware archive
+- **[Heimdall (Grimler fork)](https://git.sr.ht/~grimler/Heimdall)** - Maintained open-source Linux/macOS Samsung flashing utility
+- **[Odin4 CLI & Patched Odin threads](https://xdaforums.com/t/patched-odin-3-13-1.3762572/)** - Community reference for Odin packages; choose the build verified for your model
+- **[Samsung Developers](https://developer.samsung.com/)** and **[Samsung Smart Switch](https://www.samsung.com/us/support/owners/app/smart-switch)** - Official USB drivers and backup software
 
 **Community Forums:**
 - **[Samsung XDA Forums](https://xdaforums.com/c/samsung.11975/)** - Device-specific development
-- **[Odin stock and patched downloads](https://xdaforums.com/t/patched-odin-3-13-1.3762572/)** - Community thread with package-specific warnings; choose the build required for your device
 - **[One UI Mods Community](https://t.me/oneuimods)** - Samsung customization
-- **[r/Samsung](https://www.reddit.com/r/samsung/)** - Latest device discussions
-- **[Samsung Firmware Database](https://samfrew.com/)** - Firmware downloads
-
-**Essential Samsung Resources:**
-- **[Samsung Smart Switch](https://www.samsung.com/us/support/owners/app/smart-switch)** - Backup tool
-- **[SamFrew](https://samfrew.com/)** - Firmware downloads
-- **[Heimdall](https://glassechidna.com.au/heimdall/)** - Open-source alternative
+- **[r/Samsung](https://www.reddit.com/r/samsung/)** - Device discussions
 
 **Custom ROM Resources:**
 - [LineageOS](https://lineageos.org/) - Official builds

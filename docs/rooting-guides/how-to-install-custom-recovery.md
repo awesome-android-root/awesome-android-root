@@ -74,37 +74,33 @@ Install custom recovery to unlock advanced Android modifications including rooti
 
 ## Understanding Custom Recovery
 
-Custom recovery replaces Android's stock recovery with enhanced software providing advanced system management capabilities.
+Custom recovery replaces Android's stock recovery with third-party recovery software for flashing custom ROMs, sideloading packages, and performing partition maintenance.
+
+> [!IMPORTANT]
+> **Rooting alone usually does not need a custom recovery.** On Android 10 and newer, [Magisk](./magisk-guide.md), [KernelSU](./kernelsu-guide.md), and [APatch](./apatch-guide.md) are normally installed by patching `init_boot.img`, `boot.img`, or Samsung's `AP` archive rather than flashing ZIPs in TWRP. Install a custom recovery only when a custom ROM or supported device workflow specifically calls for one.
 
 ### What Recovery Enables
-- Complete device backups (NANDroid)
-- Root installation (Magisk, KernelSU, APatch)
-- Custom ROM installation
-- System-level modifications
-- Module and mod installation
-- File system access
-- ADB sideload support
-- System repair tools
+- Custom ROM and GApps installation (`adb sideload` or recovery UI)
+- Partition backups on supported devices where File-Based Encryption (FBE) decrypts cleanly
+- Recovery-based module management or disabling offending modules under `/data/adb/modules`
+- System repair and log collection when Android cannot boot
 
 ### Requirements
 
 Custom recovery requires:
 1. **Unlocked bootloader** - [Unlock guide](./how-to-unlock-bootloader.md)
-2. **Correct recovery image** - Device-specific
+2. **Exact-model recovery image** - Built for your codename, Android version, and partition layout
 3. **ADB/Fastboot tools** - [Platform Tools](https://developer.android.com/studio/releases/platform-tools)
 
 ### Modern vs Legacy Devices
 
 **Legacy Devices (Android 9 and older):**
-- Dedicated recovery partition exists
-- Simple fastboot flash process
-- Recovery persists easily
+- Dedicated `recovery` partition exists on most models
+- Direct `fastboot flash recovery` workflow
 
 **Modern Devices (Android 10+):**
-- A/B partition scheme (dual slots)
-- Dynamic partitions (no dedicated recovery)
-- Recovery embedded in boot/vendor_boot/init_boot
-- Requires temporary boot or installer ZIP method
+- A/B seamless slots and dynamic partitions (`super`) are standard, though partition layouts vary (`recovery`, `vendor_boot`, `boot`, or `recovery_ramdisk`)
+- Many modern AOSP ROMs ship their own **ROM-specific recovery** (such as **LineageOS Recovery** or **PixelOS Recovery**) and require using that recovery rather than TWRP for sideloading and OTAs
 
 ---
 
@@ -681,10 +677,9 @@ Option 2: Use OTG storage
 - Connect USB drive
 - Install from OTG
 
-Option 3: Format Data (data loss)
-- Wipe > Format Data
-- Type "yes" to confirm
-- Removes encryption and all data
+Option 3: Format Data (last resort, erases all user data)
+- **Wipe > Format Data** and type `yes` only when required by a clean custom-ROM switch
+- Wipes `/data` and internal storage; Android re-encrypts `/data` with File-Based Encryption (FBE) on the next boot, so formatting data does **not** permanently disable encryption or fix a recovery build that lacks FBE decryption support
 
 ### Fastboot Not Detecting Device
 

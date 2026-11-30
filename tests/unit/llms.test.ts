@@ -8,14 +8,17 @@ import { markdownOptions } from '../../docs/.vitepress/markdown/index.ts'
 import { LLMS_SECTIONS } from '../../docs/.vitepress/site/llms.ts'
 import { markdownDestination, PLUGIN_BUNDLE_SEPARATOR, rewriteMarkdownLinks, splitPluginBundle } from '../../scripts/llms-output.ts'
 import type { LinkContext } from '../../scripts/llms-output.ts'
-import { pageLocations, UNLISTED_PAGES } from '../../scripts/page-index.ts'
+import { markdownTitle, pageLocations, UNLISTED_PAGES } from '../../scripts/page-index.ts'
 
 const DOCS = resolve(import.meta.dirname, '../../docs')
 
 describe('LLM navigation', () => {
   const links = LLMS_SECTIONS.flatMap((section) => section.items.map((item) => item.link))
 
-  test('lists every published documentation page exactly once', () => {
+  test('maps source pages cleanly and lists every published documentation page once', () => {
+    expect(pageLocations('index.md')).toEqual({ route: '/', markdown: '/index.md' })
+    expect(pageLocations('rooting-guides/index.md')).toEqual({ route: '/rooting-guides/', markdown: '/rooting-guides.md' })
+    expect(markdownTitle('# Root Frameworks {#magisk-vs-kernelsu}\n')).toBe('Root Frameworks')
     const routes = readdirSync(DOCS, { recursive: true, encoding: 'utf8' })
       .filter((file) => file.endsWith('.md') && !file.split(sep).some((part) => part.startsWith('.') || part === 'public' || part === 'node_modules'))
       .map((file) => file.split(sep).join('/'))

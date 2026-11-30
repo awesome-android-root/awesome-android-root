@@ -1,6 +1,6 @@
 ---
 layout: doc
-title: About Awesome Android Root
+title: About the Project
 description: "Learn about the Awesome Android Root project, its editorial approach, and the Android rooting resources it maintains."
 search: false
 head:
@@ -70,9 +70,10 @@ If you prefer not to root, start with [non-root alternatives](./non-root-alterna
 
 - [Contribute an update or resource](./contributing.md).
 - [Report an issue](https://github.com/awesome-android-root/awesome-android-root/issues) or join [GitHub Discussions](https://github.com/awesome-android-root/awesome-android-root/discussions).
+- Review the repository [MIT License](https://github.com/awesome-android-root/awesome-android-root/blob/main/LICENSE) and [editorial policy](https://github.com/awesome-android-root/awesome-android-root/blob/main/AI_Manifesto.md).
 - Follow project updates on [X](https://x.com/awsm_and_root).
 
 When asking for help, include your exact device model and variant, Android version and build, root
 method and version (if applicable), the error message, and the steps you already tried. The [FAQ](./faqs.md)
-and [troubleshooting guide](./troubleshooting.md) cover common issues; [XDA Developers](https://forum.xda-developers.com/)
+and [troubleshooting guide](./troubleshooting.md) cover common issues; [XDA Forums](https://xdaforums.com/)
 has device-specific forums.

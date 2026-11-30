@@ -126,18 +126,18 @@ Root ad blocking operates by modifying the **hosts file** (`/system/etc/hosts`),
 
 | Root Manager | AdAway | Bindhosts | Notes |
 |--------------|--------|-----------|-------|
-| **Magisk** | ✅ Systemless | ✅ Magic mount (no WebUI) | Widest compatibility |
-| **KernelSU** | ⚠️ Needs helper module | ✅ OverlayFS default, SuSFS modes | Use the systemless hosts module or AdAway Helper for AdAway |
-| **APatch** | ⚠️ Needs helper module | ✅ hosts_file_redirect mode | Kernel redirect module available |
+| **Magisk** | ✅ Enable **Systemless Hosts** in Magisk Settings | ✅ Magic mount (action button + CLI) | Built-in `Systemless Hosts` module required for AdAway root mode |
+| **KernelSU** | ⚠️ Needs metamodule + hosts helper | ✅ OverlayFS / metamodule or SUSFS modes | Use [systemless hosts module](https://github.com/symbuzzer/systemless-hosts-KernelSU-module) or [AdAway Helper](https://github.com/DEMONNICA/AdAway-Helper) for AdAway |
+| **APatch** | ⚠️ Needs hosts helper module | ✅ `hosts_file_redirect` / OverlayFS | Kernel redirect KPM available |
 
 > [!TIP]
-> On KernelSU and APatch, AdAway needs the [systemless hosts module](https://github.com/symbuzzer/systemless-hosts-KernelSU-module) or [AdAway Helper](https://github.com/DEMONNICA/AdAway-Helper) to write the hosts file. Bindhosts works on all three managers without helpers.
+> **Magisk:** Open **Magisk → Settings → Systemless Hosts** and reboot before enabling AdAway's root mode. **KernelSU / APatch:** Install a compatible [metamodule](../rooting-guides/kernelsu-guide.md#metamodules-and-modules) (on KernelSU 3.0+) plus the [systemless hosts module](https://github.com/symbuzzer/systemless-hosts-KernelSU-module) or [AdAway Helper](https://github.com/DEMONNICA/AdAway-Helper), or use **Bindhosts** directly across all three managers.
 
 ### **Important Notes**
 
 - Always know how to revert changes before proceeding
 - Some banking and payment apps may require whitelisting
-- OTA updates can reset direct system modifications; systemless methods survive them
+- Systemless hosts persist across OTAs only when root and your module directory (`/data/adb/modules`) are retained across the update
 
 ---
 
@@ -145,7 +145,7 @@ Root ad blocking operates by modifying the **hosts file** (`/system/etc/hosts`),
 
 | Feature | AdAway | Bindhosts |
 |---------|--------|-----------|
-| **Ease of Use** | | |
+| **Ease of Use** | Beginner-friendly | Intermediate to advanced |
 | **User Interface** | Native Android app | Web UI + action button + terminal |
 | **Host Sources** | Multiple built-in | Extensive collection |
 | **Customization** | Good | Excellent |
@@ -359,7 +359,7 @@ A: Typically 1-3 MB depending on the sources. Very large lists can slow DNS look
 A: Yes, hosts blocking applies to Wi-Fi and mobile data alike.
 
 **Q: Will OTA updates remove ad blocking?**
-A: Systemless methods (AdAway root mode, Bindhosts) survive OTA updates. Direct writes to `/system` do not.
+A: Systemless methods (AdAway root mode, Bindhosts) store rules under `/data/adb` and survive OTA updates as long as root itself is preserved across the OTA. Direct writes to `/system` do not.
 
 **Q: What about non-root ad blocking?**
 A: See the [non-root alternatives guide](../non-root-alternatives.md) for Private DNS, RethinkDNS, browser extensions, and patched apps.
@@ -380,7 +380,7 @@ A: See the [non-root alternatives guide](../non-root-alternatives.md) for Privat
 
 ## Conclusion
 
-Root-based ad blocking provides the most comprehensive way to eliminate advertisements across your Android system. **AdAway** suits most users with its simple interface and built-in updater, while **Bindhosts** suits power users who want SuSFS hiding, redirect methods, and KernelSU/APatch optimization.
+Root-based ad blocking blocks ad domains across apps without occupying Android's VPN slot. **AdAway** suits most users with its native app and built-in updater, while **Bindhosts** suits users who want SUSFS integration, kernel/Zygisk redirect modes, and KernelSU or APatch WebUI controls.
 
 Remember to:
 
@@ -388,13 +388,3 @@ Remember to:
 - ✅ Maintain a whitelist for essential apps
 - ✅ Pair with a DNS filter for hardcoded-DNS apps
 - ✅ Back up your configuration
-
----
-
-<div align="center">
-
-*Part of the [Awesome Android Root](https://github.com/awesome-android-root/awesome-android-root) collection*
-
-[![Star on GitHub](https://img.shields.io/github/stars/awesome-android-root/awesome-android-root?style=social)](https://github.com/awesome-android-root/awesome-android-root)
-
-</div>

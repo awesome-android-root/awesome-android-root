@@ -215,78 +215,14 @@ Research more and ask community
 
 ### Which Root Method Should I Use?
 
-**Root frameworks and temporary root:**
+Choose based on your device's kernel support, module needs, and bootloader state:
 
-| Method | Best For | Pros | Cons |
-|:---|:---|:---|:---|
-| **Magisk** | Most users, general use | Widest compatibility, mature, large module ecosystem, Zygisk, active development | Patch the image appropriate to the device, or use the Samsung AP workflow |
-| **KernelSU** | Supported GKI devices, hiding or per-app control | Kernel-integrated, only permitted apps see `su`, SUSFS on variants | Needs a supported kernel, smaller module ecosystem |
-| **APatch** | Advanced users, developers | Kernel patching approach, powerful for specific use cases | Limited device support, requires technical knowledge |
-| **Temporary root** | Supported builds with a locked bootloader | No boot-image flash or unlock for supported DirtyFrag or GhostLock loaders | Supported vulnerable device and kernel required; active root ends on full reboot |
+- **Magisk (default for most stock ROMs):** Patches the ramdisk in `init_boot`, `boot`, `vendor_boot`, or Samsung's `AP` archive without replacing the kernel. Largest module ecosystem and built-in Zygisk. Note that **MagiskHide was removed in Magisk v24**; current builds use **Zygisk** and **DenyList** (which reverts Magisk mounts in selected processes rather than hiding root on its own).
+- **KernelSU (supported GKI 2.0+ kernels or custom kernels):** Enforces root access in the kernel so unpermitted apps do not see `su`, uses per-app **App Profiles** to unmount overlays, and requires a **metamodule** for file mounting since KernelSU 3.0.
+- **APatch (advanced users on ARM64 kernels 3.18 to 6.12):** Patches the kernel inside `boot.img` directly, protects access with a **SuperKey**, and supports both Android modules (APM) and kernel patch modules (KPM).
+- **Temporary root (locked bootloader on specific vulnerable builds):** Uses loaders such as DirtyFrag or GhostLock to grant in-memory root until the next full reboot; see [Temporary Root Without Unlocking](./rooting-guides/root-without-unlocking-bootloader.md).
 
-Temporary root is an access method rather than a separate framework; some loaders use KernelSU during the session.
-
-**Detailed Comparison:**
-
-**Magisk** (Recommended for Most)
-- **Installation:** Patch the device-specific ramdisk image, or use Samsung's separate AP-tar workflow
-- **Compatibility:** Works on most devices with unlocked bootloader
-- **Modules:** Largest ecosystem of modules
-- **DenyList:** Reverts Magisk changes for selected processes; not a universal root-hiding or integrity solution
-- **OTA Updates:** Supported A/B devices may use the inactive-slot flow; check the device and updater requirements
-- **Support:** Extensive community support, well-documented
-
-**When to choose Magisk:**
-- First time rooting
-- Want maximum module selection
-- Using stock or stock-based ROM
-
-**KernelSU**
-- **Installation:** LKM mode keeps the stock kernel on supported GKI devices; a custom kernel is only needed for GKI mode or older devices
-- **Compatibility:** Official GKI support starts at kernel 5.10; upstream also documents manual builds for older 4.14+ kernels. Forks have separate compatibility requirements
-- **Modules:** Growing ecosystem; a metamodule is required for mounting since KernelSU 3.0
-- **Hiding:** Only permitted apps see `su`, App Profiles hide module mounts per app, and SUSFS variants hide paths in the kernel
-- **Performance:** Generally excellent, kernel-level integration
-- **Support:** Active development, smaller but knowledgeable community
-
-**When to choose KernelSU:**
-- Your device and kernel are supported, including by a variant if the official build reports `Unsupported`
-- Want kernel-level root solution
-- Prefer profile-based permission system
-- Hiding matters more than the full Magisk module catalog
-- Don't need every Magisk module
-
-**APatch**
-- **Installation:** Kernel patching approach
-- **Compatibility:** ARM64 devices with supported kernels
-- **Modules:** Limited ecosystem
-- **Hiding:** Built-in hiding mechanisms
-- **Use Case:** Specific advanced scenarios
-- **Support:** Smaller community, requires technical knowledge
-
-**When to choose APatch:**
-- Advanced user with specific requirements
-- Device/kernel is supported
-- Want kernel patching approach
-- Comfortable with less community support
-
-**Quick Decision Guide:**
-
-```
-Bootloader locked? → Check DirtyFrag or GhostLock support for your exact build
-New to rooting? → Magisk
-Stock ROM, most devices? → Magisk
-Hiding or per-app control first, on a supported kernel? → KernelSU or a variant
-Using custom ROM with KSU kernel? → KernelSU
-Advanced user, specific needs? → Research all three
-```
-
-**Learn More:**
-- [Root Framework Comparison](./rooting-guides/root-framework-comparison.md) (detailed analysis)
-- [Magisk Guide](./rooting-guides/magisk-guide.md)
-- [KernelSU Guide](./rooting-guides/kernelsu-guide.md)
-- [APatch Guide](./rooting-guides/apatch-guide.md)
-- [Temporary Root Guide](./rooting-guides/root-without-unlocking-bootloader.md)
+For Xposed/`libxposed` ART hooking on any of the three persistent frameworks, pair a single Zygisk provider with **[LSPosed (`lsposed.zip`) or open-source Vector](./rooting-guides/lsposed-guide.md)**. See the [Root Methods Comparison](#root-methods-comparison) table below and the full [Root Framework Comparison](./rooting-guides/root-framework-comparison.md) for side-by-side details.
 
 ---
 
@@ -294,30 +230,18 @@ Advanced user, specific needs? → Research all three
 
 ### Root Methods Comparison
 
-**See the detailed comparison:** [Root Framework Comparison Guide](./rooting-guides/root-framework-comparison.md)
-
-**Quick Summary:**
+**Full breakdown:** [Root Framework Comparison Guide](./rooting-guides/root-framework-comparison.md)
 
 | Feature | Magisk | KernelSU | APatch | Temporary root |
 |:---|:---|:---|:---|:---|
-| **Installation Method** | Patch boot/init_boot/vendor_boot/recovery or Samsung AP | Supported LKM or integrated kernel | Patch kernel in boot image | Run a compatible DirtyFrag or GhostLock loader; some late-load KernelSU |
-| **Bootloader** | Normally unlocked | Normally unlocked for standard installation | Normally unlocked | Can stay locked on supported builds |
-| **Full Reboot** | Root returns with the required boot sequence; recovery installs need special steps | Root normally returns after standard installation | Root normally returns | Active root ends; a loader can re-run it |
-| **Module Ecosystem** | Magisk modules | Check script compatibility and metamodule requirements | APM and kernel patch modules | Compatible session modules if supported; some loaders provide a shell only |
-| **Root Hiding** | DenyList is limited | Per-app authorization/profiles | Per-app authorization/exclusion | No guarantee of Integrity or app compatibility |
-| **OTA Support** | Supported A/B flow with prerequisites | Mode/device-specific; may need repatching | May need updated boot image repatched | Updates can patch the vulnerability or break the loader |
-| **Performance Impact** | Minimal | Minimal | Minimal | Varies by tool; a failed exploit can crash or reboot |
-| **Community Support** | Extensive | Active, smaller | Niche | Device- and loader-specific |
-| **Best For** | Most users, beginners | Custom ROM enthusiasts | Advanced users | Exact vulnerable builds without bootloader unlocking |
+| **Installation Method** | Patch `init_boot` / `boot` / `vendor_boot` / recovery or Samsung `AP` | Supported LKM or integrated kernel | Patch kernel in `boot.img` | Run a compatible DirtyFrag or GhostLock loader |
+| **Bootloader** | Unlocked | Unlocked for standard install | Unlocked | Locked on supported vulnerable builds |
+| **Across Full Reboot** | Persistent (recovery installs need special boot combo) | Persistent | Persistent | Ends on reboot; session must be re-run |
+| **Module System** | Magisk modules + built-in Zygisk | KernelSU modules + metamodule (for mounts) | APM + KPM kernel modules | Loader-dependent |
+| **Access Isolation** | DenyList reverts Magisk mounts per process | Kernel-enforced `su` visibility + App Profiles | SuperKey + per-app exclusion | No Integrity or hiding guarantee |
+| **OTA Handling** | Inactive-slot flow on supported A/B devices | LKM inactive-slot install or repatch | Repatch updated `boot.img` | Updates often patch the underlying CVE |
 
-Temporary root is a method, not a fourth framework; some loaders use KernelSU for the session. A full reboot clears active root, but files and settings changed during the session can remain.
-
-**Learn More:**
-- [Detailed Framework Comparison](./rooting-guides/root-framework-comparison.md)
-- [Magisk Installation Guide](./rooting-guides/magisk-guide.md)
-- [KernelSU Installation Guide](./rooting-guides/kernelsu-guide.md)
-- [APatch Installation Guide](./rooting-guides/apatch-guide.md)
-- [DirtyFrag and GhostLock Temporary Root](./rooting-guides/root-without-unlocking-bootloader.md)
+**Guides:** [Magisk](./rooting-guides/magisk-guide.md) · [KernelSU](./rooting-guides/kernelsu-guide.md) · [APatch](./rooting-guides/apatch-guide.md) · [Vector / LSPosed](./rooting-guides/lsposed-guide.md) · [Temporary Root](./rooting-guides/root-without-unlocking-bootloader.md)
 
 ---
 
@@ -498,15 +422,14 @@ Start with [Play Integrity and Banking Apps](./troubleshooting.md#play-integrity
 - [Xiaomi Root Guide](./rooting-guides/how-to-root-xiaomi-phone.md)
 
 **OnePlus:**
-- Generally root-friendly
-- OxygenOS/ColorOS merge changed process on newer devices
-- MSMDownloadTool available for emergencies (older models)
+- Generally root-friendly on non-carrier variants
+- OxygenOS/ColorOS merge changed partition layouts; check `.500`/`.501`/`.503` anti-rollback (ARB) warnings on 2026 OxygenOS 16 builds before flashing older images
+- Unbrick packages (MSMDownloadTool / EDL) require authorized accounts on newer models
 - [OnePlus Root Guide](./rooting-guides/how-to-root-oneplus-phone.md)
 
 **Nothing Phone:**
-- Official unlock supported
-- Growing community
-- Standard process
+- Official unlock supported across Phone (1/2/2a/3/3a) and CMF series
+- Partition targets (`boot` vs `init_boot`) and SoC tooling (Snapdragon vs Dimensity) vary by model
 - [Nothing Phone Root Guide](./rooting-guides/how-to-root-nothing-phone.md)
 
 **Motorola:**
@@ -685,19 +608,17 @@ Follow only the manufacturer/model-specific relock procedure after restoring and
 **Community Resources:**
 
 **Forums:**
-- [XDA Developers](https://forum.xda-developers.com/) - Device-specific forums, ROM discussions
+- [XDA Forums](https://xdaforums.com/) - Device-specific forums, ROM discussions
 - [r/AndroidRoot](https://reddit.com/r/AndroidRoot) - General rooting help
 - [r/Magisk](https://reddit.com/r/Magisk) - Magisk-specific
 - [r/Awesome_Android_Root](https://reddit.com/r/Awesome_Android_Root) - This project's community
 
-**Real-Time Chat:**
-- Telegram: @MagiskUpdates, @KernelSU, device-specific groups
-- Discord: Various ROM and device communities
-
-**Official Resources:**
+**Official Project Trackers & Releases:**
 - [Magisk GitHub](https://github.com/topjohnwu/Magisk)
 - [KernelSU GitHub](https://github.com/tiann/KernelSU)
 - [APatch GitHub](https://github.com/bmax121/APatch)
+- [LSPosed Official Site (`lsposed.org`)](https://lsposed.org/) & [Downloads (`lsposed.zip`)](https://lsposed.zip/)
+- [Vector (Open-Source LSPosed Fork) GitHub](https://github.com/JingMatrix/Vector)
 
 **When Asking for Help:**
 
@@ -715,12 +636,12 @@ Logs: [Relevant redacted logs; never share tokens, keyboxes or private identifie
 
 **Good example:**
 ```
-Device: Samsung Galaxy S23 Ultra SM-S918B
-Firmware: Android 14, One UI 6.0, Build S918BXXU2BWL1
-Root: Magisk 27.0 via Odin
-Issue: Bootloop after installing GCam module
-Steps Tried: Can't access ADB, stuck on Samsung logo
-Logs: Unable to capture due to bootloop
+Device: Samsung Galaxy S24 Ultra SM-S928B
+Firmware: Android 16, One UI 8.0, Build S928BXXS4BYC2
+Root: Magisk 30.2 via Odin patched AP
+Issue: Bootloop after installing audio modification module
+Steps Tried: Entered Safe Mode to disable modules, verified device boots without modules
+Logs: Attached exported Magisk log (redacted)
 ```
 
 ---

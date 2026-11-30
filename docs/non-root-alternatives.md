@@ -128,7 +128,7 @@ Staying unrooted also keeps Play Integrity in its strongest state, which banking
 - User-level access, not root
 - Not all apps support it
 
-**Note:** Several Shizuku versions now exist. The official RikkaApps app is the default choice, but its releases are infrequent and wireless debugging changes on recent Android versions can break it. Community forks add boot auto-start, watchdog restarts, and compatibility fixes. See the [Shizuku forks list](apps-and-modules/development#shizuku-forks) for all maintained options. Most forks keep the same API, so Shizuku-compatible apps work with them unchanged.
+**Note:** Several Shizuku versions now exist. The official RikkaApps app is the default choice, but its releases are infrequent and wireless debugging changes on recent Android versions can break it. Community forks add boot auto-start, watchdog restarts, and compatibility fixes. See the [Shizuku forks list](./apps-and-modules/development.md#shizuku-forks) for all maintained options. Most forks keep the same API, so Shizuku-compatible apps work with them unchanged.
 
 ### 4. Dhizuku
 
@@ -165,13 +165,19 @@ On-device debloater that uses Shizuku and the same Universal Debloat List as UAD
 
 [GitHub](https://github.com/samolego/Canta) | [F-Droid](https://f-droid.org/packages/io.github.samolego.canta/)
 
-**Note:** On Android 16+, use a maintained [Shizuku fork](apps-and-modules/development#shizuku-forks) if the official app fails to start Canta.
+**Note:** On Android 16+, use a maintained [Shizuku fork](./apps-and-modules/development.md#shizuku-forks) if the official app fails to start Canta.
 
 #### App Manager
 
 Full package manager with Shizuku support: disable or uninstall system apps, block components, and manage permissions.
 
 [GitHub](https://github.com/MuntashirAkon/AppManager)
+
+#### BakaBlocker
+
+On-device debloater and background firewall that removes bloatware (`--user 0`) and restricts background app activity (`AppOps`) without root or a PC using its built-in Wireless Debugging Auto-Bridge. Requires Android 10+ (Android 11+ for PC-free setup).
+
+[GitLab](https://gitlab.com/YKupriyanov/BakaBlocker) | [Codeberg](https://codeberg.org/11010001101001/BakaBlocker)
 
 **Quick ADB alternative:**
 
