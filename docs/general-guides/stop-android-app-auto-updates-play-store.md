@@ -9,7 +9,7 @@ head:
       content: Stop Play Store App Auto Updates | Zygisk Detach Guide
   - - meta
     - property: og:description
-      content: Learn how to permanently disable automatic app updates from Google Play Store using Zygisk Detach module. Complete step-by-step guide for rooted Android devices with Magisk/KernelSU. Prevent unwanted app updates today!
+      content: Step-by-step guide to stop automatic Google Play Store app updates on rooted Android devices by detaching apps with Zygisk Detach.
   - - meta
     - property: og:image
       content: https://awesome-android-root.xyz/images/og/zygisk-detach.png
@@ -41,7 +41,7 @@ head:
       content: Stop Play Store App Auto Updates | Zygisk Detach Tutorial
   - - meta
     - name: twitter:description
-      content: Permanently disable automatic app updates from Google Play Store using Zygisk Detach module. Complete guide for rooted Android devices with Magisk/KernelSU. Step-by-step tutorial included!
+      content: Stop automatic Google Play Store app updates on Magisk, KernelSU, or APatch by detaching selected apps with Zygisk Detach.
   - - meta
     - name: twitter:image
       content: https://awesome-android-root.xyz/images/og/zygisk-detach.png
@@ -106,19 +106,19 @@ head:
 
 # How to Stop App Updates from Play Store (Detach Apps)
 
-Tired of Google Play Store forcefully updating your apps? This guide shows you how to **detach apps from the Play Store** using Zygisk Detach, preventing unwanted automatic updates permanently.
+Unchecking **Enable auto update** on an app's Play Store page stops background updates for that app, but Google Play still lists it under **Pending downloads** and overwrites modified builds (such as root-mounted ReVanced or downgraded APKs) when you tap **Update all**. **Zygisk Detach** hooks the Play Store database via Zygisk so selected packages disappear from Play Store update lists while Zygisk remains active.
 
 ## What is App Detaching?
 
-App detaching removes the connection between installed apps and Google Play Store. Once detached, apps won't receive automatic updates or be recognized by the Play Store.
+App detaching removes the ownership link between an installed package and Google Play Store's local library database. While the module is active, detached apps do not appear in Play Store update queues. If you prefer an Xposed/LSPosed hook instead of a Zygisk module, see update-blocking modules such as **UpdateLocker** in [App Modifications](../apps-and-modules/app-modifications.md).
 
 ## Prerequisites
 
 **Need root first?** Start with the [rooting guides](../rooting-guides/) and follow the instructions for your device.
 
 **Required:**
-- ✅ **Rooted Android device** (Magisk or KernelSU)
-- ✅ **Zygisk enabled** in your root manager
+- ✅ **Rooted Android device** ([Magisk](../rooting-guides/magisk-guide.md), [KernelSU](../rooting-guides/kernelsu-guide.md), or [APatch](../rooting-guides/apatch-guide.md))
+- ✅ **One active Zygisk implementation** (Magisk's built-in Zygisk, or a standalone provider such as [ZygiskNext, ReZygisk, or NeoZygisk](../resources.md#zygisk-implementations) on KernelSU/APatch). Ensure Google Play Store (`com.android.vending`) is **not** unmounted or placed on an enforced DenyList that strips Zygisk hooks before Zygisk Detach runs.
 
 ## Method 1: Using GUI App (Easiest)
 
@@ -165,14 +165,14 @@ su -c /data/adb/modules/zygisk-detach/detach
 **Magisk users:**
 1. Open Magisk → Settings → Enable "Zygisk" → Reboot
 
-**KernelSU users:**
-1. Install a compatible Zygisk implementation if your setup does not include one → Reboot
+**KernelSU and APatch users:**
+1. Install one compatible Zygisk module ([ZygiskNext, ReZygisk, or NeoZygisk](../resources.md#zygisk-implementations)) if your setup does not already include built-in Zygisk → Reboot
 
 ## Verify Detachment
 
-1. Open Google Play Store
-2. Search for the detached app
-3. Should show "Install" instead of "Update/Open"
+1. Force-stop and reopen Google Play Store
+2. Search for the detached app or check **Manage apps & device**
+3. Detached apps no longer appear in your **Updates available** queue
 4. ✅ App successfully detached!
 
 ## How to Re-attach Apps
@@ -184,17 +184,18 @@ su -c /data/adb/modules/zygisk-detach/detach
 ## Troubleshooting
 
 **Module not working?**
-- Ensure device is properly rooted
-- Check Zygisk is enabled in your root manager
-- Reboot after installing module
+- Ensure device is properly rooted and Zygisk shows active in your root manager
+- Check that Google Play Store is not blocked from Zygisk injection by DenyList or KernelSU App Profile umount settings
+- Reboot after installing the module
 
 **Command not found?**
 - Try full path: `su -c /data/adb/modules/zygisk-detach/detach`
 - Verify module is installed and active
 
 **Apps still updating?**
-- Clear Play Store data: Settings → Apps → Google Play Store → Storage → Clear Data
-- Re-detach the apps
+- Re-apply detachment in Zygisk Detach and force-stop Google Play Store
+- Only clear Google Play Store data (**Settings → Apps → Google Play Store → Storage → Clear storage**) as a last resort, as clearing storage resets Play Store preferences and account selection; re-detach immediately afterward
+- Note that booting into Safe Mode or losing root disables Zygisk, allowing Play Store to re-sync app ownership until Zygisk Detach runs again
 
 ## Important Notes
 

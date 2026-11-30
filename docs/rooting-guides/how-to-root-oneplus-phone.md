@@ -190,7 +190,11 @@ fastboot devices
 
 ### Step 3: Unlock Bootloader
 
-Use the command and any unlock-token procedure documented for your exact model and carrier. OnePlus's [carrier unlock instructions](https://service.oneplus.com/hk_en/search/search-detail?id=op588) show that `fastboot oem unlock` and `fastboot flashing unlock` apply to different models; do not try them interchangeably. Confirm the prompt on the device. **Unlocking wipes data.**
+::: danger DATA WIPE WARNING
+Unlocking the bootloader **erases all user data** on the phone. Back up everything off-device before running the unlock command.
+:::
+
+Use the command and any unlock-token procedure documented for your exact model and carrier. OnePlus's [carrier unlock instructions](https://service.oneplus.com/hk_en/search/search-detail?id=op588) show that `fastboot flashing unlock` (modern models) and `fastboot oem unlock` (legacy models) apply to different generations; do not try them interchangeably. Confirm the prompt on the device.
 
 ### Step 4: Verify Unlock Status
 
@@ -394,8 +398,7 @@ Use the shared [post-root checklist](./index.md#step-4-post-root-configuration) 
 - [OnePlus Support](https://www.oneplus.com/support) - Official support
 
 **Firmware Downloads:**
-- [Oxygen Updater](https://github.com/oxygen-updater/os-updater/releases/latest) - Third-party firmware update downloader
-- [Oxygen Updater GitHub](https://github.com/oxygen-updater/oxygen-updater) - Alternative download
+- [OS Updater (formerly Oxygen Updater)](https://github.com/oxygen-updater/os-updater) - Open-source OxygenOS/ColorOS update downloader ([latest releases](https://github.com/oxygen-updater/os-updater/releases/latest))
 
 **Developer Community:**
 - [XDA OnePlus Forums](https://xdaforums.com/c/oneplus.11993/) - Device discussions

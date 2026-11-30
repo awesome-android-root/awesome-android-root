@@ -1,6 +1,6 @@
 ---
 title: "Android Debloating"
-description: "Safely remove Android bloatware using App Manager and Canta. Step-by-step tutorial with safety tips."
+description: "Remove or disable pre-installed Android bloatware using App Manager, Canta with Shizuku, or ADB commands, with recovery steps and FOSS replacements."
 head:
   - - meta
     - name: author
@@ -10,16 +10,19 @@ head:
       content: index, follow
   - - meta
     - property: og:title
-      content: "Complete Guide: Remove Android Bloatware Safely with App Manager & Canta"
+      content: "Remove Android Bloatware with App Manager, Canta & ADB"
+  - - meta
+    - property: og:description
+      content: "Remove or disable pre-installed Android bloatware using App Manager, Canta with Shizuku, or ADB commands, with recovery steps and FOSS replacements."
   - - meta
     - property: og:image
       content: https://awesome-android-root.xyz/images/og/android-debloating.png
   - - meta
     - name: twitter:title
-      content: "Complete Guide: Remove Android Bloatware Safely with App Manager & Canta"
+      content: "Remove Android Bloatware with App Manager, Canta & ADB"
   - - meta
     - name: twitter:description
-      content: "Learn how to safely remove Android bloatware using App Manager and Canta. Step-by-step tutorial with screenshots, safety tips, and app alternatives."
+      content: "Remove or disable pre-installed Android bloatware using App Manager, Canta with Shizuku, or ADB commands, with recovery steps and FOSS replacements."
   - - meta
     - name: twitter:creator
       content: "@awsm_and_root"
@@ -33,7 +36,7 @@ head:
 
 # How to Remove Bloatware Safely Using App Manager or Canta
 
-Android devices often come loaded with unnecessary pre-installed apps (bloatware) that consume storage, drain battery, and may track your privacy. This guide covers two powerful tools for safely removing bloatware: **App Manager** and **Canta**.
+Android devices often ship with pre-installed apps (bloatware) that consume storage, run in the background, and duplicate basic utilities. This guide covers on-device debloating with **App Manager** and **Canta**, plus desktop ADB options such as **[Universal Android Debloater Next Generation (UAD-ng)](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation)**.
 
 ## What is Bloatware?
 
@@ -70,14 +73,9 @@ App Manager includes a built-in debloater that uses the comprehensive [Android D
 2. Grant root permission when prompted
 3. Open App Manager - it will automatically detect root access
 
-#### For ADB Users
-1. Enable **Developer Options** and **USB Debugging**
-2. Connect device to PC and run:
-   ```bash
-   adb tcpip 5555
-   adb connect <device-ip>:5555
-   ```
-3. Set App Manager's operation mode to **ADB over TCP**
+#### For ADB or Shizuku Users (No Root)
+1. **Recommended on Android 11+:** Enable **Developer Options → Wireless Debugging** and pair App Manager directly in its settings, or start **[Shizuku](https://github.com/RikkaApps/Shizuku/releases)** and set App Manager's mode to **ADB** / **Shizuku**.
+2. **Android 10 and older (USB-started TCP ADB):** Connect to a PC, run `adb tcpip 5555`, and set App Manager's mode to **ADB over TCP**. Only use `adb tcpip 5555` on a trusted private network, because port 5555 is unauthenticated until reboot.
 
 ### Using App Manager Debloater
 
@@ -102,10 +100,9 @@ App Manager categorizes apps based on safety levels:
 
 #### Step 4: Remove Bloatware
 1. Select apps using checkboxes
-2. Tap **Uninstall** button at bottom
-3. Choose removal method:
-   - **Uninstall**: Removes for all users (recommended)
-   - **Disable**: Keeps app but prevents execution
+2. Tap **Disable** (or **Freeze** on root) first when testing unfamiliar OEM services, or **Uninstall** once confirmed safe:
+   - **Disable / Freeze (recommended first):** Keeps the package installed while stopping execution and background activity, making reversal immediate
+   - **Uninstall:** In non-root ADB mode, removes the package for the current user (`--user 0`) while keeping the base APK in `/system`; in root mode, verify you are uninstalling for the user rather than modifying read-only system partitions
 
 #### Step 5: Create Backup Profile (Optional)
 1. Go to **Profiles** page
@@ -139,10 +136,9 @@ Canta is a modern, user-friendly debloating tool that works without root using t
 ### Setup Instructions
 
 #### Step 1: Install Shizuku
-1. Download [Shizuku](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api) from Play Store
-2. Enable **Developer Options** and **USB Debugging**
-3. Connect to PC and run: `adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh`
-4. Or use **Wireless ADB** in Android 11+
+1. Download Shizuku from [GitHub Releases](https://github.com/RikkaApps/Shizuku/releases) (most current) or [Google Play](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api). On Android 16+, use a maintained [Shizuku fork](../apps-and-modules/development.md#shizuku-forks) if the upstream build fails to pair.
+2. **Android 11+:** Enable **Developer Options → Wireless Debugging**, pair Shizuku, and tap **Start** inside the app.
+3. **Android 9-10:** Enable **USB Debugging**, connect to a PC, and run the `adb shell sh ...` start command shown inside the Shizuku app.
 
 #### Step 2: Install Canta  
 Download from:
@@ -245,11 +241,14 @@ Canta shows detailed info for each app:
 3. Test functionality after each restoration
 
 ### Boot Loop (Rare)
-**Cause**: Critical system app removed  
+**Cause**: Critical system dependency disabled or uninstalled
 **Solution**:
-1. Boot into recovery mode (Power + Volume buttons)
-2. Perform factory reset
-3. All removed apps will be restored
+1. If USB Debugging was authorized and ADB comes online during boot, restore the package before wiping data:
+   ```bash
+   adb wait-for-device shell cmd package install-existing <package.name>
+   adb shell pm enable <package.name>
+   ```
+2. If ADB cannot connect and the device cannot boot into Safe Mode, boot into stock recovery and perform a **factory reset** (this wipes all user data and restores per-user uninstalled system apps).
 
 ### ADB Connection Issues
 **Cause**: Network or permission problems  
@@ -260,22 +259,22 @@ Canta shows detailed info for each app:
 
 ## Alternative Apps and Replacements
 
-When removing OEM apps, consider these open-source alternatives (explore more in our [apps collection](../apps-and-modules/)):
+Before disabling a default dialer, launcher, or keyboard, install and set a working replacement first so you do not lose input or home-screen access. Open-source options (explore more in our [apps collection](../apps-and-modules/)):
 
 ### Core Apps
-- **Launcher**: [Lawnchair](https://lawnchair.app/), [Nova Launcher](https://novalauncher.com/) (see [more launchers](../apps-and-modules/customization#launchers-home-screen))
+- **Launcher**: [Lawnchair](https://lawnchair.app/) (see [more launchers](../apps-and-modules/customization#launchers-home-screen))
 - **Gallery**: [Fossify Gallery](https://github.com/FossifyOrg/Gallery)
 - **File Manager**: [Material Files](https://github.com/zhanghai/MaterialFiles) (see [file managers](../apps-and-modules/file-management#file-managers))
 - **Camera**: [Open Camera](https://opencamera.sourceforge.io/)
 
 ### Communication
 - **SMS**: [QUIK SMS](https://github.com/quik-sms/quik)
-- **Email**: [FairEmail](https://email.faircode.eu/), [K-9 Mail](https://k9mail.app/)
-- **Browser**: [Firefox](https://www.mozilla.org/en-US/firefox/mobile/), [Brave](https://play.google.com/store/apps/details?id=com.brave.browser)
+- **Email**: [FairEmail](https://email.faircode.eu/), [Thunderbird / K-9 Mail](https://k9mail.app/)
+- **Browser**: [Firefox](https://www.mozilla.org/en-US/firefox/mobile/), [Brave](https://github.com/brave/brave-browser)
 
 ### Productivity
 - **Notes**: [Standard Notes](https://standardnotes.com/), [Joplin](https://joplinapp.org/)
-- **Calendar**: [Simple Calendar](https://github.com/SimpleMobileTools/Simple-Calendar)
+- **Calendar**: [Fossify Calendar](https://github.com/FossifyOrg/Calendar)
 - **Keyboard**: [HeliBoard](https://github.com/HeliBorg/HeliBoard)
 
 ## Monitoring and Maintenance

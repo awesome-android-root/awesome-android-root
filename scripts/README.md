@@ -79,6 +79,40 @@ emitted by vitepress-plugin-llms (`/index.md`, `/rooting-guides.md`,
 build fails if a listed page has no Markdown copy, since WebMCP `get_page` would
 otherwise return an error.
 
+## llms-output.ts
+
+Runs from VitePress `buildEnd`, after vitepress-plugin-llms has written its
+files, and finishes the AI-readable outputs. The plugin copies each source page
+verbatim, but `x/index.md` is published at `/x.md`, so a relative link such as
+`./magisk-guide.md` in `rooting-guides/index.md` would resolve to the missing
+`/magisk-guide.md`, and clean routes (`/faqs`) would point agents at HTML.
+
+* **Markdown copies:** every internal link is resolved against its source file
+  with `check-links.ts` (`analyzeMarkdown`, `resolveLocalTarget`) and rewritten
+  to the root-relative Markdown endpoint from `page-index.ts` `pageLocations()`,
+  with `SITE_BASE`, fragments and queries kept. External, `mailto:`, `tel:`,
+  protocol-relative and fragment-only links, code and frontmatter are left
+  alone. Reference-style or ambiguous links fail the build instead of being
+  guessed. Public assets point at their published file.
+* **llms-full.txt:** rebuilt from the rewritten copies, so the bundle and the
+  per-page files always match. It opens with a title, summary, a numbered
+  document directory grouped like `llms.txt`, and an explanation of the
+  `<!-- document N of M: URL -->` / `<!-- end of document N of M -->` markers
+  around each page. Per-page frontmatter (`url`, `description`) is kept.
+
+`llms.txt` itself comes from the plugin's `customLLMsTxtTemplate`, using the
+dedicated LLM navigation in `docs/.vitepress/site/llms.ts` (`LLMS_SECTIONS`).
+That list names every page exactly once; the human sidebar in `sidebar.ts`
+repeats groups per route on purpose and is not used for `llms.txt`. A new page
+must be added to `LLMS_SECTIONS` or to `UNLISTED_PAGES` in `page-index.ts`, otherwise
+`tests/unit/llms.test.ts` fails.
+
+`bun run test:llms` (`tests/llms.spec.ts`) checks the built output without a
+server or browser: `llms.txt` lists every page and the bundle exactly once,
+`llms-full.txt` holds every page once and matches the copies, and every link in
+every Markdown copy reaches the same page, file and anchor as its source link,
+through the published Markdown URL.
+
 ## prepare-build.ts
 
 Fetches full git history when `.git/shallow` is present, because VitePress needs
@@ -109,15 +143,16 @@ bun run check:links
 ## TypeScript and validation
 
 Use the pinned Bun version in `.bun-version` and Node version in `.nvmrc`, then
-run `bun install`. The repository intentionally does not track `bun.lock`.
+run `bun install`. `bun.lock` is tracked; use `bun install --frozen-lockfile`
+when you want the install to fail instead of changing it.
 
 ```bash
 bun run typecheck       # native Bun checks, separate runtime environments
-bun run test            # unit tests in tests/unit (entries, links, Markdown, MCP, middleware, page index, search, SEO)
+bun run test            # unit tests in tests/unit (entries, links, LLM outputs, Markdown, MCP, middleware, search, SEO)
 bun run lint            # internal links and entry lint (blocking on errors)
 bun run docs:build      # generate counts, render VitePress, then index Pagefind
-bun run test:search     # two search smoke tests; uses installed Google Chrome
-bun run test:webmcp     # WebMCP integration tests; uses installed Google Chrome
+bun run test:llms       # llms.txt, llms-full.txt and Markdown copies in the build (no browser)
+bun run test:browser    # search, filter and WebMCP smoke tests; uses installed Google Chrome
 bun run check           # all of the above checks, including build/browser tests
 ```
 
@@ -182,22 +217,23 @@ their original languages; site/link validation uses Bun.
 
 ### Bun tests, including browser tests
 
-Both `bun run test` (unit tests) and `bun run test:search` use `bun:test` and
+Both `bun run test` (unit tests) and `bun run test:browser` use `bun:test` and
 Bun's `expect`. Browser tests use `puppeteer-core` to drive **installed Google
 Chrome**, or `CHROMIUM_PATH` for an explicit compatible binary. There is no
 Playwright dependency, browser bundle/downloader or second test runner.
-Unit tests live in `tests/unit/*.test.ts`; the browser smoke tests and their
-harness are `tests/search.spec.ts` and `tests/browser.ts`. After building, plain
-`bun test` runs both suites; `bunfig.toml` excludes local audit checkouts and
-generated output from discovery.
+Unit tests live in `tests/unit/*.test.ts`; the browser smoke suite lives in
+`tests/browser.spec.ts` (`test:search`, `test:filter` and `test:webmcp` run its
+individual sections). After building, plain `bun test` runs both suites;
+`bunfig.toml` excludes local audit checkouts and generated output from discovery.
 
-`tests/browser.ts` starts a fresh production preview, waits for readiness, launches
-the browser and closes both during teardown, including launch failures. Each test
-gets an isolated browser context. Port 4173 must be free; an existing preview is
-rejected rather than silently testing stale output. Tests are serial and use
-Puppeteer's built-in locators/condition waits, not fixed sleeps or a new assertion
-framework. The tradeoff is relying on installed Chrome rather than a driver-pinned
-browser; a runner Chrome update may require a driver update.
+`tests/browser.spec.ts` starts one production preview, waits for readiness, launches
+one Chrome instance for the full suite and closes both during teardown, including
+launch failures. Each test gets an isolated browser context. Port 4173 must be
+free; an existing preview is rejected rather than silently testing stale output.
+Tests are serial and use Puppeteer's built-in locators/condition waits, not fixed
+sleeps or a new assertion framework. The tradeoff is relying on installed Chrome
+rather than a driver-pinned browser; a runner Chrome update may require a driver
+update.
 
 ### CI cost
 
@@ -334,16 +370,14 @@ download a browser.
 - `tests/unit/search.test.ts`: exact/prefix ranking and deterministic out-of-order
   search/fragment completion and cancellation; late-import Retry isolation and
   active-instance destruction. Run `bun test tests/unit/search.test.ts`.
-- `tests/search.spec.ts`: **two** production-output smoke tests. One exercises
-  strict lazy loading, real Pagefind/WASM/index results, highlights, keyboard
-  selection (including initial ArrowUp), IME Enter safety, entry navigation,
-  Escape and focus restoration. It also checks the destination page's named
-  Markdown-action buttons and keyboard disclosure/Escape behavior. The other
-  blocks the engine request and verifies in-place Retry recovery. Both fail on page
-  errors/Vue warnings. Run `bun run test:search`.
-- `tests/webmcp.spec.ts`: built-site WebMCP registration and tool callbacks with
-  a stubbed `document.modelContext`. Run `bun run docs:build` then
-  `bun run test:webmcp` (same Chrome/`CHROMIUM_PATH` requirement as `test:search`).
+- `tests/browser.spec.ts`: **four** production-output smoke tests sharing a
+  single preview server and Chrome instance: two search tests (strict lazy
+  loading, Pagefind/WASM results, highlights, keyboard selection, IME Enter
+  safety, entry navigation, Escape/focus restoration, and in-place Retry
+  recovery), one directory-filter test (framework/license/query filtering, URL
+  state sync, section hiding and category navigation), and one WebMCP test
+  (tool registration, live callbacks and router navigation). Run
+  `bun run test:browser` (or `test:search`, `test:filter`, `test:webmcp`).
 
 Removed the broad third-party relevance matrix, generic theme-controls journey,
 mobile duplicate of entry navigation and fragment retry duplicate. The owned
@@ -382,5 +416,5 @@ pipeline. Its latest 14.x type declarations are retained for token/plugin types.
 
 Bun's TypeScript 7.0.2-compatible checker checks all custom code directly; the former 6.0.3/vue-tsc
 compatibility exception was removed by the Vue TSX port described above. Bun
-1.4.5 and Node 26 remain on stable releases. GitHub Actions use verified stable
-release commit SHAs with version comments.
+1.4.5 and Node 26 remain on stable releases. GitHub Actions use major version
+tags such as `@v7` rather than commit SHAs or point releases.

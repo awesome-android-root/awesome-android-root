@@ -51,28 +51,6 @@ head:
   - - meta
     - name: robots
       content: index, follow
-  - - script
-    - type: application/ld+json
-    - |
-      {
-        "@context": "https://schema.org",
-        "@type": "TechArticle",
-        "@id": "https://awesome-android-root.xyz/rooting-guides/how-to-unlock-bootloader#article",
-        "headline": "How to Unlock an Android Bootloader | Complete Guide",
-        "description": "Warnings, preparation, ADB and Fastboot, manufacturer-specific instructions and troubleshooting for Android bootloader unlocking.",
-        "image": "https://awesome-android-root.xyz/images/og/bootloader.png",
-        "author": { "@id": "https://awesome-android-root.xyz/#organization" },
-        "publisher": { "@id": "https://awesome-android-root.xyz/#organization" },
-        "datePublished": "2025-05-25",
-        "dateModified": "2026-09-13",
-        "mainEntityOfPage": {
-          "@id": "https://awesome-android-root.xyz/rooting-guides/how-to-unlock-bootloader#webpage"
-        },
-        "articleSection": "Bootloader Unlocking",
-        "inLanguage": "en-US",
-        "isAccessibleForFree": true
-      }
-
 ---
 
 # How to Unlock an Android Bootloader
@@ -183,9 +161,9 @@ The bootloader is your device's startup manager - the first program that runs wh
 
 > [!IMPORTANT]
 > ### Bootloader Unlock: Wall of Shame
-> This community-maintained [repository](https://github.com/melontini/bootloader-unlock-wall-of-shame) tracks companies that make bootloader unlocking difficult or impossible. Check it before buying a new device.
+> This community-maintained [repository](https://github.com/zenfyrdev/bootloader-unlock-wall-of-shame) tracks companies that make bootloader unlocking difficult or impossible. Check it before buying a new device.
 
-For another policy reference, see the [Android bootloader unlocking overview on Wikipedia](https://en.m.wikipedia.org/wiki/Bootloader_unlocking#Android).
+For AOSP's technical specification of unlock states and mandatory data erasure, see [Locking and Unlocking the Bootloader](https://source.android.com/docs/core/architecture/bootloader/locking_unlocking) and the [Android bootloader unlocking overview on Wikipedia](https://en.wikipedia.org/wiki/Bootloader_unlocking#Android).
 
 
 ---
@@ -274,14 +252,14 @@ If device not listed:
 ### Step 6: Backup Your Data
 
 **Essential backups:**
-- Photos and videos (Google Photos, cloud storage)
-- Contacts (Google Contacts sync)
+- Photos and videos (Google Photos, cloud storage, or direct USB copy)
+- Contacts (Google Contacts sync or `.vcf` export)
 - Messages (SMS Backup & Restore)
-- App data (Google Backup, Helium, or see [backup apps](../apps-and-modules/backup#backup-restore))
-- Important documents
-- Two-factor authentication recovery codes
+- App data (Google One / Android backup, [non-root backup options](../non-root-alternatives.md#backup), or [backup apps](../apps-and-modules/backup#backup-restore))
+- Important documents and downloads
+- Two-factor authentication recovery codes and passkeys
 
-**Reminder:** Unlocking bootloader will erase EVERYTHING.
+**Reminder:** Unlocking the bootloader erases all user data (`userdata` and metadata partitions).
 
 ---
 
@@ -291,7 +269,7 @@ Select your device manufacturer for detailed instructions.
 
 ### Google Pixel
 
-**Models:** All Pixel devices (Pixel 1 through Pixel 9 series)
+**Models:** Factory-unlocked Google Pixel devices (Pixel 1 through Pixel 10 series)
 
 **Steps:**
 
@@ -304,10 +282,17 @@ adb reboot bootloader
 
 Hardware method: Power off, then hold Power + Volume Down
 
-3. Verify fastboot connection:
+3. Verify fastboot connection and unlock eligibility:
 ```bash
 fastboot devices
+fastboot flashing get_unlock_ability
 ```
+
+(`get_unlock_ability: 1` confirms OEM Unlocking is allowed; `0` means OEM Unlocking is still disabled or carrier-blocked.)
+
+::: danger DATA WIPE WARNING
+Running `fastboot flashing unlock` and confirming on-device **permanently erases all user data** via a mandatory factory reset. Do not run `fastboot flashing unlock_critical` unless a low-level bootloader repair guide for your exact model explicitly requires it.
+:::
 
 4. Unlock bootloader:
 ```bash
@@ -329,9 +314,8 @@ fastboot getvar unlocked
 Should return: `unlocked: yes`
 
 **Notes:**
-- Simplest unlock process
-- No waiting period or approval needed
-- Carrier models should work (verify OEM Unlocking available)
+- No waiting period or external unlock code on factory-unlocked Google Store / retail variants
+- US carrier-locked variants (especially Verizon models, and carrier-financed phones until paid off and SIM-unlocked) gray out **OEM unlocking** permanently
 - Ready for next step? See [Pixel rooting guide](./how-to-root-pixel-phone.md)
 
 ---
@@ -339,59 +323,43 @@ Should return: `unlocked: yes`
 ### Xiaomi / Redmi / POCO
 
 **Requirements:**
-- Mi Account (active for 7+ days on the device)
-- Mi Unlock Tool (Windows only)
-- 7-30 day waiting period
+- Eligible Xiaomi Account and SIM card with mobile data
+- Xiaomi Community app authorization (required on HyperOS Global/EEA devices, subject to daily server quotas)
+- Official Mi Unlock Tool (Windows)
+- Server-assigned waiting period (commonly 72 to 720 hours depending on account history, model, and HyperOS policy)
 
 **Phase 1: Apply for Unlock Permission**
 
-1. Add Mi Account to device
-   - Settings > Additional Settings > Developer Options
-   - Mi Unlock Status > Add account and device
-   - Keep device connected to internet
-
-2. Wait for approval (7-30 days)
-   - Global ROM: Usually 7 days (168 hours)
-   - China ROM: Usually 30 days (720 hours)
-   - Check Mi Unlock Status for remaining time
+1. On **HyperOS**, confirm unlock eligibility first (on Global/EEA builds, apply through **Xiaomi Community → Me → Unlock bootloader**; China-region HyperOS models enforce strict mainland account/level restrictions and many cannot be unlocked outside mainland China).
+2. Bind your Xiaomi Account on the phone:
+   - **Settings → Additional Settings → Developer Options → Mi Unlock Status**
+   - Enable mobile data (turn Wi-Fi off temporarily) and tap **Add account and device**
+3. Keep the SIM inserted and Xiaomi Account signed in during any server-assigned wait timer (commonly 72 hours / 3 days up to 720 hours / 30 days; follow the exact hours shown by the official tool).
 
 **Phase 2: Unlock with Mi Unlock Tool**
 
-1. Download [Mi Unlock Tool](https://en.miui.com/unlock/) (Windows)
+1. Download the official [Mi Unlock Tool](https://en.miui.com/unlock/) (Windows)
+2. Boot device to fastboot mode (`adb reboot bootloader`) and connect via USB
+3. Sign in to Mi Unlock Tool with the exact same Xiaomi Account
 
-2. Install and launch Mi Unlock Tool
+::: danger DATA WIPE WARNING
+Clicking **Unlock** in Mi Unlock Tool **erases all user data** on the device. Back up everything off-device before proceeding.
+:::
 
-3. Boot device to fastboot mode:
-```bash
-adb reboot bootloader
-```
-
-4. Connect device to computer via USB
-
-5. Sign in to Mi Unlock Tool with same Mi Account
-
-6. Click "Unlock" button
-
-7. Tool will check eligibility and unlock device
-
-8. Device will factory reset and reboot
+4. Click **Unlock** and wait for verification, factory reset, and reboot
 
 **Troubleshooting:**
-- "Couldn't verify device": Wait full waiting period
-- "Account not bound": Ensure Mi Account added to device
-- "Unlock failed": Try different USB port, reinstall drivers
+- "Couldn't verify device" / remaining hours message: Wait the exact remaining period without logging out of your Xiaomi Account
+- "Account not bound": Re-bind under **Mi Unlock Status** over mobile data
+- Connection failure on AMD Ryzen USB 3 ports: Use a USB 2.0 port or powered USB 2.0 hub
 
-**Next:** See [Xiaomi rooting guide](./how-to-root-xiaomi-phone.md) for device-specific instructions
-
-> [!TIP]
-> #### Bypass Mi Unlock Waiting Period
-> Some users report success using older Mi Unlock Tool versions or modified tools. check this [XDA Guide](https://xdaforums.com/t/how-to-unlock-bootloader-on-xiaomi-hyperos-all-devices-except-cn.4654009/). Proceed with caution.
+**Next:** See [Xiaomi rooting guide](./how-to-root-xiaomi-phone.md) for full HyperOS eligibility rules, Anti-Rollback (ARB) checks, and rooting steps. Avoid unverified "bypass" tools or modified system APKs from third-party channels.
 
 ---
 
 ### OnePlus
 
-**Models:** Most OnePlus devices (verify T-Mobile variants separately)
+**Models:** Factory-unlocked OnePlus devices (carrier-locked T-Mobile/Verizon variants require carrier SIM unlock or unlock token where supported)
 
 **Steps:**
 
@@ -407,72 +375,58 @@ adb reboot bootloader
 fastboot devices
 ```
 
-4. Unlock bootloader (try both commands):
-```bash
-fastboot oem unlock
-```
+::: danger DATA WIPE WARNING
+Unlocking the bootloader **wipes all user data**. Use the standard command for your generation rather than running random fastboot commands interchangeably.
+:::
 
-Or for newer models:
+4. Unlock bootloader (modern OnePlus models):
 ```bash
 fastboot flashing unlock
 ```
 
-5. Use Volume keys to select "UNLOCK THE BOOTLOADER"
+(Legacy OnePlus models from the OnePlus 6 era and older used `fastboot oem unlock`.)
 
-6. Press Power to confirm
+5. Use Volume keys to select **UNLOCK THE BOOTLOADER** and press Power to confirm
 
-7. Device will factory reset and reboot
+6. Device will factory reset and reboot
 
 **Notes:**
-- Straightforward process like Pixel
-- T-Mobile variants may have restrictions
-- Some models show "Bootloader Unlocked" warning on boot
+- Displays an Orange State / unlocked bootloader warning on boot
+- Check `.500`/`.501`/`.503` anti-rollback (ARB) restrictions on newer OxygenOS 16 builds before flashing older images
 - Continue with [OnePlus rooting guide](./how-to-root-oneplus-phone.md)
 
 ---
 
 ### Samsung Galaxy
 
-**Critical:** Samsung unlocking is especially model- and region-dependent. Many US and Canadian carrier Snapdragon variants are locked, while some international Exynos and Snapdragon variants expose an unlock path. On supported models, unlocking trips Knox permanently. Recent One UI releases may remove OEM Unlocking on some models, so verify the exact model, CSC/region and firmware before proceeding.
+**Critical:** Samsung unlocking is strictly model-, region-, and firmware-dependent. North American Snapdragon models (`U`, `U1`, `W`) keep the bootloader locked. Many international Exynos and eligible international Snapdragon models (`B`, `E`, `F`, `0`) allow unlocking in Download Mode, though newer One UI updates restrict OEM Unlocking in some regions. Verify your exact model number and CSC before proceeding.
 
 **Compatibility Check:**
 
-1. Install "Phone INFO SAM" app from Play Store
+1. Enable **Developer Options** (tap **Settings → About phone → Software information → Build number** 7 times), connect to Wi-Fi, and check whether the **OEM unlocking** toggle appears.
+2. In **Download Mode**, inspect the bootloader status screen: if **KG Status** (`KnoxGuard`) shows `Locked` or `Prenormal`, or `OEM Lock` remains locked without an unlock option, the current firmware/device state cannot be unlocked. See [Magisk's Samsung prerequisites](https://topjohnwu.github.io/Magisk/install.html#samsung-devices).
 
-2. Check "OEM Lock" status:
-   - "ON (U)" = Permanently locked (cannot unlock)
-   - "OFF" = May be unlockable
+**Unlock Process (Supported International Models):**
 
-**Unlock Process (Exynos Only):**
+1. Complete [Universal Preparation](#universal-preparation-all-devices) and toggle **OEM unlocking** ON in Developer Options.
+2. Power off the device completely.
+3. Hold **Volume Up + Volume Down** while plugging the USB cable into a computer to enter the Download Mode splash screen.
 
-1. Complete [Universal Preparation](#universal-preparation-all-devices)
+::: danger DATA WIPE & KNOX WARNING
+Confirming bootloader unlock in Download Mode **factory-resets the phone and erases all user data**. Subsequent flashing of non-Samsung-signed images (such as Magisk or custom recovery) permanently blows the hardware **Knox Warranty Bit (`0x1`)**, which cannot be reset even after reflashing stock firmware and reflashing/relocking.
+:::
 
-2. Power off device completely
+4. **Long-press Volume Up** to enter **Device unlock mode**, then press **Volume Up** again to confirm bootloader unlock.
+5. Wait for the automatic factory reset, complete initial setup, connect to Wi-Fi, and verify in Developer Options that **OEM unlocking** is present and greyed out in the **ON** state before flashing anything in Odin.
 
-3. Enter Download Mode:
-   - Hold Volume Down + Power (or Volume Down + Bixby + Power)
-   - When warning appears, press Volume Up
-
-4. Long press Volume Up to unlock bootloader
-
-5. Follow on-screen warnings
-
-6. Device will factory reset
-
-7. Shows "Custom" on boot screen (Knox permanently tripped)
-
-**Knox Consequences:**
-- Knox EFUSE physically burned (permanent, cannot revert)
-- Samsung Pay disabled
-- Secure Folder disabled
-- Samsung Pass disabled
-- Samsung Health may not work
-- Warranty permanently void
-- Resale value significantly reduced
+**Knox `0x1` Consequences (Permanent once tripped):**
+- Hardware eFuse (`0x1`) is irreversibly tripped when unofficial binaries are flashed
+- Samsung Wallet / Samsung Pay, Samsung Pass, Secure Folder, and Auto Blocker features relying on hardware Knox attestation stop working permanently
+- Commercial warranty coverage for modification-related claims may be denied (statutory consumer rights vary by jurisdiction; see [Legal Disclaimer](../legal-disclaimer.md))
 
 **Next Steps:**
 - Continue with [Samsung rooting guide](./how-to-root-samsung-phone.md)
-- Or consider [Custom ROM alternatives](./custom-rom-installation.md) that work without root
+- Or review [Non-Root Alternatives](../non-root-alternatives.md) if preserving Knox features is essential
 
 ---
 
@@ -508,6 +462,10 @@ fastboot oem get_unlock_data
 
 1. Boot to fastboot mode if not already there
 
+::: danger DATA WIPE & WARRANTY WARNING
+Requesting and applying Motorola's unlock code records the unlock with Motorola, voids Motorola's standard commercial warranty per its portal agreement, and **erases all user data**.
+:::
+
 2. Apply unlock code:
 ```bash
 fastboot oem unlock UNLOCK_CODE
@@ -521,15 +479,14 @@ Replace `UNLOCK_CODE` with code from email
 
 **Notes:**
 - Shows permanent "Bootloader Unlocked" warning on every boot
-- Warranty void
-- Process usually smooth once code received
+- Carrier-branded variants (Verizon, AT&T, Cricket, Tracfone) generally return ineligible on Motorola's portal
 - Next: [Motorola rooting guide](./how-to-root-motorola-phone.md)
 
 ---
 
 ### Nothing Phone
 
-**Models:** Nothing Phone (1), (2), (2a)
+**Models:** Nothing Phone (1), (2), (2a) / (2a) Plus, (3), (3a) series, and CMF Phone (1) / (2) Pro
 
 **Steps:**
 
@@ -539,6 +496,10 @@ Replace `UNLOCK_CODE` with code from email
 ```bash
 adb reboot bootloader
 ```
+
+::: danger DATA WIPE WARNING
+Running `fastboot flashing unlock` and confirming on-device **erases all user data**.
+:::
 
 3. Unlock bootloader:
 ```bash
@@ -552,10 +513,8 @@ fastboot flashing unlock
 6. Device will factory reset and reboot
 
 **Notes:**
-- Similar to Pixel process
-- Good community support
-- Nothing OS specific considerations minimal
-- Continue with [Nothing Phone rooting guide](./how-to-root-nothing-phone.md)
+- Standard fastboot unlock works across both Snapdragon (`1`, `2`, `3`, `3a`) and MediaTek Dimensity (`2a`, `2a Plus`, CMF) Nothing models
+- Partition targets (`boot` vs `init_boot`) vary by model; see [Nothing Phone rooting guide](./how-to-root-nothing-phone.md)
 
 ---
 
@@ -658,16 +617,16 @@ Look for "Device unlocked: true"
 
 **Typical progression:**
 
-1. **Install Custom Recovery** (optional but recommended)
-   - [TWRP Installation Guide](./how-to-install-custom-recovery.md) - Enables easier rooting and backups
-
-2. **Root Your Device** - Choose your preferred method:
-   - [Magisk Guide](./magisk-guide.md) - Most popular, easiest for beginners
-   - [KernelSU Guide](./kernelsu-guide.md) - Advanced kernel-level root with superior hiding
-   - [APatch Guide](./apatch-guide.md) - Alternative kernel-based solution
+1. **Root Your Device (Image Patching, No Custom Recovery Needed):**
+   - [Magisk Guide](./magisk-guide.md) - Patches `init_boot` / `boot` / Samsung `AP`; widest compatibility
+   - [KernelSU Guide](./kernelsu-guide.md) - Kernel-enforced root with App Profiles and metamodules
+   - [APatch Guide](./apatch-guide.md) - Kernel-patching root for supported `boot.img` kernels
    - [Compare all methods](./root-framework-comparison.md)
 
-3. **Post-Root Configuration**
+2. **Optional Custom Recovery or Custom ROM (Only When Needed):**
+   - Modern Android 10+ root setups do **not** require TWRP or OrangeFox. Only install a custom recovery if a [Custom ROM](./custom-rom-installation.md) or device-specific workflow explicitly calls for one; see the [Custom Recovery Guide](./how-to-install-custom-recovery.md).
+
+3. **Post-Root Configuration:**
    - Install [essential starter apps](../apps-and-modules/#starter-kit-must-have-apps)
    - Configure [system-wide ad blocking](../general-guides/android-adblocking.md)
    - [Safely remove bloatware](../general-guides/android-apps-debloating.md)
@@ -730,13 +689,12 @@ Look for "Device unlocked: true"
 **Symptoms:** Stuck on boot logo or bootloop
 
 **Solutions:**
-1. Wait 10 minutes (first boot after unlock can be slow)
+1. Wait 10 minutes (first boot after userdata wipe rebuilds storage encryption and system caches)
 2. Force restart: Hold Power button 10-15 seconds
-3. Boot to recovery and wipe cache
-4. Factory reset from recovery
-5. Flash stock firmware via fastboot
+3. Boot into stock recovery and run **Wipe data / factory reset** (modern A/B devices do not have a separate `/cache` partition)
+4. Flash matching stock firmware using your manufacturer's official tool (Android Flash Tool, Odin, Mi Flash, or Rescue and Smart Assistant); see [Emergency Recovery](../troubleshooting.md#emergency-recovery)
 
-**Prevention:** Always download stock firmware before unlocking for emergency recovery.
+**Prevention:** Always download matching stock firmware before unlocking for emergency recovery.
 
 ### "Waiting for Device" Message
 
@@ -751,28 +709,23 @@ Look for "Device unlocked: true"
 
 ### Unlock Process Interrupted
 
-If power loss or disconnect during unlock:
+If power loss or USB disconnect occurs during unlock:
 
-1. Reboot to fastboot mode
-2. Attempt unlock command again
-3. If bootloop, flash stock boot.img:
-```bash
-fastboot flash boot boot.img
-fastboot reboot
-```
-4. If still issues, flash complete stock firmware
+1. Boot back into bootloader (`fastboot`) or Download Mode using hardware buttons
+2. Check lock state (`fastboot getvar unlocked` on fastboot devices) and re-run the manufacturer's documented unlock step if still locked
+3. Do **not** flash a random `boot.img`; if the device still fails to boot, restore the complete matching stock firmware package per [Emergency Recovery](../troubleshooting.md#emergency-recovery)
 
 ---
 
 ## Additional Resources
 
 **Official Documentation:**
-- [Android Developer Bootloader Guide](https://source.android.com/docs/core/architecture/bootloader)
+- [AOSP Locking and Unlocking the Bootloader](https://source.android.com/docs/core/architecture/bootloader/locking_unlocking)
 - [Fastboot Documentation](https://android.googlesource.com/platform/system/core/+/master/fastboot/)
 
 **Community Resources:**
-- [XDA Developers Forums](https://forum.xda-developers.com/) - Device-specific guides
-- [Bootloader Unlock Wall of Shame](https://github.com/melontini/bootloader-unlock-wall-of-shame) - Manufacturer restrictions tracker
+- [XDA Forums](https://xdaforums.com/) - Device-specific guides
+- [Bootloader Unlock Wall of Shame](https://github.com/zenfyrdev/bootloader-unlock-wall-of-shame) - Manufacturer restrictions tracker
 
 **Emergency Recovery:**
 - Keep stock firmware downloaded
@@ -781,7 +734,7 @@ fastboot reboot
 
 **Related Guides:**
 - [Main Rooting Guide](./index.md) - Complete overview
-- [Custom Recovery Installation](./how-to-install-custom-recovery.md) - Next step
+- [Custom Recovery Installation](./how-to-install-custom-recovery.md) - Optional custom recovery setup
 - [Magisk Root Guide](./magisk-guide.md) - Primary root method
 - [FAQ](../faqs.md) - Additional Q&A
 - [Troubleshooting Guide](../troubleshooting.md) - Common issues
@@ -790,18 +743,14 @@ fastboot reboot
 
 ## Safety Reminder
 
-Bootloader unlocking is the essential first step for Android customization, but it comes with permanent consequences:
+Bootloader unlocking is the standard prerequisite for persistent root and custom ROMs, and carries important consequences:
 
-- All data will be erased
-- Warranty will be void
-- Security will be reduced
-- Some apps may not work
+- All user data is erased during unlock
+- Commercial warranty coverage for modification-related damage may be affected (and hardware flags such as Samsung Knox `0x1` cannot be reset once tripped)
+- Verified boot protections are relaxed while unlocked
+- Apps enforcing hardware-backed Play Integrity (`MEETS_DEVICE_INTEGRITY` / `STRONG`) may refuse to run
 
-**Only proceed if:**
-- You understand the risks
-- You have backed up all data
-- You accept the consequences
-- You can handle troubleshooting
+Only proceed after backing up all data off-device and confirming the exact restore procedure for your model.
 
 **When ready:** Proceed to [Custom Recovery Installation](./how-to-install-custom-recovery.md) or [Root Installation](./index.md#choosing-a-root-method)
 

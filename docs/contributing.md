@@ -125,9 +125,10 @@ bun run lint:entries  # entry format, badges and ordering; warns if app-index.js
 bun run typecheck
 bun run test
 bun run docs:build
+bun run test:llms     # verifies generated Markdown endpoints, llms.txt and llms-full.txt
 ```
 
-After adding, removing, or relinking an entry, run `bun run index:build` and commit the regenerated `docs/public/app-index.json`. The `bun run test:search` browser tests also need Google Chrome, or a compatible browser set in `CHROMIUM_PATH`.
+After adding, removing, or relinking an entry, run `bun run index:build` and commit the regenerated `docs/public/app-index.json`. The `bun run test:browser` browser tests also need Google Chrome, or a compatible browser set in `CHROMIUM_PATH`.
 
 ## Other contributions
 

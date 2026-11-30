@@ -134,6 +134,8 @@ const sidebarGroups = withIcons({
       items: [
         { text: 'Troubleshooting Guide', link: '/troubleshooting' },
         { text: 'Frequently Asked Questions', link: '/faqs' },
+        { text: 'General Tutorials', link: '/general-guides/' },
+        { text: 'Non-Root Alternatives', link: '/non-root-alternatives' },
         { text: 'Community Help & Resources', link: '/rooting-guides/#community-and-support' },
         { text: 'Rooting Glossary', link: '/apps-and-modules/#glossary' }
       ]

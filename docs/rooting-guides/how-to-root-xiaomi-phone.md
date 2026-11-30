@@ -168,6 +168,11 @@ fastboot getvar current-slot
 - Or: power off → hold Volume Down + Power
 
 ### Step 4: Unlock with Mi Unlock Tool
+
+::: danger DATA WIPE WARNING
+Unlocking via Mi Unlock Tool **erases all user data** on the phone. Ensure your off-device backup is complete before clicking **Unlock**.
+:::
+
 1. Connect device in fastboot mode.
 2. Click “Unlock” → confirm prompts.
 3. If timer not finished, you’ll see the remaining time; otherwise it proceeds.
@@ -185,21 +190,7 @@ Community bypasses are not guaranteed to work and can carry account or device ri
 
 ### Troubleshooting Unlock Issues
 
-Common errors and tips:
-- “Couldn’t verify device” / 10008 / 86006 / 86012:
-  - Use the same Mi Account on device and PC
-  - Toggle mobile data on the phone; turn off Wi‑Fi for the binding step
-  - Enable Find Device in Mi Cloud; ensure SIM present and verified number
-  - Try different USB port/cable; reinstall drivers; different PC
-  - Try at a different time; Xiaomi servers can be flaky
-- “Current account is not bound to this device”:
-  - Re-bind in Developer options → Mi Unlock Status
-  - Stay signed in; don’t switch accounts mid-way
-- Region restrictions / Unsupported device:
-  - Global/EEA often OK; CN models frequently blocked
-  - Check your device forum on XDA/Telegram for model-specific reports
-- Waiting time stuck:
-  - Re-bind after a few days (not too often), ensure mobile data, and try again
+For Mi Unlock error codes (`10008`, `86006`, `86012`), unbound-account errors, USB 2.0 vs USB 3.0 Ryzen port issues, and driver checks, see [Mi Unlock Tool Issues](#mi-unlock-tool-issues) below.
 
 ## Root Installation Methods
 
@@ -340,7 +331,7 @@ OTA availability and root retention vary by model and build. [Magisk's A/B OTA w
 If the device is not A/B, the option is unavailable, or the OTA fails, do not assume a dirty flash will fix it. Follow the device-specific stock update or full-firmware recovery instructions, then patch an image from the new installed build if desired. Do not select a flash option that relocks the bootloader.
 
 ### Custom ROM Alternatives
-- **Xiaomi.eu** LineageOS, EvolutionX, Pixel Experience, AOSP Extended builds
+- **Xiaomi.eu**, LineageOS, PixelOS, EvolutionX, and crDroid builds
 - Read your device’s XDA thread for firmware prerequisites (modem/vendor), dynamic/super partition flash instructions, and AVB/vbmeta notes
 - Use fastbootd only when the ROM maintainer's exact-device instructions require it; do not switch modes as a generic fix for a failed flash.
 
@@ -361,36 +352,21 @@ If the device is not A/B, the option is unavailable, or the OTA fails, do not as
 
 ### Alternative Bypass Methods (Community, use at your own risk)
 
-Bypasses may work temporarily and then stop after Xiaomi patches server-side. They may violate ToS and can risk account/device flags.
+::: warning SECURITY & ACCOUNT CAUTION
+Xiaomi patches server-side binding checks regularly. Never install unverified modified `Settings.apk` binaries from third-party chat channels, as `Settings` runs with privileged system access. Using unofficial scripts can also violate Xiaomi's Terms of Service and flag your Xiaomi Account.
+:::
 
-#### Method 1: HyperOS-BootLoader-Bypass-V2
-- Repo: https://github.com/mrzzoxo/HyperOS-BootLoader-Bypass/releases/tag/V2
-- Modified Settings APK (community): https://t.me/RedmiNote134G/72
-- Steps (summary, as reported by users):
-  1. Log in to your Mi Account on device
-  2. Uninstall Mi Community app
-  3. Install the modified Settings.apk (enables MIUI 14-style interface)
-  4. Toggle USB Debugging and enable OEM Unlock
-  5. Connect to PC; run bypass.cmd
-  6. Use mobile data only; bind account in Mi Unlock Status
-  7. Use Mi Unlock Tool; follow the timer prompts (commonly 72h/168h)
-- Notes:
-  - Don’t log out/reset or update firmware during the process
-  - Success varies by device/region/firmware; CN devices are the least likely to work
-
-#### Method 2: AQLR Bypass (XDA)
-- Thread: https://xdaforums.com/t/how-to-unlock-bootloader-on-xiaomi-hyperos-all-devices-except-cn.4654009/
-- Requires Python, per-thread instructions, often paired with modified Settings APK
-- CLI-driven; suited to advanced users
+- **Historical HyperOS binding scripts:** Projects such as [mrzzoxo/HyperOS-BootLoader-Bypass](https://github.com/mrzzoxo/HyperOS-BootLoader-Bypass) (archived in January 2024) targeted early HyperOS 1.0 account-binding checks on non-CN devices and are patched on current HyperOS 2.x/3.x firmware.
+- **Community status threads:** Check current model-specific reports on [XDA's HyperOS Bootloader Unlock discussion](https://xdaforums.com/t/how-to-unlock-bootloader-on-xiaomi-hyperos-all-devices-except-cn.4654009/) rather than running outdated scripts blindly.
 
 ### Troubleshooting Specific Devices
 
 For an unsupported or restricted device, check the exact model and region with Xiaomi or a trusted device-specific source. Do not downgrade firmware or use an older unlock tool as a generic workaround; anti-rollback and eligibility restrictions can make that unsafe.
 
-CN ROM devices ():
-- Options are very limited since 2022 policy changes
-- Flashing Global ROM to CN hardware can be risky and may not help
-- Paid/EDL services exist but are risky and often not recommended
+**CN ROM devices (Mainland China hardware):**
+- Official bootloader unlocking outside mainland China is heavily restricted under Xiaomi's HyperOS policy (requiring verified mainland identity and high Xiaomi Community account level)
+- Cross-flashing Global ROM onto locked CN hardware will fail verification and can brick the device
+- Paid third-party EDL unlock services carry severe security, scam, and brick risks and are not recommended
 
 ---
 
@@ -398,17 +374,17 @@ CN ROM devices ():
 ## Additional Resources
 
 ### Official Links
-- [Mi Unlock Tool](https://en.miui.com/unlock/download_en.html)
+- [Mi Unlock Tool](https://en.miui.com/unlock/)
 - [Xiaomi Community](https://new.c.mi.com/global/)
-- [MIUI Downloads](https://c.mi.com/global/miuidownload/index)
+- [HyperOS / MIUI Official ROM Downloads](https://c.mi.com/global/miuidownload/index)
 - [Xiaomi Global Support](https://www.mi.com/global/support/)
 
 ### Community Resources
 - [XDA Xiaomi Forums](https://xdaforums.com/c/xiaomi.12005/)
 - [xiaomi.eu](https://xiaomi.eu/)
-- [Xiaomi Firmware Updater](https://xiaomifirmwareupdater.com/)
+- [XM Firmware Updater](https://xmfirmwareupdater.com/)
 - [r/Xiaomi](https://reddit.com/r/Xiaomi)
-- [MIUI Updates Tracker (Telegram)](https://t.me/MIUIUpdatesTracker)
+- [HyperOS / MIUI Updates Tracker (Telegram)](https://t.me/MIUIUpdatesTracker)
 
 ---
 

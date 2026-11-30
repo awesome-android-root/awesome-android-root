@@ -58,10 +58,10 @@ Every entry links to its primary source (GitHub, F-Droid, or the project site) a
 
 New to rooting? Follow this order:
 
-1. Read the [FAQ](docs/faqs.md) before you touch the bootloader.
-2. Pick a path in the [Rooting Guides](docs/rooting-guides/index.md).
-3. Keep [Troubleshooting](docs/troubleshooting.md) open in case of a bootloop or a failed integrity check.
-4. Not sure you want root? See the [Temporary Root](docs/rooting-guides/root-without-unlocking-bootloader.md) or [Non-Root Alternatives](docs/non-root-alternatives.md) (Shizuku, ADB, and more).
+1. Read the [FAQ](docs/faqs.md) to confirm your goals, warranty trade-offs, and device limits.
+2. Check whether your phone supports [Bootloader Unlocking](docs/rooting-guides/how-to-unlock-bootloader.md), then compare Magisk, KernelSU, and APatch in the [Root Framework Comparison](docs/rooting-guides/root-framework-comparison.md).
+3. Follow the [Rooting Guides](docs/rooting-guides/index.md) and keep [Troubleshooting](docs/troubleshooting.md) open in case of a bootloop or failed integrity check.
+4. Prefer to keep the bootloader locked? See [Temporary Root](docs/rooting-guides/root-without-unlocking-bootloader.md) (supported builds only) or [Non-Root Alternatives](docs/non-root-alternatives.md) (Shizuku, ADB, VPN/DNS filtering, and more).
 
 ## Website
 

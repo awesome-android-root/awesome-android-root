@@ -1,11 +1,11 @@
 ---
 layout: doc
 title: Android Rooting Guide
-description: "The ultimate Android rooting guide. Learn Magisk, KernelSU & APatch with step-by-step instructions, device-specific guides, and root-hiding techniques."
+description: "Step-by-step Android rooting guide covering bootloader unlocking, Magisk, KernelSU, APatch, device-specific workflows, and troubleshooting."
 head:
   - - meta
     - property: og:description
-      content: The ultimate Android rooting guide covering Magisk, KernelSU, APatch installation with device-specific tutorials for Pixel, Samsung, Xiaomi, OnePlus & more.
+      content: Step-by-step Android rooting guide covering Magisk, KernelSU, and APatch installation with device-specific tutorials for Pixel, Samsung, Xiaomi, OnePlus, and more.
   - - meta
     - property: og:image
       content: https://awesome-android-root.xyz/images/og/rooting-guides.png
@@ -26,7 +26,7 @@ head:
       content: image/png
   - - meta
     - name: twitter:description
-      content: Complete Android rooting tutorial with Magisk, KernelSU, APatch guides and device-specific instructions for safe rooting. Includes Vector/LSPosed framework & Play Integrity bypass.
+      content: Step-by-step Android rooting guide covering Magisk, KernelSU, APatch, Vector/LSPosed, device-specific tutorials, and Play Integrity diagnostics.
   - - meta
     - name: author
       content: Awesome Android Root Project
@@ -73,7 +73,7 @@ head:
 
 # Android Rooting Guide
 
-Master Android rooting with comprehensive tutorials covering bootloader unlocking, root installation, and advanced customization techniques.
+Practical tutorials for unlocking an Android bootloader, choosing between Magisk, KernelSU, and APatch, and completing device-specific root workflows safely.
 
 ## Quick Navigation
 
@@ -84,6 +84,7 @@ Master Android rooting with comprehensive tutorials covering bootloader unlockin
 ::: info Steps
 **Ready to begin?** Choose your path:
 - [Prerequisites and Safety](#prerequisites-and-safety) - Critical preparations
+- [Bootloader Unlocking](./how-to-unlock-bootloader.md) - Required first step for persistent root
 - [Universal Rooting Process](#universal-rooting-process) - Standard unlocked-bootloader installation
 - [Device-Specific Guides](#device-specific-guides) - Tailored instructions for your device
 - [Root Method Comparison](#choosing-a-root-method) - Frameworks and temporary root
@@ -261,25 +262,23 @@ There is no supported way around FRP on a device you cannot prove you own.
 
 ### Framework and Advanced Guides
 
-**Vector / LSPosed Framework**
+**LSPosed / Vector Framework**
 
-Advanced app modification framework for rooted devices. The ecosystem has evolved: the original LSPosed was archived in January 2024, and current builds are either closed-source (lsposed.zip) or the fully open-source **Vector** fork.
+ART hooking frameworks for running Xposed and `libxposed` modules on rooted devices:
 
-- **Vector (Recommended):** [GitHub](https://github.com/JingMatrix/Vector) - Fully open-source (GPLv3), actively maintained, supports Android 8.1–17 Beta
-- **LSPosed (Closed-Source):** [lsposed.zip](https://lsposed.zip/) - Original team's builds, API 101 stable
-- Requires Zygisk (Magisk) or Zygisk Next/NeoZygisk (KernelSU)
-- Enables Xposed modules for per-app customization, privacy, and UI tweaks
-- API 101 is the current standard; Vector CI builds already support it
+- **Official LSPosed (Closed-Source 2.x):** [lsposed.zip](https://lsposed.zip/) ([lsposed.org](https://lsposed.org/)) - Actively maintained closed-source releases (`v2.2.2`) from the original LSPosed team, supporting Android 8.1 through Android 17 QPR3, `libxposed` API 101/102, and legacy Xposed modules
+- **Vector (Open-Source):** [GitHub](https://github.com/JingMatrix/Vector) - Actively maintained GPL-3.0 fork supporting Android 8.1 through Android 17 Beta, `libxposed` API 101/102 (`v2.2`), and legacy Xposed modules with auditable source code
+- Requires one active Zygisk provider (Magisk's built-in Zygisk, or ZygiskNext / ReZygisk / NeoZygisk on Magisk, KernelSU, and APatch)
 
 > [!IMPORTANT]
-> See our [Complete Vector/LSPosed Guide](./lsposed-guide.md) for the full breakdown on choosing between Vector (open-source) and lsposed.zip (closed-source), installation, and module management.
+> See our [Complete LSPosed / Vector Guide](./lsposed-guide.md) for side-by-side differences between `lsposed.zip` (closed-source) and Vector (open-source), API compatibility, installation, and module scope configuration.
 
 **Custom ROM Installation**
 
-Replace stock Android with privacy-focused custom ROMs:
-- Requires unlocked bootloader and typically custom recovery
-- Popular options: LineageOS, PixelOS, crDroid, GrapheneOS (now supports Zygisk Next)
-- Reduces telemetry, removes bloatware, extends device lifespan
+Replace stock Android with custom or privacy-focused ROMs:
+- Requires an unlocked bootloader and the recovery or fastboot workflow specified by the ROM
+- Popular options: LineageOS, PixelOS, crDroid, CalyxOS, and GrapheneOS (Pixel-only; officially designed for locked-bootloader verified boot without root)
+- Reduces OEM bloatware and extends software support on eligible hardware
 
 **[Custom ROM Installation Guide](./custom-rom-installation.md)**
 
@@ -304,7 +303,7 @@ and the current module stack and configuration steps are documented in
 - [X (Twitter) Updates](https://x.com/awsm_and_root) - Project news & updates
 
 ### **External Communities**
-- [XDA Developers](https://forum.xda-developers.com/) - Device-specific forums (largest Android modding community)
+- [XDA Forums](https://xdaforums.com/) - Device-specific forums (largest Android modding community)
 - [r/AndroidRoot](https://www.reddit.com/r/androidroot/) - Rooting help and discussion
 - [r/Magisk](https://www.reddit.com/r/Magisk/) - Magisk-specific support
 - [r/KernelSU](https://www.reddit.com/r/KernelSU/) - KernelSU community

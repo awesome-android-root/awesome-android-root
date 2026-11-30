@@ -24,11 +24,13 @@
     "check:links": "bun scripts/check-links.ts",
     "test": "bun test tests/unit",
     "index:build": "bun scripts/app-entries.ts",
-    "check": "bun run typecheck && bun run test && bun run lint && bun run docs:build && bun run test:search && bun run test:filter && bun run test:webmcp",
+    "check": "bun run typecheck && bun run test && bun run lint && bun run docs:build && bun run test:llms && bun run test:browser",
     "typecheck": "bun check --no-script -p tsconfig.browser.json && bun check --no-script -p tsconfig.tools.json && bun check --no-script -p tsconfig.worker.json && bun check --no-script -p tsconfig.tests.json",
-    "test:search": "bun test tests/search.spec.ts",
-    "test:filter": "bun test tests/filter.spec.ts",
-    "test:webmcp": "bun test tests/webmcp.spec.ts",
+    "test:browser": "bun test tests/browser.spec.ts",
+    "test:search": "bun test tests/browser.spec.ts -t '^search '",
+    "test:filter": "bun test tests/browser.spec.ts -t '^directory filters '",
+    "test:webmcp": "bun test tests/browser.spec.ts -t '^WebMCP '",
+    "test:llms": "bun test tests/llms.spec.ts",
     "lint": "bun run check:links && bun run lint:entries",
     "lint:entries": "bun scripts/app-entries.ts --check"
   },
@@ -58,7 +60,7 @@
     "vitepress"
   ],
   "devDependencies": {
-    "@lucide/vue": "^1.83.0",
+    "@lucide/vue": "^1.84.0",
     "@types/bun": "^1.4.5",
     "@types/markdown-it": "^14.2.0",
     "@vite-pwa/vitepress": "^2.0.6",

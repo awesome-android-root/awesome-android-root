@@ -1,0 +1,262 @@
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, setDefaultTimeout, test } from 'bun:test'
+import { launch } from 'puppeteer-core'
+import type { Browser, HTTPRequest, Page } from 'puppeteer-core'
+import type { ModelTool } from '../docs/.vitepress/theme/utils/mcp.ts'
+
+declare global {
+  interface Window {
+    mcpTest: {
+      tools: Record<string, ModelTool>
+      signals: AbortSignal[]
+      settled: boolean
+    }
+  }
+}
+
+setDefaultTimeout(30_000)
+
+const base = process.env.SITE_BASE || '/'
+const baseURL = `http://127.0.0.1:4173${base}`
+
+let browser: Browser
+let stopSuite: (() => Promise<void>) | undefined
+let page: Page
+let browserErrors: string[]
+
+beforeAll(async () => {
+  const occupied = await fetch(baseURL).then(() => true, () => false)
+  if (occupied) throw new Error('Browser test port 4173 is already in use; stop that preview first')
+  const server = Bun.spawn(['bun', 'run', 'docs:preview', '--host', '0.0.0.0', '--port', '4173'], {
+    stdout: 'ignore', stderr: 'pipe'
+  })
+  const serverLog = new Response(server.stderr).text()
+  let launched: Browser | undefined
+  stopSuite = async () => {
+    try { await launched?.close() }
+    finally {
+      server.kill()
+      await server.exited
+    }
+  }
+  try {
+    const deadline = Date.now() + 20_000
+    while (true) {
+      if (server.exitCode !== null) throw new Error(`Preview exited: ${await serverLog}`)
+      if (await fetch(baseURL).then((response) => response.ok, () => false)) break
+      if (Date.now() > deadline) throw new Error(`Preview did not start at ${baseURL}`)
+      await Bun.sleep(100)
+    }
+    launched = await launch({
+      ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' }),
+      args: ['--no-sandbox', '--disable-dev-shm-usage']
+    })
+    browser = launched
+  } catch (error) {
+    await stopSuite()
+    throw error
+  }
+})
+
+afterAll(async () => { await stopSuite?.() })
+
+beforeEach(async () => {
+  const context = await browser.createBrowserContext()
+  page = await context.newPage()
+  page.setDefaultTimeout(5_000)
+  page.setDefaultNavigationTimeout(10_000)
+  browserErrors = []
+  page.on('pageerror', (error) => browserErrors.push(error instanceof Error ? error.message : String(error)))
+  page.on('console', (message) => { if (message.text().startsWith('[Vue warn]')) browserErrors.push(message.text()) })
+})
+
+afterEach(async () => {
+  await page?.browserContext().close()
+  expect(browserErrors).toEqual([])
+})
+
+describe('search', () => {
+  test('loads lazily and navigates to an entry by keyboard', async () => {
+    const requests: string[] = []
+    page.on('request', (request) => {
+      if (request.url().includes('/pagefind/') || /\/WebMcp\.[^/]+\.js/.test(request.url())) {
+        requests.push(request.url())
+      }
+    })
+    await page.goto(baseURL)
+    await page.waitForSelector('.aar-search-button', { visible: true })
+    expect(requests).toEqual([])
+
+    await page.keyboard.down('Control')
+    await page.keyboard.press('k')
+    await page.keyboard.up('Control')
+    await page.waitForFunction(() => document.activeElement?.id === 'aar-search-input')
+    await page.locator('#aar-search-input').fill('AdAway')
+    await page.waitForSelector('[role="option"] strong')
+    expect(await page.$eval('[role="option"] strong', (node) => node.textContent)).toBe('AdAway')
+    expect(await page.$('[role="option"] mark')).not.toBeNull()
+
+    await page.keyboard.press('ArrowUp')
+    await page.waitForFunction(() => {
+      const options = document.querySelectorAll('[role="option"]')
+      return options.length > 0 && options[options.length - 1].getAttribute('aria-selected') === 'true'
+    })
+    await page.keyboard.press('ArrowDown')
+    await page.waitForFunction(() => document.querySelector('[role="option"]')?.getAttribute('aria-selected') === 'true')
+    expect(await page.$eval('#aar-search-input', (node) => node.getAttribute('aria-activedescendant'))).toBe('search-result-0')
+
+    await page.$eval('#aar-search-input', (node) => node.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true })))
+    expect(new URL(page.url()).pathname).toBe(new URL(baseURL).pathname)
+
+    await page.keyboard.press('Enter')
+    await page.waitForFunction(() => location.hash.startsWith('#app-adaway-') && !document.querySelector('dialog')?.open)
+    expect(new URL(page.url()).pathname).toBe(new URL('apps-and-modules/ad-blocking', baseURL).pathname)
+    await page.waitForFunction(() => document.getElementById(location.hash.slice(1)) !== null)
+    expect(await page.evaluate(() => document.getElementById(location.hash.slice(1))?.textContent)).toContain('AdAway')
+    expect(requests.filter((url) => url.endsWith('/pagefind.js'))).toHaveLength(1)
+
+    await page.locator('.aar-search-button').click()
+    await page.waitForFunction(() => document.activeElement?.id === 'aar-search-input')
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector('dialog')?.open && document.activeElement?.classList.contains('aar-search-button'))
+  })
+
+  test('retries a failed engine request without reloading the page', async () => {
+    await page.setCacheEnabled(false)
+    const blockEngine = (request: HTTPRequest) => {
+      if (/\/pagefind\/pagefind\.js(?:\?.*)?$/.test(request.url())) void request.abort()
+      else void request.continue()
+    }
+    await page.setRequestInterception(true)
+    page.on('request', blockEngine)
+    await page.goto(baseURL)
+    await page.locator('.aar-search-button').click()
+    await page.locator('#aar-search-input').fill('AdAway')
+    await page.waitForFunction(() => document.querySelector('.search-status')?.textContent?.includes('Search is unavailable'))
+    page.off('request', blockEngine)
+    await page.setRequestInterception(false)
+    await page.locator('.search-status button').click()
+    await page.waitForSelector('[role="option"] strong')
+    expect(await page.$eval('[role="option"] strong', (node) => node.textContent)).toBe('AdAway')
+    expect(page.url()).toBe(baseURL)
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('aar-search-input')
+  })
+})
+
+describe('directory filters', () => {
+  async function waitForAllEntries() {
+    await page.waitForFunction(() => {
+      const total = document.querySelectorAll('.directory-entry').length
+      return total > 0 && document.querySelector('.filter-count')?.textContent?.includes(`${total} of ${total}`)
+    })
+  }
+
+  test('filters entries, syncs URL state and rebinds across category navigation', async () => {
+    await page.setViewport({ width: 1440, height: 900 })
+    await page.goto(new URL('apps-and-modules/ad-blocking?other=keep#dns-network-filtering', baseURL).href)
+    await waitForAllEntries()
+
+    await page.locator('.filter-trigger').click()
+    await page.locator('.filter-chip:nth-child(1)').click()
+    await page.locator('.filter-chip:nth-child(2)').click()
+    await page.select('.filter-license select', 'FOSS')
+    await page.locator('.filter-dialog-header button').click()
+    await page.waitForFunction(() => location.search.includes('framework=Magisk+KernelSU') && location.search.includes('license=FOSS'))
+
+    const params = new URL(page.url()).searchParams
+    expect(params.get('framework')).toBe('Magisk KernelSU')
+    expect(params.get('license')).toBe('FOSS')
+    expect(params.get('other')).toBe('keep')
+    expect(new URL(page.url()).hash).toBe('#dns-network-filtering')
+    expect(await page.$$eval('.directory-entry:not([hidden])', (entries) => entries.every((entry) => {
+      const el = entry as HTMLElement
+      return /(?:^| )(?:Magisk|KernelSU)(?: |$)/.test(el.dataset.frameworks ?? '') && el.dataset.license === 'FOSS'
+    }))).toBe(true)
+
+    await page.locator('.filter-search input').fill('Bindhosts')
+    await page.waitForFunction(() => document.querySelector('.filter-count')?.textContent?.startsWith('1 of '))
+    expect(await page.$eval('#ad-tracker-blocking', (node) => (node as HTMLElement).hidden)).toBe(false)
+    expect(await page.$eval('#dns-network-filtering', (node) => (node as HTMLElement).hidden)).toBe(true)
+
+    await page.reload()
+    await page.waitForFunction(() => document.querySelector('.filter-count')?.textContent?.startsWith('1 of '))
+    expect(await page.$eval('.filter-search input', (node) => (node as HTMLInputElement).value)).toBe('Bindhosts')
+    expect(await page.$eval('.filter-active', (node) => node.textContent)).toContain('Magisk')
+    expect(await page.$eval('.filter-active', (node) => node.textContent)).toContain('FOSS')
+
+    await page.locator('.filter-search input').fill('no-such-entry')
+    await page.waitForFunction(() => document.querySelector('.filter-count')?.textContent?.startsWith('0 of '))
+    await page.locator('.filter-empty button').click()
+    await waitForAllEntries()
+    expect(await page.$eval('#dns-network-filtering', (node) => (node as HTMLElement).hidden)).toBe(false)
+
+    await page.locator('.VPSidebar a[href$="/apps-and-modules/system"]').click()
+    await page.waitForFunction(() => location.pathname.endsWith('/apps-and-modules/system'))
+    await waitForAllEntries()
+    await page.locator('.filter-search input').fill('VBMeta Disguiser')
+    await page.waitForFunction(() => document.querySelector('.filter-count')?.textContent?.startsWith('1 of '))
+    expect(await page.$eval('#vbmeta-mods', (node) => (node as HTMLElement).hidden)).toBe(false)
+    expect(await page.$eval('#system-ui-framework', (node) => (node as HTMLElement).hidden)).toBe(true)
+  })
+})
+
+describe('WebMCP', () => {
+  test('registers tools and executes search, list, read, validation and navigation', async () => {
+    await page.setCacheEnabled(false)
+    await page.setBypassServiceWorker(true)
+    await page.evaluateOnNewDocument(() => {
+      const state: Window['mcpTest'] = { tools: {}, signals: [], settled: false }
+      window.mcpTest = state
+      Object.defineProperty(document, 'modelContext', {
+        configurable: true,
+        value: {
+          async registerTool(tool: ModelTool, { signal }: { signal: AbortSignal }) {
+            state.tools[tool.name] = tool
+            state.signals.push(signal)
+          },
+          waitForToolsUntil(promise: Promise<unknown>) {
+            void promise.then(() => { state.settled = true })
+          }
+        }
+      })
+    })
+    await page.goto(baseURL)
+    await page.waitForFunction(() => Object.keys(window.mcpTest.tools).length === 4 && window.mcpTest.settled)
+
+    const result = await page.evaluate(async () => {
+      const tools = window.mcpTest.tools
+      const root = location.pathname
+      const context = { signal: new AbortController().signal }
+      return {
+        names: Object.keys(tools),
+        search: await tools.search_site.execute({ query: 'AdAway' }, context),
+        invalid: await tools.search_site.execute({ query: 'AdAway', maxResults: null }, context),
+        pages: await tools.list_pages.execute({}, context),
+        markdown: await tools.get_page.execute({ url: `${root}rooting-guides.md#quick-navigation` }, context),
+        route: await tools.get_page.execute({ url: `${root}rooting-guides/` }, context),
+        missing: await tools.get_page.execute({ url: 'https://example.org/unknown' }, context)
+      }
+    })
+
+    expect(result.names).toEqual(['search_site', 'list_pages', 'get_page', 'navigate_to_page'])
+    expect('results' in result.search && result.search.results.some((item) => item.title.includes('AdAway'))).toBe(true)
+    expect(result.invalid).toEqual({ error: { code: 'INVALID_INPUT', message: 'Provide an integer maxResults from 1 to 10.' } })
+    expect('pages' in result.pages && result.pages.pages.length > 0).toBe(true)
+    expect('pages' in result.pages && result.pages.pages.some((item) => ['/404', '/count'].includes(item.route.replace(new URL(baseURL).pathname.slice(0, -1), '')))).toBe(false)
+    expect('markdown' in result.markdown && result.markdown.markdown.length > 0).toBe(true)
+    expect(result.route).toEqual(result.markdown)
+    expect(result.missing).toEqual({ error: { code: 'PAGE_NOT_FOUND', message: 'Page not found. Use a URL from list_pages.' } })
+
+    const navigation = await page.evaluate(async () => window.mcpTest.tools.navigate_to_page.execute({ url: `${location.pathname}rooting-guides.md#quick-navigation` }, { signal: new AbortController().signal }))
+    const target = new URL('rooting-guides/#quick-navigation', baseURL)
+    expect(navigation).toEqual({ navigatedTo: target.pathname + target.hash })
+    expect(new URL(page.url()).pathname).toBe(target.pathname)
+    expect(new URL(page.url()).hash).toBe(target.hash)
+    expect(await page.evaluate(() => !!document.getElementById('quick-navigation'))).toBe(true)
+
+    expect(await page.evaluate(() => {
+      const root = document.querySelector('#app') as HTMLElement & { __vue_app__?: { unmount(): void } }
+      root.__vue_app__?.unmount()
+      return window.mcpTest.signals.length === 4 && window.mcpTest.signals.every((signal) => signal.aborted)
+    })).toBe(true)
+  })
+})
