@@ -274,7 +274,6 @@ A [metamodule](https://kernelsu.org/guide/metamodule.html) provides the mounting
 |------------|----------|-------|
 | **[meta-overlayfs](https://kernelsu.org/guide/metamodule.html)** | OverlayFS + ext4 image | The reference implementation named in the KernelSU docs. Its repository has moved between owners, so follow the link in the official docs rather than an old bookmark |
 | **[Hybrid Mount](https://github.com/Hybrid-Mount/meta-hybrid_mount)** | OverlayFS + Magic Mount + VFS, per module and per path | Listed as a metamodule in the official module repository, WebUI, config via `config.toml` |
-| **mountify** | OverlayFS with tmpfs/ext4 sparse storage | Upstream `backslashxx/mountify` repository was removed from GitHub; check current status in the [official module repository](https://modules.kernelsu.org/) before relying on forks |
 | **[Magic Mount RS](https://github.com/Tools-cx-app/meta-magic_mount-rs)** | Magic Mount semantics | Check the project's manager and device requirements |
 | **[ZeroMount](https://github.com/Enginex0/zeromount)** | VFS path redirection, with OverlayFS and Magic Mount fallbacks | Optional SUSFS integration; the project marks it beta |
 | **[NoMount](https://github.com/maxsteeel/nomount)** | Mountless: VFS path redirection with per-app UID isolation | Requires kernel integration; check whether a prebuilt module supports your exact kernel. The newer [NoMount Suite](https://github.com/Bouteillepleine/NoMount-Suite) uses its own kernel engine and is in beta |
