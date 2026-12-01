@@ -191,6 +191,9 @@ describe('directory filters', () => {
 
     await page.locator('.VPSidebar a[href$="/apps-and-modules/system"]').click()
     await page.waitForFunction(() => location.pathname.endsWith('/apps-and-modules/system'))
+    // VitePress keeps the outgoing page mounted until the destination chunk loads.
+    // Wait for system-only content so fill() cannot type into the old page's input.
+    await page.waitForSelector('#vbmeta-mods')
     await waitForAllEntries()
     await page.locator('.filter-search input').fill('VBMeta Disguiser')
     await page.waitForFunction(() => document.querySelector('.filter-count')?.textContent?.startsWith('1 of '))
