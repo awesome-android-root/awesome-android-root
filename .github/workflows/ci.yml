@@ -13,6 +13,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Keep the standalone "Check internal links" status context, but run it in
+  # parallel with build instead of gating build on it: the old needs: chain
+  # put a second runner setup (~13s) on the critical path. build repeats
+  # check:links before deployment, so a deploy can never ship broken internal
+  # links even if this job fails late.
   links:
     name: Check internal links
     runs-on: ubuntu-latest
@@ -20,6 +25,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
@@ -32,7 +39,6 @@ jobs:
   build:
     name: Build documentation
     runs-on: ubuntu-latest
-    needs: [links]
     timeout-minutes: 10
 
     steps:
@@ -40,25 +46,27 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          # Nothing in this job authenticates to git; keep the token out of
+          # the local git config while scripts run.
+          persist-credentials: false
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version
 
+      # vitepress and other node-shebang bins run under Node; bun run does not
+      # substitute Bun for them. Node stays pinned via .nvmrc.
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
 
-      - name: Cache Bun packages
-        uses: actions/cache@v6
-        with:
-          path: ~/.bun/install/cache
-          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.bun-version', 'bun.lock') }}
-          restore-keys: |
-            bun-${{ runner.os }}-${{ runner.arch }}-
-
+      # No dependency cache step: a cold `bun install --frozen-lockfile` is
+      # ~1s on hosted runners (25/25 measured links-job installs <=1s), while
+      # restoring ~/.bun/install/cache costs 3-6s (median 5s) plus save time
+      # whenever bun.lock changes. bun.lock + --frozen-lockfile keep installs
+      # reproducible without it.
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
@@ -67,6 +75,9 @@ jobs:
 
       - name: Test custom code with Bun
         run: bun run test
+
+      - name: Check internal links
+        run: bun run check:links
 
       - name: Lint entries
         run: bun run lint:entries
@@ -78,7 +89,7 @@ jobs:
         run: bun run test:llms
 
       # ubuntu-latest includes Google Chrome. puppeteer-core uses that binary;
-      # do not download Chromium or install its OS packages for this smoke test.
+      # do not download Chromium or install its OS packages for this test.
       - name: Smoke-test built site in installed Chrome
         run: bun run test:browser
 

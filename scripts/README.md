@@ -241,21 +241,36 @@ The pre-trim hosted run spent 7s building the site, **26s installing Chromium**,
 8s on browser tests, and 29s in a separate deployment job. The approximately
 1m45s total was pipeline overhead, not a 1m45s VitePress build.
 
-CI now uses the Ubuntu runner's existing Chrome, runs just the two search smoke
-checks below and deploys the validated workspace directly. There is no browser
-installation/apt step, artifact upload/download or second checkout/runtime/cache
-setup for deployment. The named links check is retained; build/deployment waits
-for it, and typechecks, unit tests, entry lint, build and smoke tests remain
-blocking. Fork PRs still build/test without accessing deployment secrets. These
-changes reduce orchestration work, not the amount of content being generated.
+At that point CI used the Ubuntu runner's existing Chrome, ran just the two
+search smoke checks and deployed the validated workspace directly. There is no
+browser installation/apt step, artifact upload/download or second checkout/
+runtime/cache setup for deployment. Fork PRs still build/test without accessing
+deployment secrets. Those changes reduced orchestration work, not the amount of
+content being generated.
 
-Hosted measurement for this cleanup (`71c8b7b`, run `45878710548`): first job
+Hosted measurement for that cleanup (`71c8b7b`, run `45878710548`): first job
 start through deployment/last-job completion fell from **101s to 48s (-52.5%)**.
 The combined build/test/deploy job took 39s; the site build step took 5s and the
 two browser smoke tests 3s. The separate named links job took 7s. These are one
-observed run each, including the new dependency-cache save, not an SLA or
-controlled VitePress performance benchmark. Compare with pre-trim run
+observed run each, including the dependency-cache save then in use, not an SLA
+or controlled VitePress performance benchmark. Compare with pre-trim run
 `45876641490`; full job timestamps, not the sum of parallel jobs, define total.
+
+Current architecture: the named `Check internal links` job still reports its
+own status context but runs in parallel with `Build documentation` instead of
+gating it, and build repeats `check:links` before the deploy step, so link
+validation stays blocking for deployment. The dependency cache step was removed:
+across 25 successful runs a cold `bun install --frozen-lockfile` finished in at
+most 1s while restoring `~/.bun/install/cache` cost 3-6s (median 5s), so the
+cache was a net loss. Everything else remains blocking in the build job:
+typechecks, unit tests, entry lint, production build, LLM output tests and the
+full browser suite (search, directory filters and WebMCP).
+
+Measured baseline for the previous serialized/cache architecture (same 25
+successful runs on `main`, 2026-11-30 to 2026-12-01): first job start to last
+job completion had a median of **63s** (min 44s, p75 68s), composed of the
+serialized links job (median 9s), roughly 4s of second-runner provisioning, and
+the build job (median 50s, including a median 5s cache restore).
 
 
 ## Pagefind search
