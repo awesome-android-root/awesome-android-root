@@ -274,12 +274,14 @@ job completion had a median of **63s** (min 44s, p75 68s), composed of the
 serialized links job (median 9s), roughly 4s of second-runner provisioning, and
 the build job (median 50s, including a median 5s cache restore).
 
-Hosted measurement after this change (PR run `46718754562`, three runs of the
-same commit): first job start to last job completion was **35s, 52s and 38s**
-(median 38s) against that 63s baseline, with both jobs starting together. The
-deterministic savings are the removed serialization (about 13s) and cache
-overhead (about 5s); the remaining spread is normal step variance (browser
-tests 5-16s, setup-node 1-4s, build 5-8s). Point measurements, not an SLA.
+Hosted measurement of the final single-job workflow (PR run `46890648914`):
+first job start to last job completion was **46s and 38s** on two runs against
+that 63s baseline, with one job instead of two serialized ones. An intermediate
+iteration of the same PR, with the links job running in parallel, measured
+35-52s. The deterministic savings are the removed serialization (about 13s)
+and cache overhead (about 5s); the remaining spread is normal step variance
+(browser tests 5-16s, setup-node 1-4s, build 5-8s). Point measurements, not an
+SLA.
 
 
 ## Pagefind search
