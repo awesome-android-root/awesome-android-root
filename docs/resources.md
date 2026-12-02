@@ -67,8 +67,6 @@ head:
 
 # Android Rooting Resources Hub
 
-> Reference for Android rooting, customization, and recovery. GitHub project descriptions and release information reviewed on **2026-12-02**.
-
 Use upstream READMEs and release notes to check requirements before downloading. Recent commits do not prove device compatibility, and a GitHub repository is not a security audit. Prefer tagged releases over CI artifacts unless debugging with the maintainer.
 
 ---
@@ -443,7 +441,6 @@ Maintained by the same team as Awesome Android Root.
 |:--------|:------------|:-----|
 | **Awesome KernelSU** | Curated KernelSU resources: variants, metamodules, tools and device kernels | [GitHub](https://github.com/fynks/awesome-kernelsu) |
 | **Awesome Temporary Root** | Temporary root on a locked bootloader: DirtyFrag and GhostLock loaders, devices and modules | [Website](https://awesome-temporary-root.pages.dev/) · [GitHub](https://github.com/fynks/awesome-temporary-root) |
-| **Awesome Android Root Scripts** | Maintenance scripts, including the repository freshness checker | [GitHub](https://github.com/awesome-android-root/scripts) |
 
 ### Quick reference
 
