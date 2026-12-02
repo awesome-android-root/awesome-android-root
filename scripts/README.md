@@ -256,15 +256,17 @@ observed run each, including the dependency-cache save then in use, not an SLA
 or controlled VitePress performance benchmark. Compare with pre-trim run
 `45876641490`; full job timestamps, not the sum of parallel jobs, define total.
 
-Current architecture: the named `Check internal links` job still reports its
-own status context but runs in parallel with `Build documentation` instead of
-gating it, and build repeats `check:links` before the deploy step, so link
-validation stays blocking for deployment. The dependency cache step was removed:
-across 25 successful runs a cold `bun install --frozen-lockfile` finished in at
-most 1s while restoring `~/.bun/install/cache` cost 3-6s (median 5s), so the
-cache was a net loss. Everything else remains blocking in the build job:
-typechecks, unit tests, entry lint, production build, LLM output tests and the
-full browser suite (search, directory filters and WebMCP).
+Current architecture: a single `Build documentation` job runs internal-link
+validation first, then typechecks, unit tests, entry lint, the production
+build, LLM output tests and the full browser suite (search, directory filters
+and WebMCP), and only then deploys, so every check gates deployment. The old
+standalone `Check internal links` job was folded into it after repository
+settings confirmed there are no required status checks to preserve (classic
+branch protection returns 404 "Branch not protected" and the active ruleset
+only blocks branch deletion and non-fast-forward pushes). The dependency cache
+step was removed: across 25 successful runs a cold
+`bun install --frozen-lockfile` finished in at most 1s while restoring
+`~/.bun/install/cache` cost 3-6s (median 5s), so the cache was a net loss.
 
 Measured baseline for the previous serialized/cache architecture (same 25
 successful runs on `main`, 2026-11-30 to 2026-12-01): first job start to last

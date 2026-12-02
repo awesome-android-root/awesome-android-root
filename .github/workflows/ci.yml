@@ -13,29 +13,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Keep the standalone "Check internal links" status context, but run it in
-  # parallel with build instead of gating build on it: the old needs: chain
-  # put a second runner setup (~13s) on the critical path. build repeats
-  # check:links before deployment, so a deploy can never ship broken internal
-  # links even if this job fails late.
-  links:
-    name: Check internal links
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: .bun-version
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-      - name: Check internal links
-        run: bun run check:links
-
   build:
     name: Build documentation
     runs-on: ubuntu-latest
@@ -62,22 +39,25 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # No dependency cache step: a cold `bun install --frozen-lockfile` is
-      # ~1s on hosted runners (25/25 measured links-job installs <=1s), while
-      # restoring ~/.bun/install/cache costs 3-6s (median 5s) plus save time
-      # whenever bun.lock changes. bun.lock + --frozen-lockfile keep installs
-      # reproducible without it.
+      # No dependency cache step: a cold `bun install --frozen-lockfile`
+      # measured at most 1s across the 25 pre-change hosted runs that had no
+      # cache step, while restoring ~/.bun/install/cache cost 3-6s (median 5s)
+      # plus save time whenever bun.lock changed. bun.lock +
+      # --frozen-lockfile keep installs reproducible without it.
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      # Internal links first: content changes are the common pull request, so
+      # the cheapest high-signal check fails fastest. It runs before the build
+      # and the deploy step, so deployment stays gated on link validation.
+      - name: Check internal links
+        run: bun run check:links
 
       - name: Typecheck all environments with Bun
         run: bun run typecheck
 
       - name: Test custom code with Bun
         run: bun run test
-
-      - name: Check internal links
-        run: bun run check:links
 
       - name: Lint entries
         run: bun run lint:entries
