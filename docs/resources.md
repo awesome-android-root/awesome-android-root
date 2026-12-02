@@ -67,7 +67,7 @@ head:
 
 # Android Rooting Resources Hub
 
-> Reference for Android rooting, customization, and recovery. GitHub project descriptions and release information reviewed on **2026-11-24**.
+> Reference for Android rooting, customization, and recovery. GitHub project descriptions and release information reviewed on **2026-12-02**.
 
 Use upstream READMEs and release notes to check requirements before downloading. Recent commits do not prove device compatibility, and a GitHub repository is not a security audit. Prefer tagged releases over CI artifacts unless debugging with the maintainer.
 
@@ -77,10 +77,9 @@ Use upstream READMEs and release notes to check requirements before downloading.
 
 - [Getting Started](#getting-started)
 - [Core Tooling](#core-tooling)
-- [Firmware and Device Data](#firmware-and-device-data)
-- [Module & App Repositories](#module-app-repositories)
 - [Learning and Reference](#learning-and-reference)
 - [Communities and Support](#communities-and-support)
+- [Firmware and Device Data](#firmware-and-device-data)
 - [Emergency and Recovery](#emergency-and-recovery)
 - [Advanced Engineering](#advanced-engineering)
 - [Official Project Links](#official-project-links)
@@ -150,7 +149,22 @@ Check the [Magisk release notes](https://github.com/topjohnwu/Magisk/releases) f
 | **Dhizuku** | Delegates DeviceOwner permissions after separate owner activation | No | [GitHub](https://github.com/iamr0s/Dhizuku) |
 | **aShell You** | Modern ADB shell interface | No | [GitHub](https://github.com/DP-Hridayan/aShellYou) |
 
+See the [awesome-shizuku catalog](https://github.com/timschneeb/awesome-shizuku) for the full Shizuku app ecosystem.
+
 ### Recovery and flashing tools
+
+#### Web flashers
+
+Browser-based flashers use WebUSB/Web Serial in Chrome or Edge. No desktop install needed, but drivers and device support still apply. Always follow the device-specific Wiki or manufacturer guide first.
+
+| Tool | Purpose | Platform | Source |
+|:-----|:--------|:---------|:-------|
+| **Android Flash Tool** | Google's official web flasher for Pixel and AOSP devices | Web (Chrome/Edge) | [flash.android.com](https://flash.android.com/) |
+| **LineageOS Flash Tools** | Official LineageOS WebUSB flasher with ADB, Fastboot, Odin and Amlogic modes | Web (Chrome/Edge) | [flash.lineageos.org](https://flash.lineageos.org/) · [Docs](https://wiki.lineageos.org/web_flash_tools) |
+| **SamFW OdinWeb** | Official SamFW web Odin for Samsung Download Mode; flashes from ZIP without extracting | Web (Chrome/Edge) | [samfw.com/Odinweb](https://samfw.com/Odinweb) |
+
+> [!NOTE]
+> LineageOS Flash Tools complement, not replace, the [LineageOS Wiki](https://wiki.lineageos.org/devices/) installation guides. SamFW OdinWeb is beta; verify firmware model, CSC and binary version before flashing.
 
 #### Custom recoveries
 
@@ -161,15 +175,14 @@ Check the [Magisk release notes](https://github.com/topjohnwu/Magisk/releases) f
 | **PitchBlack** | TWRP fork with extras | Select devices | [pitchblackrecovery.com](https://pitchblackrecovery.com/) |
 | **AOSP Recovery Source** | Official base recovery | Reference | [AOSP](https://android.googlesource.com/platform/bootable/recovery/) |
 
-#### Platform tools
+#### Desktop and CLI flashers
 
 | Tool | Purpose | Platform | Source |
 |:-----|:--------|:---------|:-------|
 | **ADB & Fastboot** | Core Android debug/flash tools | All | [Android SDK](https://developer.android.com/studio/releases/platform-tools) |
-| **Android Flash Tool** | Web-based flashing (Pixel/AOSP) | Web | [flash.android.com](https://flash.android.com/) |
 | **Heimdall** | Open-source Samsung flashing (maintained fork) | Linux; macOS and Windows untested by the maintainer | [SourceHut](https://git.sr.ht/~grimler/Heimdall) |
 | **samloader** | Samsung firmware download, decryption and Download Mode flashing | Windows/macOS/Linux | [GitHub](https://github.com/topjohnwu/samloader-rs) |
-| **brokkr-flash** | Cross-platform modern alternative for Odin. (GUI) | Windows/macOS/Linux | [GitHub](https://github.com/Gabriel2392/brokkr-flash) |
+| **brokkr-flash** | Cross-platform modern alternative for Odin (GUI) | Windows/macOS/Linux | [GitHub](https://github.com/Gabriel2392/brokkr-flash) |
 | **Odin** | Samsung Download Mode flashing | Windows | Follow a trusted device guide; avoid repackaged binaries |
 | **Mi Flash Tool** | Xiaomi fastboot flashing | Windows | Obtain via Xiaomi support/device documentation, not lookalike download sites |
 | **MiUnlockTool** | Third-party Xiaomi bootloader unlock client that signs in with your Xiaomi account; same official process, no waiting-period bypass | All (Python) | [GitHub](https://github.com/MiForge/MiUnlockTool) |
@@ -179,12 +192,10 @@ Check the [Magisk release notes](https://github.com/topjohnwu/Magisk/releases) f
 | **QDL** | Qualcomm's open-source EDL flasher; needs a matching flash loader | Windows/macOS/Linux | [GitHub](https://github.com/qualcomm/qdl) |
 | **LineageOS Recovery** | Official LineageOS recovery builds | Device-specific | [LineageOS Wiki](https://wiki.lineageos.org/devices/) |
 | **PixelFlasher** | Desktop firmware, boot-image patching and flashing workflow | Windows/macOS/Linux; check supported devices | [GitHub](https://github.com/badabing2005/PixelFlasher) |
-| **scrcpy** | Display/control Android over USB or TCP/IP for diagnosis | Windows/macOS/Linux; Android 5+ | [GitHub](https://github.com/Genymobile/scrcpy) |
 | **EDL** | Qualcomm Sahara/Firehose research and recovery tooling | Python; compatible loader/device required | [GitHub](https://github.com/bkerler/edl) |
 
 > [!WARNING]
 > Desktop GUIs do not remove flashing risks. EDL and MTK tools are not universal unbrick utilities: authentication, loaders, chipset support and firmware must match. Never erase calibration/security partitions or flash another device's EFS/persist backup.
-
 
 ### Firmware sources
 
@@ -196,8 +207,6 @@ Check the [Magisk release notes](https://github.com/topjohnwu/Magisk/releases) f
 | **OnePlus** | [OnePlus Support](https://service.oneplus.com/) | [OS Updater](https://github.com/oxygen-updater/os-updater) (formerly Oxygen Updater) | payload.bin format |
 | **Nothing** | [Nothing Support](https://nothing.tech/support) | [Nothing Archive](https://github.com/spike0en/nothing_archive) | Match model and exact Nothing OS build |
 | **Motorola** | [Software Fix](https://en-us.support.motorola.com/app/softwarefix) | [Lolinet Mirrors](https://mirrors.lolinet.com/firmware/lenomola/) | Verify region |
-| **ASUS** | [ASUS Support](https://www.asus.com/support/) | Direct downloads | ROG & Zenfone |
-| **Realme** | [Realme Support](https://www.realme.com/support/software-update) | [OS Updater](https://github.com/oxygen-updater/os-updater) | Match model and region |
 
 ### Module & App Repositories
 
@@ -210,27 +219,21 @@ Check the [Magisk release notes](https://github.com/topjohnwu/Magisk/releases) f
 | **IzzyOnDroid** | F-Droid repo | FOSS apps | [IzzyOnDroid](https://apt.izzysoft.de/fdroid/) |
 | **KernelSU Module Repo** | KernelSU modules | Official module repository | [modules.kernelsu.org](https://modules.kernelsu.org/) |
 
-
 ### Extraction and utility tools
 
-| Tool | Purpose |Source |
+| Tool | Purpose | Source |
 |:-----|:--------|:-------|
+| **payload-dumper-go** | Extract payload.bin from OTA packages | [GitHub](https://github.com/ssut/payload-dumper-go) |
 | **Payload-Dumper-Android** | Extract partitions from OTA.zip or payload.bin on Android without a PC | [GitHub](https://github.com/rajmani7584/Payload-Dumper-Android) |
-| **payload-dumper-go** | Extract payload.bin | [GitHub](https://github.com/ssut/payload-dumper-go) |
-| **payload-dumper-rust** | Android OTA payload dumper | [GitHub](https://github.com/rhythmcache/payload-dumper-rust) |
 | **AnyKernel3** | Kernel packaging/flashing framework | [GitHub](https://github.com/osm0sis/AnyKernel3) |
 | **magiskboot** | Magisk's tool for unpacking, patching and repacking boot images | [Docs](https://topjohnwu.github.io/Magisk/tools.html) |
 | **Android_boot_image_editor** | Unpack and repack boot, init_boot, vendor_boot, recovery and vbmeta images on a PC; not a substitute for framework-specific patching | [GitHub](https://github.com/cfig/Android_boot_image_editor) |
 | **Universal Android Debloater Next Generation** | ADB-based package management with community package descriptions; no root needed | [GitHub](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) |
 | **Neo Backup** | Root-based app and app-data backup/restore; test restores and copy backups off-device | [GitHub](https://github.com/NeoApplications/Neo-Backup) |
 | **SD Maid SE** | Storage analysis and cleanup with optional root/ADB access | [GitHub](https://github.com/d4rken-org/sdmaid-se) |
-| **Pixel Prop Builder** | Auto-updated archive of the full Pixel build.prop (every partition, with ro.boot.vbmeta.digest) from Google's factory and OTA images, indexed in index.json; can also build one locally | [GitHub](https://github.com/VictorGabriel7Dev/build.prop) |
+| **scrcpy** | Display/control Android over USB or TCP/IP for diagnosis | [GitHub](https://github.com/Genymobile/scrcpy) |
 
 Prefer full OTA payloads when extracting standalone images; incremental updates may require the original partition data. Back up before debloating, keep a record of package changes, and do not disable core system components in bulk.
-
-
-
----
 
 ### GKI kernel builds with root support
 
@@ -238,11 +241,19 @@ Community kernels are not manufacturer firmware. Verify Android kernel branch, K
 
 | Project | Features | Source |
 |:--------|:---------|:-------|
-| **WildKernels GKI** | Community GKI kernel builds with KernelSU and SUSFS; check each release's KMI and manager requirements | [GitHub](https://github.com/WildKernels/GKI_KernelSU_SUSFS) |
-| **WildKernels OnePlus** | KSU + SUSFS builds for OnePlus GKI devices | [GitHub](https://github.com/WildKernels/OnePlus_KernelSU_SUSFS) |
-| **WildKernels Pixel** | KernelSU and SUSFS kernels for specific Pixel devices, built from Sultan sources | [GitHub](https://github.com/WildKernels/Sultan_KernelSU_SUSFS) |
-| **WildKernels Samsung** | KernelSU and SUSFS kernels built from Samsung sources | [GitHub](https://github.com/WildKernels/Samsung_KernelSU_SUSFS) |
+| **WildKernels** | Community GKI kernel builds with KernelSU and SUSFS for Pixel, OnePlus, Samsung and generic GKI devices; check each release's KMI and manager requirements | [GitHub](https://github.com/WildKernels/GKI_KernelSU_SUSFS) |
 | **SUSFS (susfs4ksu)** | Upstream SUSFS kernel patches and userspace module; current code lives in the per-kernel branches | [GitLab](https://gitlab.com/simonpunk/susfs4ksu) |
+
+### Play Integrity and Attestation
+
+| Tool | Purpose | Compatibility | Source |
+|:-----|:--------|:--------------|:-------|
+| **TrickyStore** | Key attestation and Play Integrity handling for rooted devices | Magisk, KernelSU, APatch | [GitHub](https://github.com/5ec1cff/TrickyStore) |
+| **PlayIntegrityFix** | Play Integrity verdict handling for rooted devices | Magisk, KernelSU, APatch | [GitHub](https://github.com/KOWX712/PlayIntegrityFix) |
+| **TEESimulator** | Trusted Execution Environment attestation simulation | Magisk, KernelSU, APatch | [GitHub](https://github.com/JingMatrix/TEESimulator) |
+
+> [!NOTE]
+> Integrity tools do not guarantee banking-app or DRM compatibility. Check the [Troubleshooting guide](./troubleshooting.md#play-integrity-and-banking-apps) and upstream READMEs for current requirements.
 
 ---
 
@@ -280,29 +291,18 @@ Project documentation is the reference for installation steps and requirements. 
 
 ## Communities and Support
 
-### Primary communities
-
 | Platform | Focus | Best For | Link |
 |:---------|:------|:---------|:-----|
 | **XDA Forums** | Development hub | ROMs, kernels, mods | [Forum](https://xdaforums.com/) |
 | **r/androidroot** | General rooting | Support questions, methods, news | [Reddit](https://www.reddit.com/r/androidroot/) |
-| **X/Twitter** | General rooting | Quick help, discussions | [X](https://x.com/awsm_and_root) |
 | **r/Magisk** | Magisk specific | Modules, troubleshooting | [Reddit](https://reddit.com/r/Magisk) |
 | **r/LineageOS** | Custom ROMs | ROM support | [Reddit](https://reddit.com/r/LineageOS) |
 | **KernelSU Telegram** | Official KernelSU channel | Announcements and discussion | [Telegram](https://t.me/KernelSU) |
 | **APatch Telegram** | Official APatch channels | Updates and discussion | [Channel](https://t.me/APatchChannel), [Group](https://t.me/Apatch_discuss) |
 | **ReZygisk Telegram** | ReZygisk support | Module updates & discussion | [Telegram](https://t.me/rezygisk) |
-
-
-### Developer communities
-
-| Community | Focus | Platform |
-|:----------|:------|:---------|
-| **Android Developers** | Official documentation | [developer.android.com](https://developer.android.com/) |
-| **AOSP** | Android Open Source | [source.android.com](https://source.android.com/) |
-| **KernelSU Discussions** | KernelSU questions and development | [GitHub](https://github.com/tiann/KernelSU/discussions) |
-| **APatch Discussions** | APatch questions and development | [GitHub](https://github.com/bmax121/APatch/discussions) |
-| **Vector Discussions** | Xposed framework and module development | [GitHub](https://github.com/JingMatrix/Vector/discussions) |
+| **Android Developers** | Official documentation | Reference | [developer.android.com](https://developer.android.com/) |
+| **AOSP** | Android Open Source | Reference | [source.android.com](https://source.android.com/) |
+| **GitHub Discussions** | Framework development | Q&A and bug reports | [KernelSU](https://github.com/tiann/KernelSU/discussions) · [APatch](https://github.com/bmax121/APatch/discussions) · [Vector](https://github.com/JingMatrix/Vector/discussions) |
 
 ---
 
@@ -335,8 +335,6 @@ The community-maintained [Bootloader Unlock Wall of Shame](https://github.com/ze
 | **/e/OS (Murena)** | LineageOS | De-Googled, microG built-in | Optional | [e.foundation](https://e.foundation/) |
 | **crDroid** | LineageOS | Heavy customization | Check device build | [crdroid.net](https://crdroid.net/) |
 | **Evolution X** | LineageOS | Pixel features + customization | Check device build | [evolution-x.org](https://evolution-x.org/) |
-| **Paranoid Android** | AOSP | Unique UX features | Optional | [paranoidandroid.co](https://paranoidandroid.co/) |
-| **PixelOS** | AOSP | Pixel experience on non-Pixels | Check device build | [pixelos.net](https://pixelos.net/) |
 
 > [!NOTE]
 > Root is separate from installing a custom ROM. Check the exact device build and maintainer instructions. Do not assume a ROM bundles root, integrity spoofing or attestation keys; third-party key material can be revoked and creates trust and privacy risks.
@@ -364,6 +362,8 @@ The community-maintained [Bootloader Unlock Wall of Shame](https://github.com/ze
 | **APatch** | Built-in Safe Mode that disables all modules | [Rescue from bootloop](https://apatch.dev/rescue-bootloop.html) |
 
 ### Emergency tools by chipset
+
+See [Desktop and CLI flashers](#desktop-and-cli-flashers) for full tool details.
 
 | Chipset | Tool | Mode | Purpose |
 |:--------|:-----|:-----|:--------|
@@ -395,21 +395,16 @@ Recovery backups may omit internal storage and may not decrypt modern Android da
 | **Fastboot Commands** | Bootloader operations | [Flash with Fastboot](https://source.android.com/docs/setup/test/running) |
 | **Kernel Building** | Custom kernel development | [Kernel Guide](https://source.android.com/docs/setup/build/building-kernels) |
 | **SELinux Policies** | Security configuration | [SELinux Docs](https://source.android.com/docs/security/features/selinux) |
-| **Android Security Bulletin** | Security updates | [Security Updates](https://source.android.com/docs/security/bulletin) |
 | **Android Verified Boot** | Chain of trust explained | [AVB Documentation](https://source.android.com/docs/security/features/verifiedboot) |
-| **Dynamic Partitions** | Flexible partitioning | [Dynamic Partitions](https://source.android.com/docs/core/ota/dynamic_partitions) |
 | **Generic Kernel Image** | GKI architecture | [GKI Docs](https://source.android.com/docs/core/architecture/kernel/generic-kernel-image) |
 | **Bootloader Lock and Unlock** | `fastboot flashing unlock`, lock state and OEM unlocking | [Bootloader Docs](https://source.android.com/docs/core/architecture/bootloader/locking_unlocking) |
-| **Generic Boot Partition** | Boot image and generic ramdisk layout by Android release | [Boot Partition Docs](https://source.android.com/docs/core/architecture/partitions/generic-boot) |
 
 ### Security and compliance references
 
 | Topic | Coverage | Link |
 |:------|:---------|:-----|
 | **Play Integrity API** | Official guidance on root detection | [Developer Docs](https://developer.android.com/google/play/integrity) |
-| **A/B System Updates** | Seamless update flow | [A/B System](https://source.android.com/docs/core/ota/ab) |
 | **Project Treble** | HAL abstraction layers | [Treble Docs](https://source.android.com/docs/core/architecture) |
-| **Mainline Modules** | Modular update delivery | [Mainline](https://source.android.com/docs/core/architecture/modular-system) |
 | **Key and ID Attestation** | Hardware-backed key and device ID attestation | [Attestation Docs](https://source.android.com/docs/security/features/keystore/attestation) |
 
 ### Kernel sources
@@ -439,6 +434,16 @@ Vendor kernel source is needed to build KernelSU into a non-GKI kernel. Use the 
 | **Discussions** | Community Q&A | [Discussions](https://github.com/awesome-android-root/awesome-android-root/discussions) |
 | **Contributing** | How to help | [Contributing](./contributing.md) |
 | **Twitter/X** | Updates | [@awsm_and_root](https://x.com/awsm_and_root) |
+
+### Sister projects
+
+Maintained by the same team as Awesome Android Root.
+
+| Project | Description | Link |
+|:--------|:------------|:-----|
+| **Awesome KernelSU** | Curated KernelSU resources: variants, metamodules, tools and device kernels | [GitHub](https://github.com/fynks/awesome-kernelsu) |
+| **Awesome Temporary Root** | Temporary root on a locked bootloader: DirtyFrag and GhostLock loaders, devices and modules | [Website](https://awesome-temporary-root.pages.dev/) · [GitHub](https://github.com/fynks/awesome-temporary-root) |
+| **Awesome Android Root Scripts** | Maintenance scripts, including the repository freshness checker | [GitHub](https://github.com/awesome-android-root/scripts) |
 
 ### Quick reference
 
