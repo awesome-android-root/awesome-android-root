@@ -39,6 +39,7 @@ tracking, spoofing your device identity or location, and isolating apps from you
 - **[DeviceID/SSAID Changer](https://github.com/sidex15/deviceidchanger)** - Changes SSAID and device ID through a WebUI. `FOSS` `[M]` `[K]`
 - **[DeviceSpoofLab](https://github.com/yubunus/DeviceSpoofLab-Magisk)** - Spoofs device identifiers and per-app Android ID through a configurable persona with a WebUI. Disable before updates; soft reboots may retain spoofed values. `FOSS` `[M]` `[K]` `[A]`
 - **[DeviceSpoofLab-Hooks](https://github.com/yubunus/DeviceSpoofLab-Hooks)** - Spoofs device identifiers, build properties, telephony, network, locale and WebView surfaces inside scoped app processes. `FOSS` `[LSP]`
+- **[DoppId](https://github.com/andrielc/doppid)** - Gives selected apps their own `android_id`, advertising ID, app set ID and Widevine device ID, at the settings file and Binder level, while every other app keeps the real values. `FOSS` `[M]` `[K]`
 - **[Geergit](https://github.com/pyshivam/geergit-discussion)** - Changes device identifiers visible to apps. `Proprietary` `[LSP]`
 - **[HideMyAndroid](https://github.com/Xposed-Modules-Repo/com.wowsoftware.hidemyandroid/)** - Provides profile isolation and device spoofing. `Proprietary` `[LSP]`
 - **[MAC Editor for Android](https://github.com/jqssun/android-mac-editor)** - Changes the Wi-Fi MAC address on Android. `FOSS` `[LSP]`
