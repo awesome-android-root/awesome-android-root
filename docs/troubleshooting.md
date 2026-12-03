@@ -1,14 +1,14 @@
 ---
 layout: doc
-title: "Android Root Troubleshooting: Bootloops"
-description: "Fix common Android root problems: bootloops, missing root, incompatible modules, Play Integrity detection, recovery and flashing errors."
+title: Android Root Troubleshooting Guide
+description: "Diagnose Android root bootloops, missing root, module failures, OTA errors, app compatibility and stock firmware recovery safely."
 head:
   - - meta
     - property: og:title
-      content: "Android Root Troubleshooting: Bootloops"
+      content: Android Root Troubleshooting Guide
   - - meta
     - property: og:description
-      content: Diagnose Android root bootloops, missing root, module failures, Play Integrity detection, recovery and flashing errors.
+      content: Diagnose Android root bootloops, missing root, module failures, OTA errors, app compatibility and stock firmware recovery safely.
   - - meta
     - property: og:image
       content: https://awesome-android-root.xyz/images/og/troubleshooting.png
@@ -32,10 +32,10 @@ head:
       content: "@awsm_and_root"
   - - meta
     - name: twitter:title
-      content: Android Root Troubleshooting Guide - Fix Bootloops & Errors
+      content: Android Root Troubleshooting Guide
   - - meta
     - name: twitter:description
-      content: Practical fixes for bootloops, missing root, incompatible modules, integrity checks and recovery problems.
+      content: Diagnose Android root bootloops, missing root, module failures, OTA errors, app compatibility and stock firmware recovery safely.
   - - meta
     - name: twitter:image:alt
       content: Root Troubleshooting Guide - Fix Bootloops and Installation Errors
@@ -72,6 +72,9 @@ If your device won't boot, jump to [Emergency Recovery](#emergency-recovery) imm
 - [App Detection and Compatibility](#app-detection-and-compatibility)
 - [Device-Specific Issues](#device-specific-issues)
 - [Performance and Optimization](#performance-and-optimization)
+- [Logs and Diagnostics](#logs-and-diagnostics)
+- [When to Give Up and Restore](#when-to-give-up-and-restore)
+- [Getting Help](#getting-help) · [Additional Resources](#additional-resources)
 
 ### Problem directory
 
@@ -79,8 +82,14 @@ If your device won't boot, jump to [Emergency Recovery](#emergency-recovery) imm
 | :--- | :--- |
 | Bootloop | [Emergency recovery](#emergency-recovery), then [Magisk bootloop recovery](#device-won-t-boot-bootloop). |
 | Root disappeared or is not detected | [Root not working](#root-not-working), then the guide for [Magisk](./rooting-guides/magisk-guide.md) or [KernelSU](./rooting-guides/kernelsu-guide.md). |
-| A module will not install or causes a bootloop | [Magisk module troubleshooting](#magisk-modules-not-working) or [KernelSU module troubleshooting](#modules-don-t-install-don-t-work). |
-| Play Integrity, banking apps or root detection | [Play Integrity and banking apps](#play-integrity-and-banking-apps) and the [root-management tools](./apps-and-modules/root-management.md#root-hiding-play-integrity). |
+| A module will not install or causes a bootloop | [Magisk](#magisk-modules-not-working), [KernelSU](#modules-don-t-install-don-t-work) or [APatch modules](#apatch-module-system); use [emergency recovery](#device-won-t-boot-bootloop) if Android cannot start. |
+| Play Integrity, banking apps or root detection | [Integrity verdicts](#understanding-play-integrity), [configuration limits](#current-module-stack-2026) and [banking checks](#banking-apps-detecting-root). |
+| KernelSU Next manager/kernel mismatch | [Fork-specific requirements](#kernelsu-next-fork). |
+| APatch upgrade loses root | [Authentication migration and persistence](#apatch-not-persistent). |
+| OTA rejected or root lost after update | [Magisk A/B](#ota-survival-with-magisk-a-b-devices), [non-A/B](#non-a-b-devices), [KernelSU LKM](#kernelsu-not-surviving-reboots) or [APatch](#ota-survival-with-apatch). |
+| Device-specific flash/recovery problem | [Pixel](#google-pixel-6-7-8-9-10-series), [Samsung](#samsung-galaxy-s21-s25-fold-flip), [Xiaomi](#xiaomi-redmi-poco), [OnePlus](#oneplus), [Nothing/CMF](#nothing-phone-1-2-2a) or [Motorola](#motorola). |
+| Drain, heat or slowdowns | [Battery diagnosis](#battery-drain-after-rooting) and [performance baseline](#performance-tuning). |
+| Need evidence or stock restoration | [Log collection](#collecting-logs-for-help), [restore criteria](#when-to-give-up-and-restore) and [support checklist](#how-to-ask-for-help). |
 | Cannot boot recovery or flash an image | [Bootloader and Fastboot Issues](#bootloader-and-fastboot-issues), [bricked-device recovery](#bricked-device-recovery) and the [custom recovery guide](./rooting-guides/how-to-install-custom-recovery.md). |
 
 ---
@@ -91,20 +100,20 @@ If your device won't boot, jump to [Emergency Recovery](#emergency-recovery) imm
 
 **Stop flashing and record the last change.** Do not factory-reset, change slots, disable verification or relock the bootloader as a first response. Those actions can destroy data or make recovery harder.
 
-1. **If the bootloop followed a module install:** try the framework's safe mode. [Magisk Safe Mode](./rooting-guides/magisk-guide.md#managing-installed-modules) needs early key timing that may differ from Android's safe mode. KernelSU/APatch have their own rescue procedures; do not assume identical key combinations.
-2. **If ADB is already authorized and Magisk's command is available:** remove Magisk modules with the following command. This removes **all** modules, not just the suspect module, and automatically reboots:
+1. **If the bootloop followed a module install:** follow the installed framework's rescue procedure: [Magisk](./rooting-guides/magisk-guide.md#managing-installed-modules), [KernelSU](https://kernelsu.org/guide/rescue-from-bootloop.html) or [APatch](https://apatch.dev/rescue-bootloop.html). Do not assume identical key combinations or that framework rescue is the same as Android safe mode.
+2. **State-changing rescue, only if ADB is authorized and Magisk permits the shell command:** remove Magisk modules with the following command. This removes **all** modules, not just the suspect module, and automatically reboots:
    ```bash
    adb shell magisk --remove-modules
    ```
-   ADB is normally unavailable during early boot. An `unauthorized` or offline device cannot run this command.
+   ADB is normally unavailable during early boot. An `unauthorized`, sideload-only or offline connection cannot run this command. If permission is denied, do not assume an unprivileged shell can modify module files; use the framework's documented rescue path.
 3. **If a compatible custom recovery can decrypt `/data`:** disable only the suspect module. In the recovery's privileged terminal, replace `MODULE_ID` with its actual directory name:
    ```sh
-   ls /data/adb/modules
-   touch /data/adb/modules/MODULE_ID/disable
+   ls /data/adb/modules                        # Read-only directory check
+   touch /data/adb/modules/MODULE_ID/disable    # Changes module state
    ```
-   The `disable` marker belongs **inside each module directory**, not in `/data/adb/modules/disable`. If `/data` is encrypted or empty, stop rather than formatting it to access modules. KernelSU module `initrc` injections may still run; see its [rescue guide](https://kernelsu.org/guide/rescue-from-bootloop.html).
+   The `disable` marker belongs **inside each module directory**, not in `/data/adb/modules/disable`. Confirm the module directory actually exists first. If `/data` is encrypted or empty, stop rather than formatting it to access modules. KernelSU module `initrc` injections may still run; see its [rescue guide](https://kernelsu.org/guide/rescue-from-bootloop.html).
 4. **If the bootloop followed image/kernel flashing:** restore the exact-build original for every partition and slot actually changed. Magisk can target `boot`, `init_boot`, `vendor_boot` or recovery; APatch patches the kernel in `boot`. If Magisk was installed on Samsung, upstream warns against restoring individual stock partitions; follow its full-firmware recovery procedure.
-5. **If needed, restore matching stock firmware** using the exact model/region guide. Check anti-rollback restrictions and whether the procedure wipes data. HOME_CSC is not a backup or a guarantee of data preservation. Modern Qualcomm/OnePlus rescue may require authorized service access.
+5. **If needed, restore matching stock firmware** using the exact model/region guide. Check anti-rollback restrictions and whether the procedure wipes data. HOME_CSC is not a backup or a guarantee of data preservation. Low-level rescue may require authorized service access; do not assume a downloadable tool can recover this model.
 
 **Read-only checks in bootloader fastboot:**
 ```bash
@@ -130,13 +139,13 @@ A factory reset erases data but does not restore a damaged kernel or remove ever
 1. **Check Root Manager Status**
    - **Magisk:** Check whether the app shows "Installed". If it shows N/A, verify the image and slot; a recovery-based installation also needs its special boot sequence
    - **KernelSU:** Check supported/enabled status and matching manager/kernel integration before changing any image
-   - **APatch:** App shows KernelPatch status. Check SuperKey configuration
-   - In current Magisk releases, explicitly grant a trusted test app access in the Superuser tab before testing with `su`
+   - **APatch:** Check KernelPatch and AndroidPatch status separately, plus release-specific manager authentication; newer versions use manager-signature verification
+   - In [Magisk v31.1](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) (October 25, 2026), grant a trusted client access in the Superuser tab before testing with `su`; interactive request prompts were removed
 
 2. **Verify shell access**
    Grant the ADB shell root access first if the manager requires it, then test:
    ```bash
-   adb shell su -c "echo Root works"
+   adb shell su -c id
    ```
    Revoke the shell grant afterward if not needed. If `su` is not found, check installation status and the requesting app's root permissions/profile. KernelSU can hide `su` from unapproved apps; this result alone does not prove root is absent.
 
@@ -155,30 +164,30 @@ A factory reset erases data but does not restore a damaged kernel or remove ever
    - Extract from your exact firmware build
 
 3. **Enable Zygisk (if needed)**
-   - Settings → Enable Zygisk
-   - DenyList reverts Magisk modifications in selected processes; it does not guarantee root hiding
-   - Reboot after changes
+   - Zygisk is not required for ordinary `su` access. Enable it only for modules that need it
+   - Use one compatible implementation and reboot after changes
+   - DenyList is not a guarantee of root hiding
 
 4. **Check Module Conflicts**
    - Disable all modules and re-enable one at a time
    - See [Emergency Recovery](#emergency-recovery)
 
 5. **Android 16 QPR2 Compatibility**
-   - Check the [release notes](https://github.com/topjohnwu/Magisk/releases) for your Android build and Zygisk requirements before updating or re-patching.
+   - [Magisk v30.7](https://github.com/topjohnwu/Magisk/releases/tag/v30.7) (February 23, 2026) added Android 16 QPR2 sepolicy and Zygisk support. Use a stable release that includes those fixes; a pre-fix build is not a useful compatibility test.
 
 **KernelSU:**
-- KernelSU officially supports Android GKI 2.0 devices (kernel 5.10+). Older kernels (4.14+) are also supported, but the kernel will need to be built manually.
+- The [upstream requirements](https://github.com/tiann/KernelSU#compatibility-state) list GKI 2.0 (5.10+) and manually built integration for older kernels (4.14+). That is not a guarantee that a release LKM exists for every such kernel.
 - Match kernel to your ROM/firmware version and vendor partition
 - Use the compatible Manager for your chosen KernelSU variant
 - Check the current release assets for an LKM matching your kernel branch/KMI
 - See [complete KernelSU guide](./rooting-guides/kernelsu-guide.md) for installation help
 
 **APatch:**
-- APatch supports ARM64 kernels 3.18–6.12 subject to required kernel configuration and device restrictions; it is not universal.
+- APatch supports ARM64 kernels 3.18-6.12 subject to required kernel configuration and device restrictions; it is not universal.
 - Do not run APatch together with Magisk or KernelSU on the same active slot. Use one root stack at a time.
-- Follow [official APatch guide](./rooting-guides/apatch-guide.md) for your device/ROM
+- Follow [APatch guide](./rooting-guides/apatch-guide.md) for your device/ROM
 
-**Clean Re-install (Magisk):**
+**Clean Re-install (Magisk, only after confirming the target):**
 
 Extract the correct image from your installed firmware, patch it on the same device, and flash only the partition/slot specified by your device guide. Samsung uses the separate patched AP-tar workflow. Do not overwrite both slots or use someone else's patched image. Recovery ZIP installation is deprecated upstream and is not appropriate for every device.
 
@@ -186,40 +195,20 @@ Extract the correct image from your installed firmware, patch it on the same dev
 
 ### Bricked Device Recovery
 
-**Determine Brick Type:**
-
-- **Soft brick (recoverable):** Can reach fastboot/download/recovery; device shows signs of life. High recovery chance
-- **Hard brick:** No response, no LEDs, not detected by PC. Recovery depends on SoC; professional help may be required
+**Check reachability before assuming a hard brick.** A bootloop with working recovery, bootloader fastboot or Download Mode may be recoverable without a reset. A black screen or missing USB device can also be a depleted battery, cable, driver or display problem; it is not a diagnosis of permanent hardware damage.
 
 **Soft Brick Recovery:**
 
-1. **Enter Recovery/Bootloader**
-   - Try all key combinations (see [Device Won't Boot](#device-won-t-boot-bootloop))
-
-2. **Flash Stock Firmware**
-   - **Pixel:** Factory images/Android Flash Tool
-   - **Samsung:** Odin with full firmware. HOME_CSC may preserve data in supported workflows but is not guaranteed. Installing Magisk trips the permanent Knox Warranty Bit
-   - **Xiaomi:** Mi Flash Tool with fastboot ROM. Beware Anti-Rollback (ARB)
-   - **OnePlus:** MSMDownloadTool or fastboot packages
-
-3. **Factory Reset if System Corrupted**
-   ```bash
-   fastboot -w
-   fastboot reboot
-   ```
+1. Use the manufacturer's exact-model key sequence to reach recovery/bootloader. Record the displayed error and USB mode, then try [read-only checks](#device-won-t-boot-bootloop).
+2. If a module caused the failure, use framework rescue before restoring firmware. If an image caused it, identify every partition/slot changed and use an exact-build restoration procedure. For Samsung Magisk, use full-firmware recovery, not isolated stock partitions.
+3. If a full restore is necessary, check the [device-specific options](#device-specific-issues), model/region match, rollback limits and wipe behavior first. Pixel factory-image scripts, Mi Flash options and rescue tools can erase data. Legacy OnePlus MSM packages are not universal recovery tools.
+4. **A wipe is a last-resort data-erasing operation, not a boot repair diagnostic.** Do not run `fastboot -w` as a preliminary fix. It erases user data and does not restore a patched or mismatched boot image. Reset only when a verified model-specific procedure requires it and you accept losing the data.
 
 **Hard Brick Options:**
 
-Recovery options vary by SoC/manufacturer:
-- **Qualcomm EDL (9008):** Requires test points or special cable; many devices require authorized accounts
-- **OnePlus MSM tools:** Full unbrick to factory state (legacy models)
-- **Samsung Smart Switch Emergency Recovery:** Limited success, model-dependent
-- **Professional services:** JTAG/ISP/board-level repair for valuable devices
+If no documented boot or USB mode is reachable after checking charge, cable and drivers, stop and seek manufacturer/service guidance. Qualcomm EDL (9008), MediaTek download modes and board-level repair depend on chipset, signed programmers and authorization. Do not short test points or buy an alleged universal service login based on a generic guide. If the data matters, tell the repair provider before agreeing to a reflash or board replacement.
 
-**Prevention:**
-- Confirm firmware/build numbers match exactly
-- Keep device charged; don't interrupt flash operations
-- Always back up before flashing
+**Prevention:** keep matching stock firmware and off-device backups, preserve a working fallback where possible, and do not interrupt flashing.
 
 ---
 
@@ -232,7 +221,8 @@ Recovery options vary by SoC/manufacturer:
 Check that the file was fully extracted from firmware for the exact device/build and that there is enough free storage. `file boot.img` can identify an image format, but cannot prove it belongs to your device.
 
 - Confirm the correct Magisk target in [upstream installation instructions](https://github.com/topjohnwu/Magisk/blob/master/docs/install.md). Samsung normally requires patching the AP archive rather than an arbitrary standalone image.
-- For OTA payloads, prefer a full package and extract the required partition using [payload-dumper-go](https://github.com/ssut/payload-dumper-go). Incremental payloads may need source images.
+- Current [Magisk installation documentation](https://github.com/topjohnwu/Magisk/blob/master/docs/install.md#patching-images) calls the option **Patch firmware / image** and accepts raw images or supported full firmware archives/URLs. Older managers may use different labels. Verify the selected build and output image target even when extraction is automatic.
+- If manual extraction is needed, prefer a full OTA and a documented extractor such as [payload-dumper-go](https://github.com/ssut/payload-dumper-go). Incremental payloads may need source images.
 - Compare published checksums where available. A checksum you compute yourself detects later file changes, not authenticity by itself.
 - Save the patching log and report the image format and exact error. Do not try random firmware, switch to recovery patching blindly, or patch on a different phone.
 
@@ -240,19 +230,11 @@ Check that the file was fully extracted from firmware for the exact device/build
 
 #### Error: "Installation failed! This device is not supported"
 
-**Solutions:**
+Record whether the error comes from the app installer, Magisk patching or the flashing tool; these are different failures.
 
-1. **Update Magisk**
-   - Check the official [release notes](https://github.com/topjohnwu/Magisk/releases) for your firmware and Android build
-   - Do not assume a beta or another root framework supports your device without checking its requirements
-
-2. **Check device compatibility**
-   - Some devices need special Magisk builds
-   - Search XDA for device-specific versions
-
-3. **Try KernelSU or APatch as alternative**
-   - Some devices incompatible with Magisk
-   - KernelSU or APatch may work where Magisk doesn't
+1. Compare the exact Android build, CPU architecture, image format and manager version with [Magisk's release notes](https://github.com/topjohnwu/Magisk/releases). Magisk v31.1 requires Android 7.0 or newer; installing an APK does not establish image compatibility.
+2. Recheck the stock image source and the device's documented installation method. Do not substitute a different model's image or an unofficial APK just because a forum labels it a fix.
+3. If the device needs changes not yet supported upstream, retain stock firmware and seek a maintained exact-model guide or report a reproducible upstream bug. KernelSU and APatch have separate kernel requirements, not automatic fallback compatibility.
 
 ---
 
@@ -276,9 +258,10 @@ Magisk's DenyList reverts Magisk changes in selected processes; it does not prom
 
 - For built-in Zygisk, enable it only when needed and reboot after changing settings.
 - For standalone Zygisk, follow its instructions about disabling built-in Zygisk; never run multiple implementations together.
-- If using a third-party hiding module, follow **that release's** DenyList enforcement requirements. For example, Shamiko uses the list but requires enforcement disabled; this is not the configuration for ordinary enforced DenyList.
+- If using a third-party hiding module, follow **that release's** DenyList enforcement requirements. Instructions for one module are not ordinary enforced-DenyList instructions.
 - Test one strategy at a time and record the change. Do not delete `ro.secure`/`ro.debuggable` or install more modules blindly.
-- Avoid clearing banking-app data without knowing how to reactivate it. Hiding the manager APK does not change hardware attestation.
+- Avoid clearing banking-app data without knowing how to reactivate it. Magisk v31.1 removed manager APK hiding/repackaging; old screenshots of that setting do not apply. An APK name never changes hardware attestation.
+- [Zygisk's API reference](https://github.com/topjohnwu/zygisk-module-sample) describes injection compatibility, not app acceptance. For a standalone provider such as [Zygisk Next](https://github.com/Dr-TSNG/ZygiskNext), check its own root-manager/daemon requirements before installing.
 
 Continue with [Play Integrity and Banking Apps](#play-integrity-and-banking-apps) to distinguish integrity verdicts from app-specific checks.
 
@@ -312,9 +295,10 @@ Use the [supported A/B flow](#ota-survival-with-magisk-a-b-devices), including i
    ```
 
 2. **Understand running modes**
-   - **GKI mode:** Replace the kernel with a compatible KernelSU-enabled kernel. Upstream's GKI build guide is archived, and official release assets vary.
+   - **LKM is the current official path.** Since KernelSU v3.0, upstream no longer supports/distributes ready-to-flash GKI-mode images. A maintained custom integrated kernel is a separate workflow. See [upstream installation](https://kernelsu.org/guide/installation.html).
    - **LKM mode:** Load KernelSU into a supported kernel. Patch the verified ramdisk image for the device and firmware, not a partition chosen solely from Android version.
-   - Kernel and Android release labels need not match. Check KMI, device support and firmware before patching or flashing.
+   - Kernel and Android OS release labels need not match. Compare the full KMI (kernel branch, Android kernel release and KMI generation), firmware security-patch/rollback requirements and image layout. A matching major kernel number alone is insufficient.
+   - Match manager, `ksud` and kernel integration to the same supported release/fork. `Unsupported` and `Not installed` are different manager states; do not force installation with an arbitrary KMI override.
 
 3. **Use ksud tool to patch**
    - Check the [KernelSU guide](./rooting-guides/kernelsu-guide.md#method-2-ksud-from-a-pc) and the tool's help. Host `ksud` patches an image; on-device flash and OTA flags are not PC-side options.
@@ -327,30 +311,14 @@ Use the [supported A/B flow](#ota-survival-with-magisk-a-b-devices), including i
 
 ### Modules Don't Install / Don't Work
 
-**Diagnosis:**
+**Symptoms:** ZIP installation fails, a module is listed but changes are absent, or modules stop working after a framework update.
 
-1. **Check whether the module needs mounting**
-   - KernelSU requires a compatible **metamodule** for system-file mounts; scripts, properties and policy rules can work without one
-   - Open KernelSU Manager → Modules and verify a metamodule is active if the module needs it
+1. Save the install output. Verify the module supports KernelSU and the current ROM; a Magisk-like ZIP layout does not ensure compatible scripts or mounts.
+2. If the module needs system-file mounts, confirm that **one compatible metamodule** is active. Scripts/properties/policy-only modules do not necessarily need mounting. KernelSU 3.0 removed built-in mounting and requires module reinstallation when migrating from the old system; see the [v3.0 release notes](https://github.com/tiann/KernelSU/releases/tag/v3.0.0).
+3. Obtain the mounting implementation through [upstream metamodule documentation](https://kernelsu.org/guide/metamodule.html) or the [official module repository](https://modules.kernelsu.org/). Reboot after installation. Changing/removing a metamodule affects every module that depends on its mounts; follow the documented migration order.
+4. Check the target app's App Profile: unmounting modules there can deliberately hide their effects. Disable conflicting optional modules, reboot and retest one at a time.
 
-2. **Check module compatibility**
-   - Many modules use a Magisk-like format, but scripts and mount assumptions may be incompatible
-   - Some Magisk modules are incompatible
-
-**Solutions:**
-
-1. **If system-file mounting is needed, install a metamodule first**
-   - Install a metamodule from the [official module repository](https://modules.kernelsu.org/) (filter "Metamodules only")
-   - Install via KernelSU Manager → Modules
-   - Reboot and try installing modules again
-
-2. **Convert Magisk module**
-   - Some modules work with minor changes
-   - Check module developer notes
-
-3. **Find KernelSU alternatives**
-   - Growing KernelSU module ecosystem
-   - Check KernelSU module repos
+Do not edit a module ZIP blindly to bypass an installer check. Ask its maintainer whether the required feature is supported. For a bootloop, use [framework rescue](#device-won-t-boot-bootloop).
 
 ---
 
@@ -359,7 +327,8 @@ Use the [supported A/B flow](#ota-survival-with-magisk-a-b-devices), including i
 First distinguish a temporary `fastboot boot` session from a persistent installation. Then check the manager's supported/working status, installed firmware build and current slot after reboot.
 
 - Use the installation mode and kernel image that match your device's KMI and firmware.
-- An OTA may switch slots and replace the patched image. Follow the current upstream OTA instructions or repatch the updated image.
+- On supported A/B LKM installations, the [manager OTA workflow](https://kernelsu.org/guide/installation.html#use-the-manager) can restore a saved stock image when an incremental updater requires it, then install to the inactive slot after the OTA finishes and before reboot. Check that the necessary backup exists; not every installation method creates one automatically.
+- After rebooting into the new build, repatch its matching ramdisk image if needed. For custom integrated kernels, follow the kernel maintainer's update procedure instead of the LKM procedure.
 - Do not flash both slots to make root "stick" and do not disable AVB as a generic fix.
 - Save manager/installation logs before retrying. A kernel version string need not contain the word `KernelSU`.
 
@@ -367,7 +336,9 @@ First distinguish a temporary `fastboot boot` session from a persistent installa
 
 ### KernelSU-Next (Fork)
 
-[KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next) is maintained separately from KernelSU. Supported kernels, modes, manager protocol and mounting behavior can differ across releases. Match the manager to the kernel integration and read this fork's release notes; do not install a mainline manager or image solely because its version number is higher.
+[KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next) is maintained separately from KernelSU. Its README lists a broader kernel integration range, prebuilt/LKM support for compatible GKI 2.0 kernels, metamodules and built-in SUSFS LKM loading. Older-kernel integration is not proof that a prebuilt image exists for your phone.
+
+Use the Next manager with the matching Next integration/daemon. Confirm the exact release artifact, KMI and firmware before flashing; mainline KernelSU instructions about distributed GKI images do not describe this fork. The [v3.4.2 release](https://github.com/KernelSU-Next/KernelSU-Next/releases/tag/v3.4.2) (October 13, 2026) is separate from nightly builds. If SUSFS fails to load, collect the Next bugreport and loader error rather than installing another kernel/hiding stack blindly.
 
 ---
 
@@ -380,13 +351,12 @@ First distinguish a temporary `fastboot boot` session from a persistent installa
 1. **Set up profiles**
    - KernelSU Manager → Superuser → select an app → edit its profile
    - Adjust root privileges or non-root mount visibility as needed
-   - Only permitted apps can access `su`; this does not guarantee other apps cannot detect a modified device. KernelSU allows customization of su's uid, gid, groups, capabilities, and SELinux rules, hardening root privileges.
+   - Only permitted apps can access `su`; this does not guarantee other apps cannot detect a modified device. Keep default privilege constraints unless a trusted app has a documented need; do not grant broad capabilities or permissive SELinux rules to fix an unexplained denial.
 
 2. **Profile not applying**
-   - Force stop app
-   - Clear app cache
-   - Reapply profile
-   - Reboot
+   - Check the installed app/user profile and manager/kernel compatibility
+   - Force stop and relaunch the app, then reboot if the mount-visibility change requires it
+   - Export the profile and relevant logs, redacting private identifiers; see [upstream App Profiles](https://kernelsu.org/guide/app-profile.html)
 
 ---
 
@@ -403,9 +373,9 @@ APatch patches the kernel in **`boot.img`**, not the generic ramdisk in `init_bo
 | Verification failure | Image source, extraction integrity and exact error; do not disable AVB blindly |
 | Flash rejected | Bootloader state, target partition/slot and model-specific flash requirements |
 
-Set a strong, unique **SuperKey** according to the current manager's validation rules. Treat it like a password: never publish it in screenshots, logs or issue reports.
+Authentication is release-specific. [APatch's update notice](https://apatch.dev/update.html) describes migration from SuperKey authentication to manager-signature verification. Do not replace a signature-verified manager with a randomly re-signed APK. For SuperKey-based versions, use a strong unique key and never publish it in screenshots, images, logs or issue reports.
 
-The [upstream README](https://github.com/bmax121/APatch) lists ARM64 kernels 3.18–6.12 and `CONFIG_KALLSYMS` requirements, with additional device restrictions. Use the installed release's instructions for recovery or desktop patching rather than assuming Magisk procedures apply. Do not combine APatch with another root framework on the same active installation.
+The [upstream README](https://github.com/bmax121/APatch) lists ARM64 kernels 3.18-6.12, requires `CONFIG_KALLSYMS=y`, and calls support without `CONFIG_KALLSYMS_ALL=y` initial. It lists protected Samsung support as planned. The [installation guide](https://apatch.dev/install.html) limits its 6.6 testing claim to Xiaomi/OnePlus. A nominal kernel version alone does not confirm support. Use the installed release's instructions for recovery or desktop patching rather than assuming Magisk procedures apply. Do not combine APatch with another root framework on the same active installation.
 
 ---
 
@@ -413,7 +383,11 @@ The [upstream README](https://github.com/bmax121/APatch) lists ARM64 kernels 3.1
 
 APatch supports **APM** Android modules for systemless changes and **KPM** kernel patch modules that execute in the kernel. APM compatibility does not imply KPM compatibility.
 
+Newer APatch versions require [one mounting metamodule](https://apatch.dev/meta-module.html) for APM system-file changes. Without it, installation can succeed while files are not mounted. Reboot after installing the metamodule before adding dependent modules. Script-only modules do not necessarily need file mounts.
+
 Use the documentation and release notes for the installed APatch version before changing mount behavior or adding undocumented marker files. Install one module at a time and retain a recovery path. Kernel code can compromise the entire device; never load an untrusted KPM merely to test whether it fixes an app.
+
+Export APM install logs and distinguish AndroidPatch userspace setup failure from a working KernelPatch root layer. An embedded KPM may require repatching/restoring `boot`; disabling an APM does not necessarily remove kernel patches. Use [APatch's rescue instructions](https://apatch.dev/rescue-bootloop.html) for a failed boot.
 
 [APatch upstream README and releases](https://github.com/bmax121/APatch)
 
@@ -423,11 +397,13 @@ Use the documentation and release notes for the installed APatch version before 
 
 Confirm that you installed a patched **boot** image rather than merely booting it temporarily. APatch patches the kernel, which is not in `init_boot`.
 
-Check the active slot and whether an OTA replaced the image. Use the boot image from the currently installed build and follow [APatch's installation instructions](https://apatch.dev/install.html). Do not flash both slots, disable verification indiscriminately, or combine root frameworks on the same active installation.
+Check the active slot and whether an OTA replaced the image. For a SuperKey-to-signature upgrade, upstream requires the documented transitional build or a fresh patch of stock `boot.img`; skipping migration can cause loss of root or a bootloop. If a CI transition artifact has expired, use release instructions or fresh patching, not a third-party mirror.
+
+Use the boot image from the currently installed build and follow [APatch's installation instructions](https://apatch.dev/install.html). Do not flash both slots, disable verification indiscriminately, or combine root frameworks on the same active installation.
 
 ### APatch OTA Updates
 
-Root survival with APatch is image-based, so OTAs usually require repatching the stock `boot.img` from the newly installed build, not an older firmware package or `init_boot.img`.
+Use [APatch OTA troubleshooting](#ota-survival-with-apatch). Its after-OTA inactive-slot option exists but is explicitly marked unstable upstream; it is not a guaranteed root-survival procedure.
 
 ---
 
@@ -450,7 +426,7 @@ Unlocking normally wipes user data. Do not pay for an alleged universal unlock o
 
 ### fastboot/ADB Not Recognized
 
-Use current [SDK Platform Tools](https://developer.android.com/studio/releases/platform-tools), a data-capable cable and a direct USB port. Check which executable runs (`where adb` on Windows; `command -v adb` on Linux/macOS) to avoid conflicting old installations.
+Use current [SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools), a data-capable cable and a direct USB port. Check which executable runs (`where.exe adb` in Windows CMD/PowerShell; `command -v adb` on Linux/macOS) to avoid conflicting old installations.
 
 | Result | Next check |
 |:-------|:-----------|
@@ -460,7 +436,9 @@ Use current [SDK Platform Tools](https://developer.android.com/studio/releases/p
 | Fastboot works but flash command fails | Record the exact error; check lock state, partition name and bootloader vs userspace fastbootd |
 | Recovery has only sideload | That recovery may not offer an interactive ADB shell |
 
-**Bootloader `fastboot` vs userspace `fastbootd`:** `adb reboot bootloader` enters the hardware bootloader (used for `boot`, `init_boot`, `vendor_boot`, and unlock commands). `adb reboot fastboot` (or `fastboot reboot fastboot`) enters [userspace `fastbootd`](https://source.android.com/docs/core/ota/dynamic_partitions/implement#fastbootd) inside recovery, which is required when flashing logical partitions inside `super` (`system`, `product`, `vendor`). Flashing a dynamic partition from the hardware bootloader fails with `Partition not found`.
+**Bootloader `fastboot` vs userspace `fastbootd`:** reboot commands change the running mode, not the lock state. On devices supporting them, `adb reboot bootloader` enters bootloader fastboot and `adb reboot fastboot` (or `fastboot reboot fastboot`) enters userspace fastbootd in recovery. `fastboot getvar is-userspace` is a read-only check where implemented. Logical partitions inside `super` generally need [fastbootd](https://source.android.com/docs/core/ota/dynamic_partitions/implement#fastbootd); root image flashing uses the mode required by the exact device guide. `Partition not found` can also mean a wrong partition name or layout, not merely the wrong mode. Do not flash `super` to fix an ADB detection problem.
+
+Commands here run on the computer. In PowerShell, use `.\adb.exe` or `.\fastboot.exe` if the current directory is not on PATH.
 
 **Windows:** install signed OEM/Google USB drivers appropriate to the device and mode. Check Device Manager while in Android, recovery and bootloader, since each may need a different driver. Do not disable driver-signature enforcement as routine advice.
 
@@ -486,7 +464,7 @@ Most Magisk installations do not need AVB disabled. Only follow a verification-d
 
 ### OTA Survival with Magisk (A/B Devices)
 
-Follow the [upstream OTA guide](https://github.com/topjohnwu/Magisk/blob/master/docs/ota.md) and any device-specific exceptions. Back up data and stock images first; disable suspect modules. This flow requires working root, a supported A/B updater, and unmodified read-only partitions.
+Follow the [upstream OTA guide](https://github.com/topjohnwu/Magisk/blob/master/docs/ota.md), whose exact workflow is tested on Pixel, and confirm other devices with their maintained instructions. Back up data and stock images first; disable suspect modules. This state-changing flow requires working root, a supported A/B updater and unmodified read-only partitions. Disable **Automatic system updates** in Developer options while coordinating the update manually so the reboot does not occur unexpectedly; this is not advice to stop applying security updates.
 
 1. If the update needs stock images, choose **Uninstall → Restore Images** in Magisk. **Do not reboot.** If a required stock backup is unavailable, stop and use the device's documented full-update method. Upstream notes that Pixel and Googlebook devices normally receive a full OTA when modified, so restoration is not needed there.
 2. Install the OTA in the system updater and wait until installation/optimization is complete. **Do not reboot yet.**
@@ -502,7 +480,12 @@ The upstream seamless OTA flow above is for supported A/B devices. For a non-A/B
 
 ### OTA Survival with APatch
 
-Root survival with APatch is image-based, so OTAs usually require repatching the stock `boot.img` from the newly installed build, not an older firmware package or `init_boot.img`.
+The [APatch update guide](https://apatch.dev/update.html#ota-update-with-apatch-retention) documents **Install to inactive slot (After OTA)** but explicitly marks the functionality unstable.
+
+- On a supported A/B updater, upstream places this action **after OTA installation completes and before reboot**. Keep the exact stock image and a recovery plan; do not assume Magisk's Restore Images backups exist in APatch.
+- Upstream specifically warns MIUI/HyperOS users that APatch does not automatically back up stock `boot.img`; an incremental update can fail verification without stock restoration or a full update package. Use only the exact model's documented restoration procedure.
+- If avoiding retention or if the phone has already rebooted, obtain the new build's stock `boot.img` and follow the normal patch/install method for that build. Never reuse the previous build's patched image or patch `init_boot`.
+- If the update failed, record the actual running build/slot and updater error before doing anything else. Do not switch slots while a Virtual A/B snapshot merge is unresolved or flash both slots as a repair.
 
 ---
 
@@ -512,9 +495,9 @@ Root survival with APatch is image-based, so OTAs usually require repatching the
 
 Play Integrity verdicts, Play Protect certification, DRM/Widevine status and an app's own root checks are different signals. Passing one does not establish that the others will pass.
 
-- **MEETS_BASIC_INTEGRITY:** a basic integrity verdict, not proof of a locked or certified device.
+- **MEETS_BASIC_INTEGRITY:** basic system checks; the bootloader can be unlocked and the device uncertified. On Android 13+, Google also requires a Google-provided attestation root of trust.
 - **MEETS_DEVICE_INTEGRITY:** device integrity requirements vary by Android version; on Android 13+ this includes hardware-backed evidence of a locked bootloader and a certified manufacturer image.
-- **MEETS_STRONG_INTEGRITY:** adds stronger requirements, including recent security updates on Android 13+; a key file alone is not sufficient.
+- **MEETS_STRONG_INTEGRITY:** on Android 13+, requires `MEETS_DEVICE_INTEGRITY` plus OS and vendor security updates within the last year. On Android 12 and lower, hardware-backed boot integrity is required but recent updates are not. A key file alone is not sufficient.
 
 Use the [official verdict definitions](https://developer.android.com/google/play/integrity/verdicts) to interpret results. An app can enforce additional checks and policy. There is no permanent compatibility guarantee for a modified device.
 
@@ -524,7 +507,7 @@ There is no universally recommended stack. First reproduce the problem with opti
 
 - Use **one** supported Zygisk implementation if a module needs it. Disable Magisk's built-in Zygisk when the standalone implementation instructs you to do so.
 - Check upstream versions and configuration requirements before adding a hiding or integrity module. Stacking overlapping hooks can cause crashes and obscure the cause.
-- Magisk DenyList, KernelSU App Profiles and [SUSFS](./rooting-guides/susfs-guide.md) address different exposure surfaces; none guarantees an app will accept the device.
+- Magisk DenyList, KernelSU App Profiles and [SUSFS](./rooting-guides/susfs-guide.md) address different exposure surfaces; none guarantees an app will accept the device. [SUSFS upstream](https://gitlab.com/simonpunk/susfs4ksu) describes experimental kernel/userspace components; a userspace module alone cannot add absent kernel support. Use the branch/driver matching the kernel, not the frozen master branch as a current compatibility reference.
 - Never download leaked attestation keys or treat rotating keyboxes as routine maintenance. Key material may be stolen, revoked or privacy-sensitive.
 - Use a maintained Play Integrity test app and record the exact verdict and time. Legacy SafetyNet/YASNAC results are not authoritative for Play Integrity.
 - Check **Play Store → Settings → About → Play Protect certification** separately. Certification does not guarantee Wallet, DRM or banking compatibility.
@@ -537,47 +520,25 @@ See the [root-management tool index](./apps-and-modules/root-management.md#root-
 
 ### Google Pixel (6/7/8/9/10 Series)
 
-**Common Issues:**
+For standard Magisk installations, Pixel 6/6 Pro/6a use `boot`, while Pixel 7/7 Pro/7a use `init_boot`. Google's [GS101](https://android.googlesource.com/device/google/gs101/+/refs/heads/main/BoardConfig-common.mk) and [GS201](https://android.googlesource.com/device/google/gs201/+/refs/heads/main/BoardConfig-common.mk) device configurations show the layout difference; still verify the installed firmware and framework target. Do not extend this mapping to every later model. Google's current store also lists [Pixel 11](https://store.google.com/product/pixel_11); a product listing does not establish root-framework compatibility.
 
-1. **Patching wrong image**
-   - **Magisk:** Pixel 6 uses `boot`; Pixel 7 and later normally use `init_boot`. Check the exact firmware and framework; APatch still patches `boot`.
-   - Patching a ramdisk partition with the wrong framework can fail or prevent boot
-   - Extract from the factory image archive, or a full OTA `payload.bin` with payload-dumper-go
+1. **Wrong image or build:** identify the exact model, build and framework first. Magisk follows the ramdisk image; APatch follows the kernel in `boot`. An Android upgrade does not itself change the partition target. Use Google's [factory images](https://developers.google.com/android/images) or [full OTAs](https://developers.google.com/android/ota), not another user's patched file. Current Magisk can suggest a matching Pixel factory image, but verify the model/build before patching.
+2. **Bootloop after an Android update:** compare the framework release notes with the build. [Magisk v30.7](https://github.com/topjohnwu/Magisk/releases/tag/v30.7) added Android 16 QPR2 support; do not generalize old pre-fix failures into a claim that every newer Pixel build is unsupported.
+3. **Rollback/fallback risk:** Google's factory-image page includes special bootloader/slot warnings for May 2025 and May 2026 updates. Follow the notice applicable to your model/build, including any required full-OTA step after a successful boot. This is not permission to flash one boot image to both slots or downgrade to an old factory image.
+4. **Lost root after OTA:** use the [supported A/B flow](#ota-survival-with-magisk-a-b-devices) if still before reboot. Otherwise identify the running build and repatch its image. Never use inactive-slot installation as a general repair.
+5. **Restore choice:** Google describes full OTA sideload as generally easier/safer than factory images; factory-image installation erases data. Verify that the chosen method restores the affected partitions and meets rollback requirements before proceeding.
 
-2. **Pixel 10 Series**
-   - The Pixel 10 series, launched in August 2025, ships with Android 16 pre-installed.
-   - Verify the exact model, kernel branch and root framework requirements. Rooting does not require an integrity-spoofing stack.
-   - For Magisk, confirm the documented `init_boot` workflow for the exact model
-
-3. **Android 16 QPR2 Rooting Issues**
-   - After certain 2026 firmware updates, some users lost root and re-rooting failed, resulting in bootloops.
-   - Check the [Magisk release notes](https://github.com/topjohnwu/Magisk/releases) for support for your exact Android build
-   - If rooting fails after a firmware update, try waiting for a Magisk update that addresses your specific build
-
-4. **OTA updates**
-   - Use "Install to Inactive Slot (After OTA)" method
-   - Keep track of which build is installed in each slot; do not overwrite the fallback unnecessarily
-
-5. **Fastbootd for flashing**
-   ```bash
-   # Use userspace fastboot for dynamic partitions
-   adb reboot fastboot
-   # Or from bootloader
-   fastboot reboot fastboot
-   ```
-
-**Resources:**
-- [How to Root Pixel Phone](./rooting-guides/how-to-root-pixel-phone.md)
+[Pixel guide](./rooting-guides/how-to-root-pixel-phone.md) · [fastboot vs fastbootd](#fastboot-adb-not-recognized)
 
 ---
 
 ### Samsung Galaxy (S21-S25, Fold/Flip)
 
-Samsung support varies by model, region, carrier and firmware. Do not infer unlock eligibility from the Galaxy series name or assume an older One UI guide applies to a newer build.
+Samsung support varies by model, region, carrier and firmware. Do not infer unlock eligibility from the Galaxy series name or assume an older One UI guide applies to a newer build. This also applies to newer products such as the [Galaxy S26 Ultra](https://www.samsung.com/us/smartphones/galaxy-s26-ultra/); its availability is not evidence of bootloader unlock support.
 
 1. **Check Download Mode first:** verify OEM Lock/KnoxGuard state and the bootloader binary revision using [Magisk's Samsung prerequisites](https://github.com/topjohnwu/Magisk/blob/master/docs/install.md#samsung-devices). Missing unlock controls may be a firmware restriction; do not downgrade blindly.
-2. **Understand irreversible effects:** installing Magisk trips the Knox Warranty Bit. Returning to stock does not reset it; Knox-dependent services may remain unavailable.
-3. **Use the correct AP workflow:** patch the AP archive from your exact firmware on the target device and follow the matching Odin instructions. First installation requires a data wipe. HOME_CSC is only appropriate in documented upgrade scenarios and cannot guarantee data preservation.
+2. **Understand irreversible effects:** installing Magisk trips the Knox Warranty Bit. Returning to stock does not reset it; Knox-dependent services may remain unavailable. See [Samsung Knox's own explanation](https://docs.samsungknox.com/admin/knox-platform-for-enterprise/faq/).
+3. **Use the correct AP workflow:** patch the exact-build AP archive on the target device. Current [Magisk Samsung instructions](https://github.com/topjohnwu/Magisk/blob/master/docs/install.md#samsung-devices) use [samloader-rs](https://github.com/topjohnwu/samloader-rs) for download/flashing; older device guides may use Odin. Do not interchange tool workflows blindly. Transfer patched archives with ADB, not MTP. First installation requires a data wipe in addition to unlocking; HOME_CSC is only for documented upgrade scenarios and is not a backup.
 4. **Respect rollback protection:** do not flash a lower bootloader binary revision or mix BL/AP/CP files from unrelated builds.
 5. **Prepare recovery before updating:** verify that your exact firmware has a documented upgrade/root path. Do not skip security updates indefinitely to retain root; consider restoring supported stock firmware instead.
 
@@ -587,94 +548,44 @@ Samsung support varies by model, region, carrier and firmware. Do not infer unlo
 
 ### Xiaomi/Redmi/POCO
 
-**Common Issues:**
+1. **Mi Unlock rejected or waiting:** use the same eligible Xiaomi account bound in the device's Mi Unlock status. Follow the current Community application and Mi Unlock message. The [Global HyperOS eligibility announcement](https://new.c.mi.com/global/post/850671) is dated March 18, 2024; it distinguishes global and Mainland China devices/accounts, not a permanent guarantee of today's quota, wait or approval. Do not rent accounts or use alleged bypass services.
+2. **Rollback/region mismatch:** verify the exact model, region and supported firmware path before restoring. A single `anti` value or the presence of a fastboot ROM does not establish downgrade safety. Avoid Mi Flash options that automatically relock unless the exact signed-firmware restoration procedure explicitly requires them.
+3. **Incremental OTA rejected:** patched source partitions can fail verification. Use the framework's documented stock-image/full-update path, not random older firmware. See [APatch's specific warning](#ota-survival-with-apatch).
+4. **Modules absent:** verify A-only/A/B layout, framework mode and the installed mount provider. Do not assume every HyperOS issue is fixed by disabling battery optimization or SELinux.
 
-1. **Mi Unlock waiting period**
-   - Eligibility and waiting periods depend on the current policy, region and account; follow the tool's message
-   - Must use Mi Account linked to device
-   - Some regions have restrictions
-
-2. **Anti-Rollback (ARB)**
-   - Flashing older firmware can hard brick
-   - Check ARB version in fastboot ROM
-   - Avoid any flash option that relocks the bootloader unless the exact stock restoration guide requires it
-
-3. **HyperOS-specific issues**
-   - HyperOS (successor to MIUI) heavily modified; some modules incompatible
-   - Battery optimization aggressive; whitelist root apps
-   - Security features may interfere with root
-
-4. **A/B vs A-only partitions**
-   - Varies by model
-   - Check partition layout before flashing
-
-**Resources:**
-- [How to Root Xiaomi Phone](./rooting-guides/how-to-root-xiaomi-phone.md)
+[Xiaomi guide](./rooting-guides/how-to-root-xiaomi-phone.md)
 
 ---
 
 ### OnePlus
 
-**Common Issues:**
+1. **Unlock differs from an older tutorial:** record model, carrier and region. [OnePlus's token instructions](https://service.oneplus.com/ca_en/search/search-detail?id=2073941&articleIndex=1) cover named carrier models and different unlock commands; they are not a current eligibility list for the whole family.
+2. **Wrong patched image:** obtain the exact OxygenOS build and inspect its partition layout. Do not choose `boot`, `init_boot` or `vendor_boot` from the OxygenOS version number or another model's guide.
+3. **No usable rescue package:** legacy MSMDownloadTool packages do not establish that a newer device has public, unauthenticated EDL recovery. Confirm a maintained exact-model recovery path or seek authorized service before flashing.
+4. **Downgrade proposed as recovery:** stop until the model/build's rollback rules and signed firmware path are verified. A bootloader unlock does not disable all anti-rollback enforcement. Do not rely on an unverified list of dangerous firmware suffixes.
 
-1. **OxygenOS/ColorOS merge**
-   - Newer models use ColorOS base
-   - Partition structure changed
-   - Follow model-specific guides carefully
-
-2. **MSMDownloadTool**
-   - Legacy models: Full unbrick capability
-   - Newer models: Availability varies
-   - Returns device to factory state
-
-3. **Regional differences**
-   - Some regions have locked variants
-   - Check model number carefully
-
-**Resources:**
-- [How to Root OnePlus Phone](./rooting-guides/how-to-root-oneplus-phone.md)
+[OnePlus guide](./rooting-guides/how-to-root-oneplus-phone.md)
 
 ---
 
 ### Nothing Phone & CMF Series {#nothing-phone-1-2-2a}
 
-**Common Issues:**
+1. **Do not extend one model's unlock claim to all models.** Confirm OEM unlock availability, exact firmware and an actual recovery path. Unlocking normally erases user data.
+2. **Match the image to the framework.** Phone (1)/(2) community instructions are not evidence for every later model. Magisk and KernelSU LKM follow the appropriate ramdisk image; APatch patches the kernel in `boot`. KernelSU integrated-kernel images are a different mode. Do not use `boot.img` for every KernelSU installation.
+3. **Check model and chipset separately.** Phone (2a), (2a) Plus, (3a), (3a) Pro, (3a) Lite and CMF variants are not interchangeable. Nothing sells [Phone (4a)](https://nothing.tech/products/phone-4a) and [Phone (4a) Pro](https://nothing.tech/products/phone-4a-pro); do not infer root support from their launch. The maintained [Nothing Archive device catalog](https://github.com/spike0en/nothing_archive/blob/main/website/docs/devices.md) distinguishes their model numbers and firmware. This is a community index, not manufacturer confirmation of root/unbrick support. Confirm firmware provenance, region and model number before using an archive.
+4. **OTA verification failed:** keep stock images for the exact Nothing OS build and use the applicable framework/update procedure. A Qualcomm recovery package cannot be substituted for a MediaTek device, and sharing a chipset does not establish programmer/package compatibility.
 
-1. **Official unlock supported**
-   - Enable OEM unlocking in Developer Options across Phone (1/2/2a/3/3a) and CMF Phone models
-   - Standard `fastboot flashing unlock` process wipes all user data
-
-2. **Model-specific partition and SoC differences**
-   - Phone (1) and Phone (2) patch `boot.img`; newer Android 13+ launch models (`2a`, `3`, `3a`, CMF) typically use `init_boot.img` for Magisk and `boot.img` for KernelSU/APatch
-   - Snapdragon models (`1`, `2`, `3`, `3a`) and MediaTek Dimensity models (`2a`, `2a Plus`, CMF) use different low-level unbrick tools
-
-3. **Nothing OS updates**
-   - Incremental OTAs fail if stock partitions are modified; keep matching stock images for your exact Nothing OS build
-
-**Resources:**
-- [How to Root Nothing Phone](./rooting-guides/how-to-root-nothing-phone.md)
+[Nothing/CMF guide](./rooting-guides/how-to-root-nothing-phone.md)
 
 ---
 
 ### Motorola
 
-**Common Issues:**
+1. **Unlock rejected:** check the exact variant through [Motorola's official eligibility process](https://en-us.support.motorola.com/app/standalone/bootloader/unlock-your-device-a). A retail model and its carrier counterpart may differ; a SIM unlock is not a bootloader unlock.
+2. **Warranty question:** Motorola's US unlock page warns that obtaining the code ends its warranty coverage. Read the applicable country terms and statutory consumer protections rather than assuming one worldwide rule.
+3. **Stock rescue needed:** Motorola now documents [Software Fix's Rescue feature](https://en-in.support.motorola.com/app/answers/detail/a_id/172963/~/how-to-run-a-rescue-software-update), previously called Rescue and Smart Assistant. Confirm the detected model/firmware before proceeding. Rescue erases personal data and does not bypass the Google-account check after reset; it is not a log-collection step or universal hard-brick solution.
 
-1. **Official unlock available**
-   - Motorola provides unlock codes
-   - Check Motorola Developer site
-   - Warranty void after unlock
-
-2. **Regional restrictions**
-   - Some carrier variants cannot be unlocked
-   - China models may have restrictions
-
-3. **Rescue and Smart Assistant**
-   - Official rescue tool for soft bricks
-   - Requires official firmware packages
-
-**Resources:**
-- [How to Root Motorola Phone](./rooting-guides/how-to-root-motorola-phone.md)
+[Motorola guide](./rooting-guides/how-to-root-motorola-phone.md)
 
 ---
 
@@ -689,13 +600,10 @@ Samsung support varies by model, region, carrier and firmware. Do not infer unlo
 
 **Solutions:**
 
-1. **Identify wakelocks**
+1. **Establish a baseline**
    ```bash
-   # Check wakelock stats
+   # Read-only battery history/statistics; authorized ADB required
    adb shell dumpsys batterystats
-   
-   # Or use apps
-   # BetterBatteryStats, Wakelock Detector (root)
    ```
 
 2. **Optimize root apps**
@@ -703,10 +611,10 @@ Samsung support varies by model, region, carrier and firmware. Do not infer unlo
    - Disable root for apps that don't need it
    - Check system battery usage first; aggressive background restrictions can break notifications
 
-3. **Kernel tuning**
-   - Use conservative governor profiles
-   - Limit max CPU frequency if needed
-   - Adjust I/O scheduler
+3. **Restore stock tuning**
+   - Revert overclocking, governor and scheduler changes before comparing drain
+   - Compare similar workloads and signal conditions; allow post-update/app-restore work to finish
+   - If heat persists at idle without modules, collect logs and investigate the ROM or hardware
 
 4. **Module audit**
    - Disable unnecessary modules
@@ -724,20 +632,20 @@ Samsung support varies by model, region, carrier and firmware. Do not infer unlo
    - Keep the stock policy as a baseline and change one setting at a time
 
 2. **Frequency scaling**
-   ```bash
+   Run these read-only checks in `adb shell` or a device terminal. Paths and access permissions vary by kernel; a missing path is not proof of failure.
+   ```sh
    # Check current governor
    cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
    
    # Available governors
    cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors
    
-   # Set governor (requires root app or script)
    # Do not change governors until you understand this kernel's policy and recovery path
    ```
 
 3. **Thermal management**
    - Monitor thermals during stress tests
-   - Don't disable thermal throttling permanently
+   - Never disable thermal protection as a troubleshooting fix
    - Use gaming profiles only during actual gaming
 
 **Apps for Performance:**
@@ -748,7 +656,7 @@ Samsung support varies by model, region, carrier and firmware. Do not infer unlo
 
 1. **Trim/FSTRIM**
    - Most modern ROMs do this automatically
-   - Can manually trigger via root apps
+   - Do not force repeated trims or storage benchmarks as a generic performance fix
 
 2. **I/O Scheduler**
    - Modern blk-mq kernels expose options such as `mq-deadline`, `kyber`, `bfq`, or `none`
@@ -775,19 +683,18 @@ Avoid repeatedly clearing banking-app data: this can remove device registration 
 | Cause | Solution |
 |:---|:---|
 | Module or Zygisk hook conflict | Reboot with modules disabled first, then re-enable one at a time to isolate the culprit |
-| Root or mount detection | Configure Magisk DenyList, KernelSU App Profile umount, or APatch exclusion for the app |
+| Suspected root or mount detection | Record the exact app error and test without optional hooks; mount exclusions are not guaranteed compatibility fixes |
 | Modified system or SELinux state | Remove offending system overlays or restore unmodified stock partitions |
 | Attestation / Play Integrity check | Diagnose separately via [Play Integrity and Banking Apps](#play-integrity-and-banking-apps) |
 
-**Diagnostic:**
+**Diagnostic (host commands, authorized ADB):** reproduce once, note the time, then capture finite logs. The crash buffer may not include native or policy-related failures; include relevant surrounding events from a normal logcat capture if needed.
 
 ```bash
-# Check app crash logs
-adb logcat | grep "FATAL EXCEPTION"
-
-# Check module logs
-su -c "logcat -d | grep -F com.example.app"
+adb logcat -b crash -d > crash.txt
+adb logcat -d '*:E' > app-errors.txt
 ```
+
+These read Android logs and write host files, not module logs. Export module/framework logs separately. Redact personal content before sharing and avoid making SELinux permissive to suppress a crash.
 
 ---
 
@@ -824,35 +731,15 @@ Record the time of failure, reproduction steps, exact build, kernel, root manage
 
 ## When to Give Up and Restore
 
-**Consider unrooting if:**
-- Critical apps won't work despite all efforts
-- Unstable after multiple fix attempts
-- Can't pass security checks needed for work
-- More hassle than benefit
+Stop experimenting if the correct firmware or rollback limits are unknown, the device no longer has a verified recovery path, or repeated changes obscure the original failure. For critical banking/work access, a supported unmodified device is more reliable than repeated hiding-module changes.
 
-**Clean unroot procedure:**
+1. **Back up what is still accessible.** Copy personal files off-device and retain account recovery codes. Root backup tools cannot export every hardware-bound secret. If data is irreplaceable and Android cannot boot, ask about data-preserving recovery before authorizing a wipe.
+2. **Use the framework's uninstall procedure.** On supported non-Samsung Magisk installations, **Uninstall → Complete Uninstall** differs from **Restore Images**. KernelSU/APatch need their own uninstall procedure for the installed mode/version. Removing a manager APK or denying one root-checker app is not proof of unrooting.
+3. **Restore the software actually changed.** Use matching stock images only where the device supports individual restoration; Samsung Magisk requires its [full-firmware recovery cautions](https://github.com/topjohnwu/Magisk/blob/master/docs/install.md#samsung-devices). Account for custom kernels, recovery and other modified partitions. A factory reset only erases user data; it does not restore those images. Full firmware restoration may itself wipe data and cannot undo Knox or other irreversible records.
+4. **Relock only if explicitly supported.** First verify the complete signed firmware, region, rollback compatibility and successful stock boot, then follow the exact manufacturer's/model's relock procedure. Never relock a mixed or modified installation to silence warnings. Relocking normally wipes data and can leave incompatible firmware unbootable.
+5. **Verify the result.** Check the running build, firmware/bootloader state and relevant app policy separately. Root removal does not guarantee Play Integrity, DRM provisioning or banking acceptance.
 
-1. **Backup data**
-   - Copy important files
-   - Export app data
-   - Note customizations
-
-2. **Uninstall root**
-   - Magisk → Uninstall → Complete Uninstall
-   - Or flash stock boot image
-
-3. **Restore firmware if needed**
-   - A factory reset alone does not remove patched boot images
-   - Wipe data only if the documented restoration process requires it
-
-4. **Relock only if explicitly supported**
-   ```bash
-   # Do not run a generic relock command.
-   # Restore and boot a fully manufacturer-signed firmware set first.
-   # Follow the exact model's relock procedure; expect data loss.
-   ```
-
-If you unroot because of banking, payment, or workplace MDM policies, see [Non-Root Alternatives](./non-root-alternatives.md) for ADB, Shizuku, DNS ad blocking, and debloating tools that work on a locked stock device.
+[FAQ: unrooting](./faqs.md#how-to-unroot) · [Non-Root Alternatives](./non-root-alternatives.md)
 
 ---
 
@@ -878,18 +765,7 @@ Error Messages: [Exact error text or screenshots]
 Logs: [Attach logcat, dmesg if available]
 ```
 
-**Good Example:**
-```
-Device: OnePlus 12 CPH2581
-Firmware: OxygenOS 16.0.0.402 (Android 16)
-Bootloader: Unlocked
-Root: KernelSU Next (LKM via init_boot)
-Recovery: Stock
-
-Problem: Device bootloops after installing audio module
-Steps Taken: Booted Safe Mode to disable modules, confirmed clean boot
-Error: Stuck on boot animation when module is enabled
-```
+Report actual build numbers and versions. State whether a cause was confirmed by disabling a module or is still a hypothesis. Include the last successful boot/build and every partition/slot changed, but never publish an IMEI, unlock token, SuperKey or private attestation material.
 
 ### Where to Get Help
 
@@ -905,6 +781,7 @@ Error: Stuck on boot animation when module is enabled
 **GitHub Issues (Upstream Bugs Only)**
 - Magisk: [topjohnwu/Magisk](https://github.com/topjohnwu/Magisk)
 - KernelSU: [tiann/KernelSU](https://github.com/tiann/KernelSU)
+- KernelSU Next: [KernelSU-Next/KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next)
 - APatch: [bmax121/APatch](https://github.com/bmax121/APatch)
 
 ### Best Practices
@@ -939,7 +816,7 @@ Error: Stuck on boot animation when module is enabled
 - [Bootloader Unlock](./rooting-guides/how-to-unlock-bootloader.md)
 - [Custom Recovery Installation](./rooting-guides/how-to-install-custom-recovery.md)
 - [Root Framework Comparison](./rooting-guides/root-framework-comparison.md)
-- [Root Without Unlocking the Bootloader (DirtyFrag and GhostLock)](./rooting-guides/root-without-unlocking-bootloader.md)
+- [Temporary Root Without Unlocking the Bootloader](./rooting-guides/root-without-unlocking-bootloader.md)
 
 **Device Guides:**
 - [Pixel](./rooting-guides/how-to-root-pixel-phone.md)

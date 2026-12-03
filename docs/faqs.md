@@ -1,26 +1,26 @@
 ---
 layout: doc
-title: Android Rooting FAQ & Troubleshooting
-description: "Android rooting FAQ: choosing a root method, bootloader and partition basics, OTA updates, banking apps and Play Integrity, modules and unrooting."
+title: "Android Rooting FAQ: Methods & Risks"
+description: "Android rooting FAQ on root methods, bootloaders, partitions, OTA updates, banking compatibility, module safety and returning to stock."
 head:
   - - meta
     - property: og:title
-      content: Android Rooting FAQ & Troubleshooting Guide - Complete Solutions
+      content: "Android Rooting FAQ: Methods & Risks"
   - - meta
     - property: og:description
-      content: Complete Android rooting FAQ with emergency fixes, app compatibility tips, and troubleshooting guide for beginners and experts. Updated with the latest methods.
+      content: Android rooting FAQ on root methods, bootloaders, partitions, OTA updates, banking compatibility, module safety and returning to stock.
   - - meta
     - name: twitter:creator
       content: "@awsm_and_root"
   - - meta
     - name: twitter:title
-      content: Android Rooting FAQ & Troubleshooting Guide
+      content: "Android Rooting FAQ: Methods & Risks"
   - - meta
     - name: twitter:description
-      content: Complete FAQ and troubleshooting solutions for Android rooting with emergency fixes and app compatibility tips.
+      content: Android rooting FAQ on root methods, bootloaders, partitions, OTA updates, banking compatibility, module safety and returning to stock.
   - - meta
     - name: twitter:image:alt
-      content: Android Rooting FAQ & Troubleshooting Guide
+      content: "Android Rooting FAQ: Methods & Risks"
   - - meta
     - name: author
       content: Awesome Android Root Project
@@ -52,7 +52,7 @@ head:
 
 # Android Rooting FAQ
 
-**Common questions answered** about Android rooting, root methods, device compatibility, and best practices. Use the exact device, firmware and root framework requirements rather than Android version alone.
+Answers about root access, framework choices, updates and compatibility. Check the exact device, firmware and framework requirements rather than Android version alone.
 
 :::tip Quick Help
 Looking for troubleshooting? Visit our [Troubleshooting Guide](./troubleshooting.md) for step-by-step fixes.
@@ -82,6 +82,8 @@ Looking for troubleshooting? Visit our [Troubleshooting Guide](./troubleshooting
 - [What Should I Do After Rooting?](#what-should-i-do-after-rooting)
 - [How to Manage Modules Safely?](#how-to-manage-modules-safely)
 - [How to Unroot?](#how-to-unroot)
+- [Community and Support](#community-and-support): [Where Can I Get Help?](#where-can-i-get-help)
+- [Quick Reference](#quick-reference): [Essential Commands](#essential-commands) · [Useful Resources](#useful-resources)
 
 ---
 
@@ -89,20 +91,20 @@ Looking for troubleshooting? Visit our [Troubleshooting Guide](./troubleshooting
 
 ### What is Rooting?
 
-**Rooting grants superuser (su) access** to your Android device, similar to administrator privileges on a PC. It allows apps and scripts to perform system-level operations that are normally restricted.
+**Rooting grants superuser (su) access** to your Android device, similar to administrator privileges on a PC. It allows apps and scripts to perform system-level operations that are normally restricted. Root does not automatically bypass SELinux, decrypt hardware-bound secrets or unlock the bootloader.
 
 **What You Can Do:**
 - **System Modification:** Remove bloatware, customize UI, install system-wide ad blockers
-- **Advanced Backups:** Complete app data backups with Neo Backup or Swift Backup
+- **App Backups:** Back up accessible app data with tools such as Neo Backup or Swift Backup; hardware-backed keys and some protected data cannot be exported
 - **Automation:** Enhanced Tasker automation with root actions
 - **Performance Tuning:** Custom kernels, CPU/GPU governors, memory management
 - **Privacy Control:** Firewall apps, per-app permissions, network monitoring
-- **Module System:** Install Magisk/KernelSU modules for systemless modifications
+- **Module System:** Apply systemless modifications through a compatible root framework
 
 **Popular Uses:**
 - System-wide ad blocking ([AdAway guide](./general-guides/android-adblocking.md))
-- Complete device backups ([backup apps](./apps-and-modules/backup#backup-restore))
-- Custom recovery and ROM installation ([guide](./rooting-guides/custom-rom-installation.md))
+- App and file backups ([backup apps](./apps-and-modules/backup#backup-restore)); verify what each tool actually saves
+- Custom recovery and ROM installation ([guide](./rooting-guides/custom-rom-installation.md)) usually require an unlockable bootloader, not root itself
 - Removing carrier bloatware ([debloating guide](./general-guides/android-apps-debloating.md))
 - Advanced theming and customization ([customization apps](./apps-and-modules/customization))
 - Enhanced privacy controls ([privacy apps](./apps-and-modules/privacy))
@@ -119,20 +121,19 @@ Looking for troubleshooting? Visit our [Troubleshooting Guide](./troubleshooting
 **Rooting is not risk-free, even when the instructions are correct.** Compatibility changes, firmware mistakes and privileged apps can affect security, data and essential services.
 
 **Benefits:**
-- Full control over your device
-- Remove manufacturer restrictions
-- Install powerful customization
-- Enhanced privacy and security options (if configured properly)
+- Run privileged backup, firewall and automation tools
+- Apply changes that Android does not expose to ordinary apps
+- Customize supported system behavior without editing read-only partitions directly
 
 **Risks:**
 - **Warranty:** Coverage depends on manufacturer terms, region, local law and whether modification caused the fault
-- **Data Loss:** Bootloader unlock wipes all data
+- **Data Loss:** Standard bootloader unlocking wipes user data; app backups are not a substitute for copying personal files and recovery codes off-device
 - **Bricking:** Recovery can require a data wipe, authorized service or board-level repair; a working fastboot connection does not guarantee a safe restore
 - **Security:** Root access can be exploited by malicious apps if not managed carefully
 - **App Compatibility:** Some apps check for root/unlocked bootloader (banking, DRM, mobile payments)
 
 **Permanent Changes:**
-- **Samsung KNOX:** Installing custom binaries such as Magisk can trip the irreversible Warranty Bit (0x1)
+- **Samsung Knox:** Installing custom binaries such as Magisk can trip the irreversible Warranty Bit (0x1)
 - **Bootloader Unlock:** Some devices record unlock status permanently
 - **Device History:** Relocking does not necessarily erase unlock/tamper records
 
@@ -215,14 +216,17 @@ Research more and ask community
 
 ### Which Root Method Should I Use?
 
-Choose based on your device's kernel support, module needs, and bootloader state:
+Choose a framework supported by the exact device, kernel and firmware, then check the modules you need:
 
-- **Magisk (default for most stock ROMs):** Patches the ramdisk in `init_boot`, `boot`, `vendor_boot`, or Samsung's `AP` archive without replacing the kernel. Largest module ecosystem and built-in Zygisk. Note that **MagiskHide was removed in Magisk v24**; current builds use **Zygisk** and **DenyList** (which reverts Magisk mounts in selected processes rather than hiding root on its own).
-- **KernelSU (supported GKI 2.0+ kernels or custom kernels):** Enforces root access in the kernel so unpermitted apps do not see `su`, uses per-app **App Profiles** to unmount overlays, and requires a **metamodule** for file mounting since KernelSU 3.0.
-- **APatch (advanced users on ARM64 kernels 3.18 to 6.12):** Patches the kernel inside `boot.img` directly, protects access with a **SuperKey**, and supports both Android modules (APM) and kernel patch modules (KPM).
-- **Temporary root (locked bootloader on specific vulnerable builds):** Uses loaders such as DirtyFrag or GhostLock to grant in-memory root until the next full reboot; see [Temporary Root Without Unlocking](./rooting-guides/root-without-unlocking-bootloader.md).
+- **Magisk:** Patches the image containing the boot ramdisk, or recovery on supported recovery-based devices. Samsung has a separate AP-archive workflow. It includes Zygisk. Use [upstream installation instructions](https://github.com/topjohnwu/Magisk/blob/master/docs/install.md), not an Android-version-to-partition shortcut.
+- **KernelSU:** Kernel-based access control. Current official installations use LKM mode on supported GKI kernels; older/non-GKI kernels need maintained device-specific integration. KernelSU 3.0+ delegates system-file mounting to a metamodule. See [installation](https://kernelsu.org/guide/installation.html) and [metamodules](https://kernelsu.org/guide/metamodule.html).
+- **KernelSU Next:** A separate fork, not a drop-in manager upgrade. Its kernel support, SUSFS integration and release artifacts differ. Follow [its own requirements](https://github.com/KernelSU-Next/KernelSU-Next).
+- **APatch:** Patches the kernel in `boot.img`. Upstream lists ARM64 kernels 3.18-6.12, subject to kernel configuration and device restrictions, not blanket compatibility. It supports Android modules (APM) and kernel patch modules (KPM). Read the [requirements](https://apatch.dev/install.html) and [authentication migration notice](https://apatch.dev/update.html) before upgrading.
+- **Temporary root:** Exploit-based access is restricted to vulnerable kernels, vendor backports and supported loader profiles. An Android version or security-patch date alone cannot establish eligibility. A full reboot normally ends the session, not necessarily changes made with it; some loaders can rerun automatically. See [temporary-root limitations](./rooting-guides/root-without-unlocking-bootloader.md).
 
-For Xposed/`libxposed` ART hooking on any of the three persistent frameworks, pair a single Zygisk provider with **[LSPosed (`lsposed.zip`) or open-source Vector](./rooting-guides/lsposed-guide.md)**. See the [Root Methods Comparison](#root-methods-comparison) table below and the full [Root Framework Comparison](./rooting-guides/root-framework-comparison.md) for side-by-side details.
+For ART/Xposed hooks, use a framework supported by your Android build and one compatible Zygisk provider. The [original LSPosed GitHub releases](https://github.com/LSPosed/LSPosed/releases) stop at v1.9.2 (October 11, 2023); that does not establish the status of binaries now linked by [lsposed.org](https://lsposed.org/). [Vector](https://github.com/JingMatrix/Vector) is developed separately; [v2.2](https://github.com/JingMatrix/Vector/releases/tag/v2.2) (August 4, 2026) is a stable release, not one of its subsequent canary builds. Check each release's Android, Zygisk and module-API requirements. Do not run two ART hooking frameworks together.
+
+[Detailed framework comparison](./rooting-guides/root-framework-comparison.md) · [Failure diagnostics](./troubleshooting.md#root-method-issues)
 
 ---
 
@@ -234,12 +238,12 @@ For Xposed/`libxposed` ART hooking on any of the three persistent frameworks, pa
 
 | Feature | Magisk | KernelSU | APatch | Temporary root |
 |:---|:---|:---|:---|:---|
-| **Installation Method** | Patch `init_boot` / `boot` / `vendor_boot` / recovery or Samsung `AP` | Supported LKM or integrated kernel | Patch kernel in `boot.img` | Run a compatible DirtyFrag or GhostLock loader |
+| **Installation Method** | Patch `init_boot` / `boot` / `vendor_boot` / recovery or Samsung `AP` | Supported LKM; custom kernel integration where maintained | Patch kernel in `boot.img` | Run a verified loader for a supported vulnerable build |
 | **Bootloader** | Unlocked | Unlocked for standard install | Unlocked | Locked on supported vulnerable builds |
 | **Across Full Reboot** | Persistent (recovery installs need special boot combo) | Persistent | Persistent | Ends on reboot; session must be re-run |
-| **Module System** | Magisk modules + built-in Zygisk | KernelSU modules + metamodule (for mounts) | APM + KPM kernel modules | Loader-dependent |
-| **Access Isolation** | DenyList reverts Magisk mounts per process | Kernel-enforced `su` visibility + App Profiles | SuperKey + per-app exclusion | No Integrity or hiding guarantee |
-| **OTA Handling** | Inactive-slot flow on supported A/B devices | LKM inactive-slot install or repatch | Repatch updated `boot.img` | Updates often patch the underlying CVE |
+| **Module System** | Magisk modules + built-in Zygisk | KernelSU modules + metamodule (for mounts) | APM + mounting metamodule; KPM kernel modules | Loader-dependent |
+| **Access Isolation** | DenyList reverts Magisk mounts per process | Kernel-enforced `su` visibility + App Profiles | Release-specific authentication + per-app exclusion | No Integrity or hiding guarantee |
+| **OTA Handling** | Inactive-slot flow on supported A/B devices | LKM inactive-slot install or repatch | Unstable A/B retention option or repatch updated `boot.img` | Updates may remove exploit eligibility |
 
 **Guides:** [Magisk](./rooting-guides/magisk-guide.md) · [KernelSU](./rooting-guides/kernelsu-guide.md) · [APatch](./rooting-guides/apatch-guide.md) · [Vector / LSPosed](./rooting-guides/lsposed-guide.md) · [Temporary Root](./rooting-guides/root-without-unlocking-bootloader.md)
 
@@ -249,7 +253,7 @@ For Xposed/`libxposed` ART hooking on any of the three persistent frameworks, pa
 
 **Q: What is a bootloader?**
 
-The bootloader is the first program that runs when you power on your Android device. It loads the operating system and verifies its integrity.
+The bootloader is part of the early boot chain. It loads Android and, in a locked verified-boot configuration, checks signed software before handing off execution.
 
 **Q: Why do I need to unlock the bootloader?**
 
@@ -264,15 +268,12 @@ An unlocked bootloader allows you to:
 Unlocking has important consequences:
 - **Wipes all data** - backup first
 - **May affect warranty**, depending on terms and local law
-- **Permanent flags** on some devices (Samsung KNOX)
+- **Permanent records** on some devices; Samsung custom-binary installation can trip Knox
 - **Security implications** - easier for thieves to access data if device is stolen
 
 **Q: Can I lock the bootloader after rooting?**
 
-Generally no, or not recommended:
-- Locking with custom software can hard brick your device
-- Some ROMs support locking (GrapheneOS, CalyxOS)
-- Always flash stock firmware before locking
+Do not relock a rooted installation. A lock operation can wipe data and leave mismatched or unsigned firmware unable to boot. Restore and successfully boot the complete manufacturer-signed firmware first, then follow the exact model's relock instructions. Some alternative operating systems support their own verified-boot trust model on specific devices; that is not permission to relock arbitrary custom firmware. See [returning to stock](./troubleshooting.md#when-to-give-up-and-restore).
 
 **Q: Can I root without unlocking the bootloader?**
 
@@ -281,7 +282,7 @@ The standard Magisk, KernelSU and APatch installation paths require permission t
 Treat named exploits, CVE numbers and affected-patch claims as unverified until backed by the original disclosure and reproducible device-specific evidence. A locked bootloader does not make an exploit APK safe, and temporary root does not guarantee that banking apps, Knox services or attestation will remain unaffected. Do not stay on vulnerable firmware solely to retain root.
 
 **Learn More:**
-- [Root Without Unlocking the Bootloader: DirtyFrag and GhostLock](./rooting-guides/root-without-unlocking-bootloader.md)
+- [Temporary Root Without Unlocking the Bootloader](./rooting-guides/root-without-unlocking-bootloader.md)
 - [Bootloader Modification & Temporary Root Solutions](./rooting-guides/temporary-root-solutions.md)
 - [Complete Bootloader Unlock Guide](./rooting-guides/how-to-unlock-bootloader.md)
 - [OEM Unlock Policies by Manufacturer](./rooting-guides/how-to-unlock-bootloader.md#manufacturer-policy-overview)
@@ -301,48 +302,30 @@ Treat named exploits, CVE numbers and affected-patch claims as unverified until 
 
 **Q: What are A/B partitions?**
 
-Modern devices use A/B (seamless) update system:
-- Two sets of partitions (slot A and slot B)
-- System updates install to inactive slot
-- If update fails, device boots from working slot
-- Enables updates without downtime
+A/B devices maintain slotted boot-critical partitions and install an update for the inactive slot. User data is shared, not backed up by the second slot. Fallback is conditional, not a recovery guarantee. [Virtual A/B](https://source.android.com/docs/core/ota/virtual_ab) uses snapshots for dynamic partitions rather than duplicating all system storage. A-only devices have no inactive-slot root-install workflow.
+
+`super` contains logical partitions such as `system`, `vendor` and `product`; it is not the normal root-patching target. Their flashing may require userspace `fastbootd`, distinct from bootloader fastboot. `vendor_boot` holds vendor boot components; recovery can be separate or share boot-related images. Use the [AOSP boot-layout reference](https://source.android.com/docs/core/architecture/partitions/generic-boot) and the exact device guide.
 
 **Q: What is vbmeta and AVB?**
 
 - **AVB (Android Verified Boot):** Security feature that verifies system integrity
 - **vbmeta partition:** Contains verification metadata
-- **dm-verity:** File-level verification system
+- **dm-verity:** Block-level integrity checking for verified partitions
 
-**Modern Magisk typically doesn't require disabling AVB.** Only disable if your specific ROM/kernel requires it.
+Disabling verification is not a general root requirement or recovery fix. [Verified Boot](https://source.android.com/docs/security/features/verifiedboot) also includes rollback protection: an unlocked bootloader does not make every older image safe to flash.
 
 ---
 
 ### OTA Updates and Root
 
-**Q: Can I receive OTA updates after rooting?**
+An OTA may replace the patched image or switch slots. Root survival depends on the updater, installation mode and whether verified partitions were modified. Back up data and keep the matching stock firmware before updating.
 
-Often, but the update path depends on the device, updater, root framework, and whether stock partitions were modified. Back up data and obtain the matching stock firmware before updating.
+- **Magisk:** The [upstream A/B retention flow](https://github.com/topjohnwu/Magisk/blob/master/docs/ota.md) is tested on Pixel; other devices need confirmation. Restore Images restores Magisk's saved originals without being a Complete Uninstall. Where required, restore before the OTA, do not reboot, and install to the updated inactive slot only after the OTA finishes. Samsung uses a separate manual AP-patching upgrade procedure.
+- **KernelSU:** Supported LKM installations offer an after-OTA inactive-slot action. Custom integrated kernels need the maintainer's update procedure and a kernel compatible with the new firmware.
+- **APatch:** Upstream documents inactive-slot retention but explicitly warns that it is unstable. Repatching the new build's stock `boot.img` is another installation path; do not reuse an old image.
+- **Non-A/B:** No inactive-slot method applies. Follow the device's documented update and root reinstallation procedure.
 
-**Magisk on supported A/B devices:**
-1. Disable problematic modules. If the update needs stock images, use **Magisk → Uninstall → Restore Images**. **Do not reboot.** If a required stock backup is missing, use the device's documented update method. Upstream notes that Pixel and Googlebook devices normally receive a full OTA when modified, so restoration is not needed there.
-2. Apply the OTA and wait for installation/optimization to finish. **Do not reboot yet.**
-3. Select **Install → Install to Inactive Slot (After OTA)** if available.
-4. Follow Magisk's completion instructions; current upstream directs you to the system updater's **Restart now** button.
-5. Verify the updated build and root before restoring modules.
-
-See the [upstream OTA instructions](https://github.com/topjohnwu/Magisk/blob/master/docs/ota.md). This is not a universal Samsung or custom-ROM update procedure. Never use inactive-slot installation as a general repair action.
-
-**Non-A/B devices:** follow the device's stock update instructions and reinstall root from the appropriate new-build image if supported. Samsung uses its [separate manual firmware upgrade procedure](https://topjohnwu.github.io/Magisk/install.html#upgrading-the-os).
-
-**KernelSU:** follow the [installation mode's OTA procedure](./rooting-guides/kernelsu-guide.md#method-1-lkm-via-the-manager-recommended), or repatch the verified image from the updated firmware.
-
-**APatch:** follow its [OTA instructions](./rooting-guides/apatch-guide.md#ota-handling) and use the updated firmware's stock `boot.img`, not `init_boot.img`. Do not reuse an older image on the new build.
-
-**Q: Will OTA break root?**
-
-It can replace the patched image and switch slots. Root survival is not guaranteed. If you already rebooted, check the running build and slot instead of flashing both slots.
-
-[OTA Update Troubleshooting](./troubleshooting.md#ota-update-problems)
+Use [OTA troubleshooting](./troubleshooting.md#ota-update-problems) for the ordered steps and failure checks. Never flash both slots or switch slots blindly to recover root.
 
 ---
 
@@ -350,27 +333,11 @@ It can replace the patched image and switch slots. Root survival is not guarante
 
 ### Will My Apps Still Work?
 
-**Most apps work fine,** but some categories check for root or unlocked bootloader:
+Ordinary apps may work unchanged, but compatibility is an app policy, not a property any root framework guarantees. Banking, payments, enterprise management, DRM streaming and anti-cheat software can reject root, hooks, an unlocked bootloader or uncertified firmware independently.
 
-**Apps That Usually Work:**
-- Social media (Instagram, Twitter, Facebook)
-- Messaging (WhatsApp, Telegram, Signal)
-- Browsers (Chrome, Firefox, Brave)
-- Entertainment (YouTube, Spotify, most games)
-- Productivity apps
+Magisk DenyList reverts Magisk changes in selected processes. KernelSU App Profiles control privileges and mount visibility. Neither changes the bootloader's hardware-attested state. Zygisk is an injection interface, not a hiding mechanism.
 
-**Apps That May Have Issues:**
-- Banking and financial apps
-- Mobile payment (Google Pay, Samsung Pay)
-- DRM streaming (Netflix in some regions)
-- Corporate/enterprise apps with MDM
-- Games with anti-cheat (Pokemon GO, Call of Duty Mobile)
-
-**Mitigation:**
-- Review the app's requirements and the exact failing signal; DenyList and optional community modules do not guarantee compatibility
-- Keep apps updated; clear data only when necessary, since it can erase registration, credentials or local content
-
-**Reality Check:** Some apps with hardware-backed attestation (STRONG Play Integrity) cannot be fooled on unlocked bootloaders.
+If an app fails, first test without optional modules and collect its exact error. Avoid clearing app data unless you can restore credentials, registration and local content. See [app compatibility diagnostics](./troubleshooting.md#app-detection-and-compatibility).
 
 ---
 
@@ -379,7 +346,7 @@ It can replace the patched image and switch slots. Root survival is not guarante
 **It depends on the service, device state and current app policy.** No root framework or module stack can guarantee compatibility, even if a test app reports passing Play Integrity.
 
 - **Play Integrity** verdicts, **Play Protect certification**, and an app's own root checks are separate.
-- On Android 13+, `MEETS_DEVICE_INTEGRITY` requires hardware-backed evidence of a locked bootloader and a certified manufacturer image. `MEETS_STRONG_INTEGRITY` adds requirements including recent security updates. See [Google's verdict definitions](https://developer.android.com/google/play/integrity/verdicts).
+- On Android 13+, `MEETS_DEVICE_INTEGRITY` requires hardware-backed evidence of a locked bootloader and a certified manufacturer image. `MEETS_STRONG_INTEGRITY` additionally requires OS and vendor security updates within the last year on Android 13+. See [Google's verdict definitions](https://developer.android.com/google/play/integrity/verdicts).
 - Test the actual app, but do not rely on today's result to predict future access. Updates and server-side policies can change behavior.
 - A work profile does not give the phone a different bootloader or attestation state.
 - Do not import leaked attestation keys or repeatedly clear banking/Google Play Services data as routine troubleshooting.
@@ -403,40 +370,18 @@ Start with [Play Integrity and Banking Apps](./troubleshooting.md#play-integrity
 
 ### Device-Specific Considerations
 
-**Google Pixel:**
-- Easy to root, excellent community support
-- Magisk: Pixel 6 uses `boot`; Pixel 7 and later normally use `init_boot`. Confirm the exact model and framework.
-- Factory images readily available
-- [Pixel Root Guide](./rooting-guides/how-to-root-pixel-phone.md)
+Unlock eligibility depends on the model number, carrier, region and firmware, not just the brand.
 
-**Samsung:**
-- Installing Magisk trips the irreversible Knox Warranty Bit (0x1)
-- US/Canada models usually cannot unlock
-- Requires Odin for flashing
-- [Samsung Root Guide](./rooting-guides/how-to-root-samsung-phone.md)
+| Family | Check before proceeding |
+|:---|:---|
+| **Pixel** | Use Google's exact-model [factory images and rollback notices](https://developers.google.com/android/images). Root-patching targets differ between frameworks and generations. Carrier restrictions can prevent unlocking. [Pixel guide](./rooting-guides/how-to-root-pixel-phone.md) |
+| **Samsung** | Check OEM Lock and KnoxGuard in Download Mode. Magisk uses an AP-archive workflow; installing it trips the irreversible Knox Warranty Bit. Do not assume every international model is unlockable. [Samsung guide](./rooting-guides/how-to-root-samsung-phone.md) |
+| **Xiaomi/Redmi/POCO** | Mi Unlock account eligibility and HyperOS policies differ between global and Mainland China devices. Follow current tool messages, not a promised fixed wait. Respect anti-rollback and avoid automatic relocking options. [Xiaomi guide](./rooting-guides/how-to-root-xiaomi-phone.md) |
+| **OnePlus** | Match model, region and OxygenOS build. Older token/MSMDownloadTool procedures do not establish support or recovery access for newer devices. [OnePlus guide](./rooting-guides/how-to-root-oneplus-phone.md) |
+| **Nothing/CMF** | Confirm the exact model's unlock path, chipset and ramdisk partition. A Phone (1)/(2) guide is not a guide for every later Phone or CMF model. [Nothing guide](./rooting-guides/how-to-root-nothing-phone.md) |
+| **Motorola** | Check eligibility through the [official unlock program](https://en-us.support.motorola.com/app/standalone/bootloader/unlock-your-device-a); obtaining a code carries Motorola warranty warnings. Statutory rights depend on jurisdiction. [Motorola guide](./rooting-guides/how-to-root-motorola-phone.md) |
 
-**Xiaomi/Redmi/POCO:**
-- Mi Unlock eligibility and waiting periods vary by account, region, model and current HyperOS policy; follow the actual tool message
-- Beware Anti-Rollback (ARB) protection
-- MIUI heavily modified, some compatibility issues
-- [Xiaomi Root Guide](./rooting-guides/how-to-root-xiaomi-phone.md)
-
-**OnePlus:**
-- Generally root-friendly on non-carrier variants
-- OxygenOS/ColorOS merge changed partition layouts; check `.500`/`.501`/`.503` anti-rollback (ARB) warnings on 2026 OxygenOS 16 builds before flashing older images
-- Unbrick packages (MSMDownloadTool / EDL) require authorized accounts on newer models
-- [OnePlus Root Guide](./rooting-guides/how-to-root-oneplus-phone.md)
-
-**Nothing Phone:**
-- Official unlock supported across Phone (1/2/2a/3/3a) and CMF series
-- Partition targets (`boot` vs `init_boot`) and SoC tooling (Snapdragon vs Dimensity) vary by model
-- [Nothing Phone Root Guide](./rooting-guides/how-to-root-nothing-phone.md)
-
-**Motorola:**
-- Official unlock via Motorola website
-- Voids warranty explicitly
-- Good community support
-- [Motorola Root Guide](./rooting-guides/how-to-root-motorola-phone.md)
+For recovery tools and model-specific cautions, see [device troubleshooting](./troubleshooting.md#device-specific-issues).
 
 ---
 
@@ -452,19 +397,19 @@ Start with [Play Integrity and Banking Apps](./troubleshooting.md#play-integrity
    - Should show `uid=0(root)`
 
 2. **Configure root manager:**
-   - Grant root only to trusted apps; current Magisk releases require an explicit grant in the Superuser tab before an app calls `su`
+   - Grant root only to trusted apps; [Magisk v31.1](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) requires an explicit grant in the Superuser tab before an app calls `su` and removes manager APK hiding/repackaging
    - Enable Zygisk only if a trusted module requires it; use one implementation
    - Configure DenyList if you want Magisk modifications reverted in selected processes; it is not a root-hiding guarantee
 
 3. **Make a backup:**
    - TWRP/OrangeFox: Only if your exact device/build is supported and data decrypts; recovery backups may omit internal storage
-   - Swift Backup: App data backup
+   - Swift Backup: Accessible app data; test restoration and retain separate authentication recovery codes
    - Copy to external storage/cloud
 
 4. **Essential apps to install:**
    - See our [complete starter kit](./apps-and-modules/#starter-kit-must-have-apps) for must-have apps
    - [AdAway](./apps-and-modules/ad-blocking#ad-tracker-blocking) - System-wide ad blocking
-   - [Backup apps](./apps-and-modules/backup#backup-restore) - Complete backups
+   - [Backup apps](./apps-and-modules/backup#backup-restore) - Check each tool's coverage
    - [File managers](./apps-and-modules/file-management#file-managers) - Root-enabled file access
    - [Firewall tools](./apps-and-modules/security#firewalls-filtering) - Network control
    - [Browse the 800+ app and module collection](./apps-and-modules/) for more
@@ -472,8 +417,8 @@ Start with [Play Integrity and Banking Apps](./troubleshooting.md#play-integrity
 **Next Steps:**
 
 1. **Debloat system:**
-   - Remove manufacturer bloatware
-   - Disable unused system apps
+   - Identify packages before disabling them; keep a record and an undo path
+   - Do not remove setup, telephony, update or security components blindly
    - [Debloating Guide](./general-guides/android-apps-debloating.md)
 
 2. **Install useful modules (Magisk):**
@@ -506,14 +451,13 @@ Start with [Play Integrity and Banking Apps](./troubleshooting.md#play-integrity
 1. **Install one module at a time:**
    - Install module
    - Reboot
-   - Test for 24 hours
+   - Exercise affected apps and confirm a clean boot before making another change
    - Verify no issues before installing next
 
 2. **Read module descriptions carefully:**
    - Check compatibility with your device/ROM
    - Read recent reviews/issues
-   - Verify module is actively maintained
-   - Check last update date
+   - Read the source/release history and unresolved issues; a recent timestamp is not proof of safety
 
 3. **Keep modules updated:**
    - Check for updates regularly
@@ -521,13 +465,11 @@ Start with [Play Integrity and Banking Apps](./troubleshooting.md#play-integrity
    - Some updates may break compatibility
 
 4. **Know how to remove problematic modules:**
-   - Magisk: [Safe Mode](./rooting-guides/magisk-guide.md#managing-installed-modules) uses early key timing that can differ from Android's safe mode
-   - If authorized ADB and the Magisk command are available, `adb shell magisk --remove-modules` removes all Magisk modules and automatically reboots
-   - Decrypting recovery: create a `disable` marker inside the suspect module directory first, rather than deleting it. KernelSU `initrc` injections can still run
+   - Use the installed framework's rescue instructions: [Magisk](./rooting-guides/magisk-guide.md#managing-installed-modules), [KernelSU](https://kernelsu.org/guide/rescue-from-bootloop.html) or [APatch](https://apatch.dev/rescue-bootloop.html)
    - [Emergency Recovery Guide](./troubleshooting.md#device-won-t-boot-bootloop)
 
 **Red Flags (Avoid These Modules):**
-- No source code available (closed source)
+- Unverifiable origin or a binary that does not match the developer's release; open source alone does not prove safety
 - Requests excessive permissions
 - Poor reviews or many issue reports
 - Unresolved compatibility/security reports; an old release date alone does not prove abandonment
@@ -547,7 +489,7 @@ Start with [Play Integrity and Banking Apps](./troubleshooting.md#play-integrity
 
 ### How to Unroot?
 
-**Complete Unroot Process:**
+Uninstalling the manager APK is not unrooting. Use the installed framework's uninstall instructions, then verify what was actually restored. For failure recovery, see [restoring stock](./troubleshooting.md#when-to-give-up-and-restore).
 
 **Method 1: Using Magisk (supported non-Samsung devices)**
 
@@ -561,41 +503,19 @@ On devices where individual image restoration is supported, follow the exact mod
 
 **Method 3: Stock Firmware Restoration**
 
-A factory reset alone erases user data, not patched boot images. Use a reset only if the manufacturer's restore process requires it.
-
-1. **Flash complete stock firmware:**
-   - Pixel: Android Flash Tool or factory images
-   - Samsung: Odin with full firmware
-   - Xiaomi: Mi Flash Tool
-   - OnePlus: Model-specific supported restore package; legacy MSM tools are not universal
-
-2. **Factory reset only if required:**
-   - Check the exact restore procedure and confirm your data backup before agreeing to a wipe
+Use a complete matching signed firmware package when individual image restoration is insufficient. Restore tools and rollback restrictions differ by model; see [device-specific recovery](./troubleshooting.md#device-specific-issues). A factory reset alone erases user data, not patched boot images. Back up off-device before any restore that may wipe data.
 
 **Method 4: Relock Bootloader (Advanced)**
 
+Relocking is not an unroot method and is not required merely to remove root.
+
 :::danger Warning
-Relocking bootloader with modified software can **hard brick** your device!
+Relocking with modified, mismatched or unsigned software can leave the device unbootable. Never use a generic lock command as an unroot shortcut.
 :::
 
-**Only relock if:**
-- Stock firmware fully restored
-- All partitions verified
-- You understand the risks
+Only consider relocking after restoring and successfully booting the complete signed firmware and verifying the exact model's relock requirements. Expect another data wipe where specified. Relocking does not undo the Knox Warranty Bit or necessarily erase other tamper records.
 
-Follow only the manufacturer/model-specific relock procedure after restoring and successfully booting the complete signed firmware. Do not copy a generic lock command from another device guide.
-
-**Important Notes:**
-- Relocking wipes data again
-- Samsung KNOX 0x1 flag remains even after relock
-- Some devices won't accept relocking after unlock
-- Test device boots properly before relocking
-
-**After Unrooting:**
-- Root apps will stop working
-- System modifications revert (with stock firmware)
-- Play Integrity may still fail on unlocked bootloader
-- Banking apps may start working (depends on checks)
+**After Unrooting:** root-dependent apps lose access, but app acceptance, Play Integrity and DRM state need separate checks. Restoring firmware cannot reverse every consequence of unlocking or custom software.
 
 ---
 
@@ -617,6 +537,7 @@ Follow only the manufacturer/model-specific relock procedure after restoring and
 - [Magisk GitHub](https://github.com/topjohnwu/Magisk)
 - [KernelSU GitHub](https://github.com/tiann/KernelSU)
 - [APatch GitHub](https://github.com/bmax121/APatch)
+- [KernelSU Next GitHub](https://github.com/KernelSU-Next/KernelSU-Next)
 - [LSPosed Official Site (`lsposed.org`)](https://lsposed.org/) & [Downloads (`lsposed.zip`)](https://lsposed.zip/)
 - [Vector (Open-Source LSPosed Fork) GitHub](https://github.com/JingMatrix/Vector)
 
@@ -634,15 +555,7 @@ Steps Tried: [What you've already attempted]
 Logs: [Relevant redacted logs; never share tokens, keyboxes or private identifiers]
 ```
 
-**Good example:**
-```
-Device: Samsung Galaxy S24 Ultra SM-S928B
-Firmware: Android 16, One UI 8.0, Build S928BXXS4BYC2
-Root: Magisk 30.2 via Odin patched AP
-Issue: Bootloop after installing audio modification module
-Steps Tried: Entered Safe Mode to disable modules, verified device boots without modules
-Logs: Attached exported Magisk log (redacted)
-```
+Supply the build actually shown by your phone, and distinguish a suspected module conflict from a confirmed cause.
 
 ---
 
@@ -650,32 +563,36 @@ Logs: Attached exported Magisk log (redacted)
 
 ### Essential Commands
 
-**ADB Commands:**
+Run host commands with current [SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools). ADB needs an authorized connection and a running Android/recovery ADB service; a sideload-only recovery may not offer a shell. Fastboot commands need a supported bootloader/fastbootd interface, not Samsung Download Mode.
+
+**Read-only host diagnostics:**
 ```bash
-adb devices                    # List connected devices
-adb reboot bootloader         # Reboot to bootloader
-adb reboot recovery           # Reboot to recovery
-adb reboot fastboot           # Reboot to fastbootd
-adb shell                     # Open device shell
-adb push file.zip /sdcard/    # Copy file to device
-adb pull /sdcard/file.zip     # Copy file from device
+adb devices -l
+adb shell getprop ro.build.fingerprint
+adb shell getprop ro.boot.slot_suffix  # Empty on some devices
+adb shell uname -r
+fastboot devices
+fastboot getvar product              # Where supported
+fastboot getvar current-slot         # Supported A/B devices only
 ```
 
-**Fastboot Commands:**
+**State-changing actions:** save work before rebooting; `push` writes a device file. `adb reboot fastboot` requires a device with fastbootd support. These actions do not unlock, flash or intentionally wipe partitions.
 ```bash
-fastboot devices              # List devices in fastboot
-fastboot getvar product        # Read product identifier (where supported)
-fastboot getvar current-slot   # Read active slot on supported A/B devices
-fastboot reboot               # Reboot device
-# Flash/unlock/wipe commands intentionally omitted: use the exact device guide
+adb reboot bootloader
+adb reboot recovery
+adb reboot fastboot
+adb push file.zip /sdcard/
+adb pull /sdcard/file.zip             # Reads device file, writes host copy
+fastboot reboot
 ```
 
-**Root Verification:**
-```bash
-# In Termux or ADB shell
-su -c "id"                    # Should show uid=0(root)
-su -c "magisk --version"      # Check Magisk version
+**Root verification in Termux or an ADB shell:** authorize only this trusted client in the root manager first, then revoke the grant if no longer needed.
+```sh
+su -c id                             # Successful grant shows uid=0(root)
+su -c 'magisk --version'              # Magisk only
 ```
+
+A missing `su` can mean access is hidden from that client, not that root is absent. Unlock, wipe, flash, slot-change, verification-disable and relock commands are intentionally omitted; use an exact-model guide.
 
 ---
 
