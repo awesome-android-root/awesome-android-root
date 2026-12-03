@@ -418,34 +418,47 @@ describe('PWA updates', () => {
     expect(registration.activeState).toBe('activated')
     // The SW is controlling the page (clientsClaim).
     expect(registration.controller).toBe('activated')
-    // The served SW script uses updateViaCache: 'none' so the browser always
-    // fetches a fresh copy on update checks.
-    const sw = await fetch(`${baseURL}sw.js`).then((r) => r.text())
-    expect(sw).toContain('none')
+  })
+
+  test('the PWA config uses prompt-based updates with updateViaCache none', async () => {
+    // updateViaCache: 'none' is a client-side registration option, so it
+    // lives in the pwa.ts config rather than the built SW script.
+    const pwaConfig = await Bun.file(new URL('../docs/.vitepress/site/pwa.ts', import.meta.url)).text()
+    expect(pwaConfig).toContain('updateViaCache:')
+    expect(pwaConfig).toContain("'none'")
+    expect(pwaConfig).toContain("registerType: 'prompt'")
+    expect(pwaConfig).toContain("strategies: 'buildSW'")
+    expect(pwaConfig).toContain('injectRegister: false')
   })
 
   test('the service worker script embeds a deployment build version', async () => {
     await resetSw(page)
-    // The build version appears in the SW script as a string literal used in
-    // cache names (aar-<name>-<version>).
+    // The SW script contains the cache-name prefix `aar-` used in template
+    // literals (aar-${name}-${version}). The minified output uses variables,
+    // so we check for the prefix rather than a full cache name.
     const sw = await fetch(`${baseURL}sw.js`).then((r) => r.text())
-    // Cache names follow the pattern aar-<route>-<version>.
-    expect(sw).toMatch(/aar-[\w-]+-/)
-    // The version is a non-empty string (git SHA or local-<timestamp>).
-    const versionMatch = sw.match(/aar-[\w-]+-([^"`'\s]+)["`']/)
-    expect(versionMatch).not.toBeNull()
-    expect(versionMatch![1].length).toBeGreaterThan(0)
+    expect(sw).toContain('aar-')
+    // The build version is embedded as a string literal (git SHA or
+    // local-<timestamp>) in the SW script via Vite's define.
+    expect(sw).toMatch(/[a-f0-9]{40}|local-\d+/)
+    // The cache-name template produces names like aar-<name>-<version>.
+    expect(sw).toMatch(/aar-\$\{[^}]+\}-\$\{[^}]+\}/)
   })
+
+  /** Read the current build version from the live navigation cache name. */
+  async function currentVersion(page: Page): Promise<string> {
+    const keys = await page.evaluate(() => caches.keys())
+    const nav = keys.find((k) => k.startsWith('aar-nav-'))
+    if (!nav) throw new Error('No aar-nav-* cache found to read the build version')
+    return nav.slice('aar-nav-'.length)
+  }
 
   test('the service worker handles SKIP_WAUTING to activate a waiting worker', async () => {
     await resetSw(page)
-    // Register a second SW with a different script URL that installs as a
-    // waiting worker. This simulates a new deployment without relying on the
-    // browser's update-fetch mechanism (which is affected by server caching).
+    // Read the current build version from the live nav cache name.
+    const version = await currentVersion(page)
     const swBody = await Bun.file(SW_PATH).text()
-    const versionMatch = swBody.match(/aar-[\w-]+-([^"`'\s]+)["`']/)
-    const currentVersion = versionMatch![1]
-    const updatedBody = swBody.split(currentVersion).join('local-waiting-test')
+    const updatedBody = swBody.split(version).join('local-waiting-test')
     await Bun.write(SW_PATH, updatedBody)
     try {
       // Register the updated SW under a different URL so it installs as a
@@ -486,7 +499,7 @@ describe('PWA updates', () => {
     } finally {
       // Restore the original SW file and reset state for subsequent tests.
       const original = await Bun.file(SW_PATH).text()
-      await Bun.write(SW_PATH, original.split('local-waiting-test').join(currentVersion))
+      await Bun.write(SW_PATH, original.split('local-waiting-test').join(version))
       await page.evaluate(async () => {
         const regs = await navigator.serviceWorker.getRegistrations()
         await Promise.all(regs.map((r) => r.unregister()))
@@ -504,10 +517,15 @@ describe('PWA updates', () => {
     await page.evaluate(() => localStorage.setItem('aar-keep', 'yes'))
     const oldKeys = await page.evaluate(() => caches.keys())
     expect(oldKeys.some((k) => k === 'aar-nav-old-version-obsolete')).toBe(true)
-    // Reload the page to trigger the SW's activate event, which should
-    // delete obsolete aar-* caches (those not matching the current routes).
-    await page.reload({ waitUntil: 'domcontentloaded' })
-    await waitForSw(page)
+    // The activate event only fires when a fresh SW installs, so unregister
+    // and re-register to force a new activation cycle that cleans obsolete
+    // aar-* caches (those not matching the current routes).
+    await page.evaluate(async () => {
+      const regs = await navigator.serviceWorker.getRegistrations()
+      await Promise.all(regs.map((r) => r.unregister()))
+    })
+    await page.goto('about:blank')
+    await loadAndCache(page, baseURL)
     // The obsolete cache is removed.
     const newKeys = await page.evaluate(() => caches.keys())
     expect(newKeys).not.toContain('aar-nav-old-version-obsolete')
