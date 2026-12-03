@@ -1,4 +1,4 @@
-/* Kept in the DOM so the live regions exist before a status change. */
+/* Kept in the DOM so the live region exists before a status change. */
 .pwa-toast {
   position: fixed;
   bottom: 20px;
@@ -27,6 +27,17 @@
   white-space: nowrap;
 }
 
+.pwa-toast--offline {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: var(--warn);
+  animation: slideUp 0.3s ease-out;
+}
+
+.pwa-toast--offline .pwa-toast__icon {
+  color: var(--warn);
+}
+
 .pwa-toast__content {
   display: flex;
   align-items: center;
@@ -38,121 +49,11 @@
   color: var(--vp-c-brand);
 }
 
-.pwa-toast__text {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.pwa-toast__title {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--vp-c-text-1);
-}
-
 .pwa-toast__message {
   flex: 1;
   font-size: 14px;
   line-height: 1.4;
   color: var(--vp-c-text-1);
-  white-space: normal;
-}
-
-.pwa-toast__actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.pwa-toast__action {
-  font: inherit;
-  font-size: 13px;
-  line-height: 1;
-  padding: 7px 12px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.pwa-toast__action:focus-visible {
-  outline: 2px solid var(--vp-c-brand);
-  outline-offset: 2px;
-}
-
-.pwa-toast__action:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.pwa-toast__action--primary {
-  background: var(--vp-c-brand);
-  border-color: var(--vp-c-brand);
-  color: var(--vp-c-bg);
-}
-
-.pwa-toast__action--primary:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
-
-.pwa-toast__action--ghost {
-  background: transparent;
-  border-color: var(--vp-c-divider);
-  color: var(--vp-c-text-2);
-}
-
-.pwa-toast__action--ghost:hover:not(:disabled) {
-  border-color: var(--vp-c-text-2);
-  color: var(--vp-c-text-1);
-}
-
-/* ----------------------------------------------------------------------------
- * Update prompt — a new deployment is waiting for the user to refresh.
- * ------------------------------------------------------------------------- */
-.pwa-toast--update {
-  background: var(--vp-c-bg-elv);
-  border-color: var(--vp-c-brand);
-  min-width: 360px;
-  animation: slideUp 0.3s ease-out;
-}
-
-.pwa-toast--update .pwa-toast__icon {
-  color: var(--vp-c-brand);
-}
-
-.pwa-toast--update .pwa-toast__title {
-  color: var(--vp-c-brand-1);
-}
-
-/* ----------------------------------------------------------------------------
- * Offline-ready — the app has cached enough to work offline.
- * ------------------------------------------------------------------------- */
-.pwa-toast--ready {
-  background: var(--vp-c-bg-elv);
-  border-color: var(--vp-c-brand);
-  animation: slideUp 0.3s ease-out;
-}
-
-.pwa-toast--ready .pwa-toast__icon {
-  color: var(--vp-c-brand);
-}
-
-/* ----------------------------------------------------------------------------
- * Offline status.
- * ------------------------------------------------------------------------- */
-.pwa-toast--offline {
-  background: var(--warn-soft);
-  color: var(--warn);
-  border-color: var(--warn);
-  animation: slideUp 0.3s ease-out;
-}
-
-.pwa-toast--offline .pwa-toast__icon {
-  color: var(--warn);
 }
 
 .pwa-toast--offline .pwa-toast__message {
@@ -187,19 +88,6 @@
     width: 1px;
   }
 
-  .pwa-toast--update {
-    min-width: 0;
-  }
-
-  .pwa-toast__content {
-    flex-wrap: wrap;
-  }
-
-  .pwa-toast__actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
-
   @keyframes slideUp {
     from {
       opacity: 0;
@@ -220,9 +108,7 @@
 
 /* Reduce motion */
 @media (prefers-reduced-motion: reduce) {
-  .pwa-toast--offline,
-  .pwa-toast--update,
-  .pwa-toast--ready {
+  .pwa-toast--offline {
     animation: none;
   }
 }

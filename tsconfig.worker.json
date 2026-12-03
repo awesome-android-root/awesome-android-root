@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "lib": ["ES2024", "WebWorker"], "types": [] },
-  "include": ["functions/**/*.ts", "docs/.vitepress/sw.ts"]
+  "include": ["functions/**/*.ts"]
 }
