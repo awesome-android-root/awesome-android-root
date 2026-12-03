@@ -224,9 +224,7 @@ Choose a framework supported by the exact device, kernel and firmware, then chec
 - **APatch:** Patches the kernel in `boot.img`. Upstream lists ARM64 kernels 3.18-6.12, subject to kernel configuration and device restrictions, not blanket compatibility. It supports Android modules (APM) and kernel patch modules (KPM). Read the [requirements](https://apatch.dev/install.html) and [authentication migration notice](https://apatch.dev/update.html) before upgrading.
 - **Temporary root:** Exploit-based access is restricted to vulnerable kernels, vendor backports and supported loader profiles. An Android version or security-patch date alone cannot establish eligibility. A full reboot normally ends the session, not necessarily changes made with it; some loaders can rerun automatically. See [temporary-root limitations](./rooting-guides/root-without-unlocking-bootloader.md).
 
-For ART/Xposed hooks, use a framework supported by your Android build and one compatible Zygisk provider. The [original LSPosed GitHub releases](https://github.com/LSPosed/LSPosed/releases) stop at v1.9.2 (October 11, 2023); that does not establish the status of binaries now linked by [lsposed.org](https://lsposed.org/). [Vector](https://github.com/JingMatrix/Vector) is developed separately; [v2.2](https://github.com/JingMatrix/Vector/releases/tag/v2.2) (August 4, 2026) is a stable release, not one of its subsequent canary builds. Check each release's Android, Zygisk and module-API requirements. Do not run two ART hooking frameworks together.
-
-[Detailed framework comparison](./rooting-guides/root-framework-comparison.md) · [Failure diagnostics](./troubleshooting.md#root-method-issues)
+For Xposed/`libxposed` ART hooking on any of the three persistent frameworks, pair a single Zygisk provider with **[LSPosed (`lsposed.zip`) or open-source Vector](./rooting-guides/lsposed-guide.md)**. See the [Root Methods Comparison](#root-methods-comparison) table below and the full [Root Framework Comparison](./rooting-guides/root-framework-comparison.md) for side-by-side details.
 
 ---
 
@@ -456,6 +454,7 @@ For recovery tools and model-specific cautions, see [device troubleshooting](./t
 
 2. **Read module descriptions carefully:**
    - Check compatibility with your device/ROM
+   - For Xposed/`libxposed` modules, use the [LSPosed/Vector guide](./rooting-guides/lsposed-guide.md#choosing-your-version) for current framework choices and [module API requirements](./rooting-guides/lsposed-guide.md#api-compatibility-check)
    - Read recent reviews/issues
    - Read the source/release history and unresolved issues; a recent timestamp is not proof of safety
 
