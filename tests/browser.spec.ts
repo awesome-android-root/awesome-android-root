@@ -408,32 +408,30 @@ describe('PWA updates', () => {
 
   /**
    * Deploy a service-worker script with a different build version to simulate
-   * a new deployment. Writes the modified script to disk (so the preview
-   * server serves it) AND intercepts sw.js requests to serve the modified
-   * content directly — this bypasses any server-side caching that could
-   * return a stale 304 and prevent the browser from detecting the update.
-   * Returns a cleanup function that restores the original file and removes
-   * the request interception.
+   * a new deployment. Writes the modified script to disk so the preview server
+   * serves it on the next update fetch. Returns a function that restores the
+   * original file. The browser fetches sw.js fresh (updateViaCache: 'none' +
+   * no-cache headers) so the modified content is picked up.
    */
   async function deployUpdatedSw(page: Page, newVersion: string): Promise<() => Promise<void>> {
     const original = await Bun.file(SW_PATH).text()
     const version = await currentVersion(page)
     const updated = original.split(version).join(newVersion)
     await Bun.write(SW_PATH, updated)
-    await page.setRequestInterception(true)
-    const onRequest = (request: HTTPRequest) => {
-      if (request.url().endsWith('/sw.js')) {
-        void request.respond({ status: 200, contentType: 'application/javascript', body: updated })
-      } else {
-        void request.continue()
-      }
-    }
-    page.on('request', onRequest)
+    // Verify the preview server is serving the modified script.
+    const served = await fetch(`${baseURL}sw.js`).then((r) => r.text())
+    if (!served.includes(newVersion)) throw new Error('Preview server did not serve the updated sw.js')
     return async () => {
-      page.off('request', onRequest)
-      await page.setRequestInterception(false)
       await Bun.write(SW_PATH, original)
     }
+  }
+
+  /** Wait until the registration has a waiting (installed) worker. */
+  async function waitForWaiting(page: Page, timeout = 10_000) {
+    await page.waitForFunction(
+      () => navigator.serviceWorker.getRegistration().then((r) => !!r?.waiting),
+      { timeout }
+    )
   }
 
   test('a new deployment is detected and prompts without auto-reloading', async () => {
@@ -442,6 +440,7 @@ describe('PWA updates', () => {
     const restore = await deployUpdatedSw(page, 'local-updated-test')
     try {
       await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()))
+      await waitForWaiting(page)
       await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
       // The page was not reloaded automatically.
       expect(await page.evaluate(() => (window as unknown as { __marker?: string }).__marker)).toBe('persisted')
@@ -455,6 +454,7 @@ describe('PWA updates', () => {
     const restore = await deployUpdatedSw(page, 'local-updated-test')
     try {
       await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()))
+      await waitForWaiting(page)
       await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
       await page.click('.pwa-toast__action--ghost')
       await page.waitForFunction(() => !document.querySelector('.pwa-toast__title'), { timeout: 5_000 })
@@ -484,6 +484,7 @@ describe('PWA updates', () => {
     try {
       await page.evaluate(() => { localStorage.setItem('aar-reloads', '0') })
       await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()))
+      await waitForWaiting(page)
       await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
       await page.click('.pwa-toast__action--primary')
       // Wait for the new worker to take control; the plugin reloads once.
@@ -509,6 +510,7 @@ describe('PWA updates', () => {
     const restore = await deployUpdatedSw(page, 'local-updated-test')
     try {
       await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()))
+      await waitForWaiting(page)
       await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
       await page.click('.pwa-toast__action--primary')
       await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', { timeout: 10_000 })
@@ -537,6 +539,7 @@ describe('PWA updates', () => {
       expect(await page.$('.pwa-toast__title')).toBeNull()
       await page.setOfflineMode(false)
       // Restoring connectivity triggers a check that detects the waiting worker.
+      await waitForWaiting(page)
       await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
     } finally {
       await restore()
