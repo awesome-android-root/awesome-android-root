@@ -219,7 +219,7 @@ Research more and ask community
 Choose a framework supported by the exact device, kernel and firmware, then check the modules you need:
 
 - **Magisk:** Patches the image containing the boot ramdisk, or recovery on supported recovery-based devices. Samsung has a separate AP-archive workflow. It includes Zygisk. Use [upstream installation instructions](https://github.com/topjohnwu/Magisk/blob/master/docs/install.md), not an Android-version-to-partition shortcut.
-- **KernelSU:** Kernel-based access control. Current official installations use LKM mode on supported GKI kernels; older/non-GKI kernels need maintained device-specific integration. KernelSU 3.0+ delegates system-file mounting to a metamodule. See [installation](https://kernelsu.org/guide/installation.html) and [metamodules](https://kernelsu.org/guide/metamodule.html).
+- **KernelSU:** Kernel-based access control. Current official installations use LKM mode on supported GKI kernels; older/non-GKI kernels need maintained device-specific integration. KernelSU delegates system-file mounting to a metamodule. See [installation](https://kernelsu.org/guide/installation.html) and [metamodules](https://kernelsu.org/guide/metamodule.html).
 - **KernelSU Next:** A separate fork, not a drop-in manager upgrade. Its kernel support, SUSFS integration and release artifacts differ. Follow [its own requirements](https://github.com/KernelSU-Next/KernelSU-Next).
 - **APatch:** Patches the kernel in `boot.img`. Upstream lists ARM64 kernels 3.18-6.12, subject to kernel configuration and device restrictions, not blanket compatibility. It supports Android modules (APM) and kernel patch modules (KPM). Read the [requirements](https://apatch.dev/install.html) and [authentication migration notice](https://apatch.dev/update.html) before upgrading.
 - **Temporary root:** Exploit-based access is restricted to vulnerable kernels, vendor backports and supported loader profiles. An Android version or security-patch date alone cannot establish eligibility. A full reboot normally ends the session, not necessarily changes made with it; some loaders can rerun automatically. See [temporary-root limitations](./rooting-guides/root-without-unlocking-bootloader.md).
@@ -395,7 +395,7 @@ For recovery tools and model-specific cautions, see [device troubleshooting](./t
    - Should show `uid=0(root)`
 
 2. **Configure root manager:**
-   - Grant root only to trusted apps; [Magisk v31.1](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) requires an explicit grant in the Superuser tab before an app calls `su` and removes manager APK hiding/repackaging
+   - Grant root only to trusted apps; follow the installed release's [authorization instructions](https://github.com/topjohnwu/Magisk/releases). Builds without interactive root prompts require granting access in the Superuser tab before an app calls `su`
    - Enable Zygisk only if a trusted module requires it; use one implementation
    - Configure DenyList if you want Magisk modifications reverted in selected processes; it is not a root-hiding guarantee
 
