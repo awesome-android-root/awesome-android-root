@@ -455,10 +455,10 @@ describe('PWA updates', () => {
 
   test('the service worker handles SKIP_WAUTING to activate a waiting worker', async () => {
     await resetSw(page)
-    // The SW script must contain the SKIP_WAUTING message listener that
+    // The SW script must contain the SKIP_WAITING message listener that
     // calls skipWaiting() when the page-side refresh() posts the message.
     const sw = await fetch(`${baseURL}sw.js`).then((r) => r.text())
-    expect(sw).toContain('SKIP_WAUTING')
+    expect(sw).toContain('SKIP_WAITING')
     expect(sw).toContain('skipWaiting')
     // The message listener also calls clients.claim() via the activate
     // handler so the new worker takes control immediately.
