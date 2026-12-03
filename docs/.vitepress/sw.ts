@@ -31,6 +31,9 @@ import { CacheFirst, StaleWhileRevalidate } from '@vite-pwa/workbox-swkit/strate
 /** Every retained runtime cache lives for at most 30 minutes. */
 const MAX_AGE_SECONDS = 1800
 
+/** Rendered images are cached for 7 days (matches the `/images/*` _headers rule). */
+const IMAGES_MAX_AGE_SECONDS = 7 * 24 * 60 * 60
+
 const BUILD_VERSION: string = __AAR_BUILD_VERSION__
 const BASE: string = __AAR_BASE__
 
@@ -120,6 +123,9 @@ registerRoute(
  * Same-origin images a page actually renders. Social/structured-data images
  * (`/images/og.*`, `/images/logo.png`) are excluded — they are never rendered
  * by the app, only referenced by meta tags and JSON-LD.
+ *
+ * Images are retained for 7 days (matching the `/images/*` `_headers` rule);
+ * every other runtime cache still expires after 30 minutes.
  */
 registerRoute(
   ({ request, url, sameOrigin }) =>
@@ -132,7 +138,7 @@ registerRoute(
       successfulResponse(),
       new ExpirationPlugin({
         maxEntries: 120,
-        maxAgeSeconds: MAX_AGE_SECONDS,
+        maxAgeSeconds: IMAGES_MAX_AGE_SECONDS,
         purgeOnQuotaError: true
       })
     ]

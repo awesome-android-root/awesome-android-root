@@ -346,13 +346,15 @@ describe('PWA caching', () => {
     expect(await page.evaluate(() => document.querySelector('.VPContent') === null)).toBe(true)
   })
 
-  test('cached entries use the 30-minute maximum age', async () => {
+  test('cached entries use the 30-minute maximum age, except images at 7 days', async () => {
     const sw = await fetch(`${baseURL}sw.js`).then((r) => r.text())
-    // Every runtime cache is configured with maxAgeSeconds: 1800 and quota purge.
+    // The general runtime caches use a 30-minute maximum age with quota purge.
     expect(sw).toContain('1800')
     expect(sw).toContain('purgeOnQuotaError')
-    // No long-lived policy (1 year / 60 days / 7 days / 4 hours) remains.
-    expect(sw).not.toMatch(/31536000|2592000|604800|604800/)
+    // Images are retained for 7 days (matching the /images/* _headers rule).
+    expect(sw).toContain('604800')
+    // No longer-lived policies (1 year / 60 days) remain.
+    expect(sw).not.toMatch(/31536000|2592000/)
   })
 
   test('unsuccessful responses do not poison the cache', async () => {
