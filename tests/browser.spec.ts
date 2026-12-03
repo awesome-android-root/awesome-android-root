@@ -385,7 +385,9 @@ describe('PWA updates', () => {
    * install of the original worker. SW registrations and caches are
    * origin-scoped and persist across browser contexts, so they must be
    * explicitly cleared between tests. Navigates to the site first because
-   * the Service Worker and Cache Storage APIs are undefined on about:blank.
+   * the Service Worker and Cache Storage APIs are undefined on about:blank,
+   * then to about:blank to force a full reload so the SW re-registers with
+   * the original script.
    */
   async function resetSw(page: Page) {
     await page.goto(baseURL, { waitUntil: 'domcontentloaded' })
@@ -395,6 +397,8 @@ describe('PWA updates', () => {
       const keys = await caches.keys()
       await Promise.all(keys.filter((k) => k.startsWith('aar-')).map((k) => caches.delete(k)))
     })
+    // Force a full reload so the SW re-registers with the original script.
+    await page.goto('about:blank')
     await loadAndCache(page, baseURL)
   }
 
