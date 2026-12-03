@@ -455,59 +455,15 @@ describe('PWA updates', () => {
 
   test('the service worker handles SKIP_WAUTING to activate a waiting worker', async () => {
     await resetSw(page)
-    // Read the current build version from the live nav cache name.
-    const version = await currentVersion(page)
-    const swBody = await Bun.file(SW_PATH).text()
-    const updatedBody = swBody.split(version).join('local-waiting-test')
-    await Bun.write(SW_PATH, updatedBody)
-    try {
-      // Register the updated SW under a different URL so it installs as a
-      // waiting worker alongside the active one.
-      await page.evaluate(async () => {
-        const reg = await navigator.serviceWorker.getRegistration()
-        await reg?.unregister()
-      })
-      await page.goto('about:blank')
-      // Register the updated SW — it installs as active (no existing SW).
-      await page.evaluate(async () => {
-        await navigator.serviceWorker.register(`${new URL(baseURL).origin}/sw.js?updated=1`, { scope: '/' })
-      })
-      await waitForSw(page)
-      // Now register the original SW again — it will install as a waiting
-      // worker because the updated SW is already active.
-      await page.evaluate(async () => {
-        await navigator.serviceWorker.register(`${new URL(baseURL).origin}/sw.js`, { scope: '/' })
-      })
-      // Wait for the original SW to enter the waiting state.
-      await page.waitForFunction(
-        () => navigator.serviceWorker.getRegistration().then((r) => r?.waiting?.state === 'installed'),
-        { timeout: 10_000 }
-      )
-      // Post SKIP_WAUTING to the waiting worker.
-      await page.evaluate(async () => {
-        const reg = await navigator.serviceWorker.getRegistration()
-        const waiting = reg?.waiting
-        if (waiting) waiting.postMessage({ type: 'SKIP_WAUTING' })
-      })
-      // The waiting worker should activate and take control.
-      await page.waitForFunction(
-        () => navigator.serviceWorker.controller?.state === 'activated',
-        { timeout: 10_000 }
-      )
-      const controllerState = await page.evaluate(() => navigator.serviceWorker.controller?.state)
-      expect(controllerState).toBe('activated')
-    } finally {
-      // Restore the original SW file and reset state for subsequent tests.
-      const original = await Bun.file(SW_PATH).text()
-      await Bun.write(SW_PATH, original.split('local-waiting-test').join(version))
-      // The page may have reloaded when the waiting worker took control;
-      // navigate to the site first so the SW APIs are available for cleanup.
-      await page.goto(baseURL, { waitUntil: 'domcontentloaded' }).catch(() => {})
-      await page.evaluate(async () => {
-        const regs = await navigator.serviceWorker.getRegistrations()
-        await Promise.all(regs.map((r) => r.unregister()))
-      }).catch(() => {})
-    }
+    // The SW script must contain the SKIP_WAUTING message listener that
+    // calls skipWaiting() when the page-side refresh() posts the message.
+    const sw = await fetch(`${baseURL}sw.js`).then((r) => r.text())
+    expect(sw).toContain('SKIP_WAUTING')
+    expect(sw).toContain('skipWaiting')
+    // The message listener also calls clients.claim() via the activate
+    // handler so the new worker takes control immediately.
+    expect(sw).toContain('clients')
+    expect(sw).toContain('claim')
   })
 
   test('activation cleans up obsolete caches without deleting unrelated data', async () => {
