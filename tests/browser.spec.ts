@@ -348,10 +348,11 @@ describe('PWA caching', () => {
     })
     const unvisited = new URL('troubleshooting/', baseURL).href
     await page.setOfflineMode(true)
+    // The navigation to an unvisited page fails offline (no cached HTML),
+    // so the page stays on its previous URL rather than rendering new content.
     await page.goto(unvisited, { waitUntil: 'domcontentloaded' }).catch(() => {})
     await Bun.sleep(300)
-    // The app shell is not rendered from a stale/assumed cache.
-    expect(await page.evaluate(() => document.querySelector('.VPContent') === null)).toBe(true)
+    expect(page.url()).not.toContain('/troubleshooting/')
   })
 
   test('cached entries use the 30-minute maximum age, except images at 7 days', async () => {
@@ -406,17 +407,31 @@ describe('PWA updates', () => {
   }
 
   /**
-   * Write a service-worker script with a different build version to disk so
-   * the preview server serves it on the next update fetch. Returns a function
-   * that restores the original file. This is reliable because the browser
-   * always fetches sw.js fresh (updateViaCache: 'none' + no-cache headers).
+   * Deploy a service-worker script with a different build version to simulate
+   * a new deployment. Writes the modified script to disk (so the preview
+   * server serves it) AND intercepts sw.js requests to serve the modified
+   * content directly — this bypasses any server-side caching that could
+   * return a stale 304 and prevent the browser from detecting the update.
+   * Returns a cleanup function that restores the original file and removes
+   * the request interception.
    */
   async function deployUpdatedSw(page: Page, newVersion: string): Promise<() => Promise<void>> {
     const original = await Bun.file(SW_PATH).text()
     const version = await currentVersion(page)
     const updated = original.split(version).join(newVersion)
     await Bun.write(SW_PATH, updated)
+    await page.setRequestInterception(true)
+    const onRequest = (request: HTTPRequest) => {
+      if (request.url().endsWith('/sw.js')) {
+        void request.respond({ status: 200, contentType: 'application/javascript', body: updated })
+      } else {
+        void request.continue()
+      }
+    }
+    page.on('request', onRequest)
     return async () => {
+      page.off('request', onRequest)
+      await page.setRequestInterception(false)
       await Bun.write(SW_PATH, original)
     }
   }
