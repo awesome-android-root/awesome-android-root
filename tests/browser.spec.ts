@@ -500,10 +500,13 @@ describe('PWA updates', () => {
       // Restore the original SW file and reset state for subsequent tests.
       const original = await Bun.file(SW_PATH).text()
       await Bun.write(SW_PATH, original.split('local-waiting-test').join(version))
+      // The page may have reloaded when the waiting worker took control;
+      // navigate to the site first so the SW APIs are available for cleanup.
+      await page.goto(baseURL, { waitUntil: 'domcontentloaded' }).catch(() => {})
       await page.evaluate(async () => {
         const regs = await navigator.serviceWorker.getRegistrations()
         await Promise.all(regs.map((r) => r.unregister()))
-      })
+      }).catch(() => {})
     }
   })
 
