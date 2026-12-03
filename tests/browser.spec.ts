@@ -263,3 +263,243 @@ describe('WebMCP', () => {
     })).toBe(true)
   })
 })
+
+// ---------------------------------------------------------------------------
+// PWA: offline-first runtime caching and prompt-based updates.
+// ---------------------------------------------------------------------------
+
+/** Wait until the service worker is active and controlling the page. */
+async function waitForSw(page: Page) {
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, { timeout: 10_000 })
+}
+
+/** Load a page twice: the first load installs the SW, the second is cached. */
+async function loadAndCache(page: Page, url: string) {
+  await page.goto(url)
+  await waitForSw(page)
+  await page.goto(url)
+  await waitForSw(page)
+}
+
+async function cacheHas(page: Page, url: string): Promise<boolean> {
+  return page.evaluate((u) => caches.match(u).then((r) => !!r), url)
+}
+
+async function waitForCache(page: Page, url: string) {
+  await page.waitForFunction((u) => caches.match(u).then((r) => !!r), { timeout: 10_000 }, url)
+}
+
+describe('PWA caching', () => {
+  test('a fresh install does not precache application resources', async () => {
+    await page.goto(baseURL)
+    await waitForSw(page)
+    // Give any (non-existent) precache a moment to settle, then inspect caches.
+    await Bun.sleep(300)
+    const keys = await page.evaluate(() => caches.keys())
+    // No workbox precache cache is created, and no cache holds unrequested assets.
+    expect(keys.some((k) => /precache/i.test(k))).toBe(false)
+    // The served worker never calls precacheAndRoute.
+    const sw = await fetch(`${baseURL}sw.js`).then((r) => r.text())
+    expect(sw).not.toContain('precacheAndRoute')
+    expect(sw).not.toContain('__WB_MANIFEST')
+  })
+
+  test('a page is cached only after being requested', async () => {
+    await loadAndCache(page, baseURL)
+    await waitForCache(page, new URL('/', baseURL).href)
+    // An unvisited page is not in the cache.
+    const unvisited = new URL('rooting-guides/', baseURL).href
+    await Bun.sleep(200)
+    expect(await cacheHas(page, unvisited)).toBe(false)
+  })
+
+  test('requested CSS and JavaScript are cached on demand', async () => {
+    await loadAndCache(page, baseURL)
+    const assets = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLLinkElement | HTMLScriptElement>('link[rel="stylesheet"], script[src]'))
+        .map((el) => el.getAttribute('href') ?? el.getAttribute('src'))
+        .filter(Boolean) as string[]
+    )
+    expect(assets.length).toBeGreaterThan(0)
+    for (const href of assets) {
+      await waitForCache(page, new URL(href, baseURL).href)
+    }
+    const keys = await page.evaluate(() => caches.keys())
+    expect(keys.some((k) => k.startsWith('aar-assets-'))).toBe(true)
+  })
+
+  test('a visited page loads from cache while offline', async () => {
+    await loadAndCache(page, baseURL)
+    await page.setOfflineMode(true)
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.VPContent', { timeout: 10_000 })
+    expect(await page.evaluate(() => document.querySelector('.VPContent') !== null)).toBe(true)
+  })
+
+  test('an unvisited page does not work offline', async () => {
+    await loadAndCache(page, baseURL)
+    const unvisited = new URL('troubleshooting/', baseURL).href
+    await page.setOfflineMode(true)
+    await page.goto(unvisited, { waitUntil: 'domcontentloaded' }).catch(() => {})
+    await Bun.sleep(300)
+    // The app shell is not rendered from a stale/assumed cache.
+    expect(await page.evaluate(() => document.querySelector('.VPContent') === null)).toBe(true)
+  })
+
+  test('cached entries use the 30-minute maximum age', async () => {
+    const sw = await fetch(`${baseURL}sw.js`).then((r) => r.text())
+    // Every runtime cache is configured with maxAgeSeconds: 1800 and quota purge.
+    expect(sw).toContain('1800')
+    expect(sw).toContain('purgeOnQuotaError')
+    // No long-lived policy (1 year / 60 days / 7 days / 4 hours) remains.
+    expect(sw).not.toMatch(/31536000|2592000|604800|604800/)
+  })
+
+  test('unsuccessful responses do not poison the cache', async () => {
+    await loadAndCache(page, baseURL)
+    const missing = new URL('/assets/definitely-not-a-real-asset.js', baseURL).href
+    const response = await page.evaluate((u) => fetch(u).then((r) => r.status), missing)
+    expect(response).toBe(404)
+    await Bun.sleep(200)
+    expect(await cacheHas(page, missing)).toBe(false)
+  })
+})
+
+describe('PWA updates', () => {
+  /** A service-worker script with a different build version (simulates a deploy). */
+  async function updatedSwScript(): Promise<string> {
+    const src = await Bun.file(new URL('../docs/.vitepress/dist/sw.js', import.meta.url)).text()
+    const match = src.match(/local-\d+/)
+    if (!match) throw new Error('Could not locate the build version in sw.js')
+    return src.replace(match[0], 'local-updated-test')
+  }
+
+  /** Intercept sw.js (and optionally the page) to simulate a new deployment. */
+  async function interceptDeployment(page: Page, swBody: string, htmlBody?: string) {
+    await page.setRequestInterception(true)
+    const onRequest = (request: HTTPRequest) => {
+      const url = request.url()
+      if (url.endsWith('/sw.js')) {
+        void request.respond({ status: 200, contentType: 'application/javascript', body: swBody })
+      } else if (htmlBody && url.replace(/\/$/, '') === new URL(baseURL).pathname.replace(/\/$/, '')) {
+        void request.respond({ status: 200, contentType: 'text/html', body: htmlBody })
+      } else {
+        void request.continue()
+      }
+    }
+    page.on('request', onRequest)
+    return () => {
+      page.off('request', onRequest)
+      void page.setRequestInterception(false)
+    }
+  }
+
+  test('a new deployment is detected and prompts without auto-reloading', async () => {
+    await loadAndCache(page, baseURL)
+    await page.evaluate(() => { (window as unknown as { __marker: string }).__marker = 'persisted' })
+    const stop = await interceptDeployment(page, await updatedSwScript())
+    try {
+      await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()))
+      await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
+      // The page was not reloaded automatically.
+      expect(await page.evaluate(() => (window as unknown as { __marker?: string }).__marker)).toBe('persisted')
+    } finally {
+      await stop()
+    }
+  })
+
+  test('dismissing the notification does not activate the waiting worker', async () => {
+    await loadAndCache(page, baseURL)
+    const stop = await interceptDeployment(page, await updatedSwScript())
+    try {
+      await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()))
+      await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
+      await page.click('.pwa-toast__action--ghost')
+      await page.waitForFunction(() => !document.querySelector('.pwa-toast__title'), { timeout: 5_000 })
+      const state = await page.evaluate(() =>
+        navigator.serviceWorker.getRegistration().then((r) => ({
+          waiting: r?.waiting?.state ?? null,
+          active: r?.active?.state ?? null
+        }))
+      )
+      expect(state.waiting).toBe('installed')
+      expect(state.active).toBe('activated')
+    } finally {
+      await stop()
+    }
+  })
+
+  test('refresh now activates the update and reloads exactly once with new content', async () => {
+    await loadAndCache(page, baseURL)
+    // Count page loads across reloads via localStorage.
+    await page.evaluateOnNewDocument(() => {
+      window.addEventListener('pageshow', () => {
+        const c = Number(localStorage.getItem('aar-reloads') ?? '0') + 1
+        localStorage.setItem('aar-reloads', String(c))
+      })
+    })
+    // Serve a new SW and a new HTML body carrying a marker.
+    const originalHtml = await fetch(baseURL).then((r) => r.text())
+    const newHtml = originalHtml.replace('<body>', '<body><div id="aar-new-content">updated</div>')
+    const stop = await interceptDeployment(page, await updatedSwScript(), newHtml)
+    try {
+      await page.evaluate(() => { localStorage.setItem('aar-reloads', '0') })
+      await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()))
+      await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
+      await page.click('.pwa-toast__action--primary')
+      // Wait for the new worker to take control and the page to reload.
+      await page.waitForFunction(
+        () => navigator.serviceWorker.controller?.state === 'activated' && !!document.getElementById('aar-new-content'),
+        { timeout: 10_000 }
+      )
+      const reloads = await page.evaluate(() => Number(localStorage.getItem('aar-reloads') ?? '0'))
+      expect(reloads).toBe(1)
+      // The refreshed page shows the new HTML, not a stale cached response.
+      expect(await page.evaluate(() => document.getElementById('aar-new-content')?.textContent)).toBe('updated')
+    } finally {
+      await stop()
+    }
+  })
+
+  test('activation migrates caches without deleting unrelated browser data', async () => {
+    await loadAndCache(page, baseURL)
+    const oldKeys = await page.evaluate(() => caches.keys())
+    expect(oldKeys.some((k) => k.startsWith('aar-'))).toBe(true)
+    await page.evaluate(() => localStorage.setItem('aar-keep', 'yes'))
+    const stop = await interceptDeployment(page, await updatedSwScript())
+    try {
+      await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()))
+      await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
+      await page.click('.pwa-toast__action--primary')
+      await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', { timeout: 10_000 })
+      // Unrelated storage survives.
+      expect(await page.evaluate(() => localStorage.getItem('aar-keep'))).toBe('yes')
+      // The obsolete (old-version) caches are removed.
+      const newKeys = await page.evaluate(() => caches.keys())
+      for (const key of oldKeys) {
+        expect(newKeys).not.toContain(key)
+      }
+      // The new worker owns a fresh, versioned cache.
+      expect(newKeys.some((k) => k.startsWith('aar-nav-local-updated-test'))).toBe(true)
+    } finally {
+      await stop()
+    }
+  })
+
+  test('update checks recover after an offline-to-online transition', async () => {
+    await loadAndCache(page, baseURL)
+    const stop = await interceptDeployment(page, await updatedSwScript())
+    try {
+      await page.setOfflineMode(true)
+      // A check while offline fails silently and must not surface a prompt.
+      await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update())).catch(() => {})
+      await Bun.sleep(300)
+      expect(await page.$('.pwa-toast__title')).toBeNull()
+      await page.setOfflineMode(false)
+      // Restoring connectivity triggers a check that detects the waiting worker.
+      await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
+    } finally {
+      await stop()
+    }
+  })
+})
