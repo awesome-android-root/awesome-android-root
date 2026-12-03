@@ -337,13 +337,15 @@ describe('PWA caching', () => {
   })
 
   test('an unvisited page does not work offline', async () => {
-    // Service-worker caches are origin-scoped and persist across browser
-    // contexts, so clear them first to guarantee the target was never visited.
+    // Navigate to the site first so the Cache Storage API is available
+    // (it is undefined on about:blank). Service-worker caches are
+    // origin-scoped and persist across browser contexts, so clear them to
+    // guarantee the target page was never visited.
+    await page.goto(baseURL, { waitUntil: 'domcontentloaded' })
     await page.evaluate(async () => {
       const keys = await caches.keys()
       await Promise.all(keys.filter((k) => k.startsWith('aar-')).map((k) => caches.delete(k)))
     })
-    await loadAndCache(page, baseURL)
     const unvisited = new URL('troubleshooting/', baseURL).href
     await page.setOfflineMode(true)
     await page.goto(unvisited, { waitUntil: 'domcontentloaded' }).catch(() => {})
@@ -381,9 +383,11 @@ describe('PWA updates', () => {
    * Reset all service-worker state so each update test starts from a clean
    * install of the original worker. SW registrations and caches are
    * origin-scoped and persist across browser contexts, so they must be
-   * explicitly cleared between tests.
+   * explicitly cleared between tests. Navigates to the site first because
+   * the Service Worker and Cache Storage APIs are undefined on about:blank.
    */
   async function resetSw(page: Page) {
+    await page.goto(baseURL, { waitUntil: 'domcontentloaded' })
     await page.evaluate(async () => {
       const regs = await navigator.serviceWorker.getRegistrations()
       await Promise.all(regs.map((r) => r.unregister()))
