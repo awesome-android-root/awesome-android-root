@@ -31,7 +31,11 @@ export default defineComponent(() => {
   }
 
   function updateOnlineStatus() {
+    const wasOffline = isOffline.value
     isOffline.value = !navigator.onLine
+    // A transition from offline back to online is a natural moment to look for
+    // a new deployment that may have been missed while disconnected.
+    if (wasOffline && !isOffline.value) checkForUpdate()
   }
 
   function onVisibilityChange() {

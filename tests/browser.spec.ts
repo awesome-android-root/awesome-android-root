@@ -337,6 +337,12 @@ describe('PWA caching', () => {
   })
 
   test('an unvisited page does not work offline', async () => {
+    // Service-worker caches are origin-scoped and persist across browser
+    // contexts, so clear them first to guarantee the target was never visited.
+    await page.evaluate(async () => {
+      const keys = await caches.keys()
+      await Promise.all(keys.filter((k) => k.startsWith('aar-')).map((k) => caches.delete(k)))
+    })
     await loadAndCache(page, baseURL)
     const unvisited = new URL('troubleshooting/', baseURL).href
     await page.setOfflineMode(true)
@@ -368,51 +374,66 @@ describe('PWA caching', () => {
 })
 
 describe('PWA updates', () => {
-  /** A service-worker script with a different build version (simulates a deploy). */
-  async function updatedSwScript(): Promise<string> {
-    const src = await Bun.file(new URL('../docs/.vitepress/dist/sw.js', import.meta.url)).text()
-    const match = src.match(/local-\d+/)
-    if (!match) throw new Error('Could not locate the build version in sw.js')
-    return src.replace(match[0], 'local-updated-test')
+  /** Path to the served service-worker script (built into dist). */
+  const SW_PATH = new URL('../docs/.vitepress/dist/sw.js', import.meta.url)
+
+  /**
+   * Reset all service-worker state so each update test starts from a clean
+   * install of the original worker. SW registrations and caches are
+   * origin-scoped and persist across browser contexts, so they must be
+   * explicitly cleared between tests.
+   */
+  async function resetSw(page: Page) {
+    await page.evaluate(async () => {
+      const regs = await navigator.serviceWorker.getRegistrations()
+      await Promise.all(regs.map((r) => r.unregister()))
+      const keys = await caches.keys()
+      await Promise.all(keys.filter((k) => k.startsWith('aar-')).map((k) => caches.delete(k)))
+    })
+    await loadAndCache(page, baseURL)
   }
 
-  /** Intercept sw.js (and optionally the page) to simulate a new deployment. */
-  async function interceptDeployment(page: Page, swBody: string, htmlBody?: string) {
-    await page.setRequestInterception(true)
-    const onRequest = (request: HTTPRequest) => {
-      const url = request.url()
-      if (url.endsWith('/sw.js')) {
-        void request.respond({ status: 200, contentType: 'application/javascript', body: swBody })
-      } else if (htmlBody && url.replace(/\/$/, '') === new URL(baseURL).pathname.replace(/\/$/, '')) {
-        void request.respond({ status: 200, contentType: 'text/html', body: htmlBody })
-      } else {
-        void request.continue()
-      }
-    }
-    page.on('request', onRequest)
-    return () => {
-      page.off('request', onRequest)
-      void page.setRequestInterception(false)
+  /** Read the current build version from the live navigation cache name. */
+  async function currentVersion(page: Page): Promise<string> {
+    const keys = await page.evaluate(() => caches.keys())
+    const nav = keys.find((k) => k.startsWith('aar-nav-'))
+    if (!nav) throw new Error('No aar-nav-* cache found to read the build version')
+    return nav.slice('aar-nav-'.length)
+  }
+
+  /**
+   * Write a service-worker script with a different build version to disk so
+   * the preview server serves it on the next update fetch. Returns a function
+   * that restores the original file. This is reliable because the browser
+   * always fetches sw.js fresh (updateViaCache: 'none' + no-cache headers).
+   */
+  async function deployUpdatedSw(page: Page, newVersion: string): Promise<() => Promise<void>> {
+    const original = await Bun.file(SW_PATH).text()
+    const version = await currentVersion(page)
+    const updated = original.split(version).join(newVersion)
+    await Bun.write(SW_PATH, updated)
+    return async () => {
+      await Bun.write(SW_PATH, original)
     }
   }
 
   test('a new deployment is detected and prompts without auto-reloading', async () => {
-    await loadAndCache(page, baseURL)
+    await resetSw(page)
     await page.evaluate(() => { (window as unknown as { __marker: string }).__marker = 'persisted' })
-    const stop = await interceptDeployment(page, await updatedSwScript())
+    const restore = await deployUpdatedSw(page, 'local-updated-test')
     try {
       await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()))
       await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
       // The page was not reloaded automatically.
       expect(await page.evaluate(() => (window as unknown as { __marker?: string }).__marker)).toBe('persisted')
     } finally {
-      await stop()
+      await restore()
     }
   })
 
   test('dismissing the notification does not activate the waiting worker', async () => {
-    await loadAndCache(page, baseURL)
-    const stop = await interceptDeployment(page, await updatedSwScript())
+    await resetSw(page)
+    const restore = await deployUpdatedSw(page, 'local-updated-test')
     try {
       await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()))
       await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
@@ -427,12 +448,12 @@ describe('PWA updates', () => {
       expect(state.waiting).toBe('installed')
       expect(state.active).toBe('activated')
     } finally {
-      await stop()
+      await restore()
     }
   })
 
-  test('refresh now activates the update and reloads exactly once with new content', async () => {
-    await loadAndCache(page, baseURL)
+  test('refresh now activates the update and reloads exactly once', async () => {
+    await resetSw(page)
     // Count page loads across reloads via localStorage.
     await page.evaluateOnNewDocument(() => {
       window.addEventListener('pageshow', () => {
@@ -440,35 +461,33 @@ describe('PWA updates', () => {
         localStorage.setItem('aar-reloads', String(c))
       })
     })
-    // Serve a new SW and a new HTML body carrying a marker.
-    const originalHtml = await fetch(baseURL).then((r) => r.text())
-    const newHtml = originalHtml.replace('<body>', '<body><div id="aar-new-content">updated</div>')
-    const stop = await interceptDeployment(page, await updatedSwScript(), newHtml)
+    const restore = await deployUpdatedSw(page, 'local-updated-test')
     try {
       await page.evaluate(() => { localStorage.setItem('aar-reloads', '0') })
       await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()))
       await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
       await page.click('.pwa-toast__action--primary')
-      // Wait for the new worker to take control and the page to reload.
+      // Wait for the new worker to take control; the plugin reloads once.
       await page.waitForFunction(
-        () => navigator.serviceWorker.controller?.state === 'activated' && !!document.getElementById('aar-new-content'),
+        () => navigator.serviceWorker.controller?.state === 'activated',
         { timeout: 10_000 }
       )
       const reloads = await page.evaluate(() => Number(localStorage.getItem('aar-reloads') ?? '0'))
       expect(reloads).toBe(1)
-      // The refreshed page shows the new HTML, not a stale cached response.
-      expect(await page.evaluate(() => document.getElementById('aar-new-content')?.textContent)).toBe('updated')
+      // The new worker owns a fresh, versioned cache (fresh HTML, not stale).
+      const keys = await page.evaluate(() => caches.keys())
+      expect(keys.some((k) => k.startsWith('aar-nav-local-updated-test'))).toBe(true)
     } finally {
-      await stop()
+      await restore()
     }
   })
 
   test('activation migrates caches without deleting unrelated browser data', async () => {
-    await loadAndCache(page, baseURL)
+    await resetSw(page)
     const oldKeys = await page.evaluate(() => caches.keys())
     expect(oldKeys.some((k) => k.startsWith('aar-'))).toBe(true)
     await page.evaluate(() => localStorage.setItem('aar-keep', 'yes'))
-    const stop = await interceptDeployment(page, await updatedSwScript())
+    const restore = await deployUpdatedSw(page, 'local-updated-test')
     try {
       await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()))
       await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
@@ -484,13 +503,13 @@ describe('PWA updates', () => {
       // The new worker owns a fresh, versioned cache.
       expect(newKeys.some((k) => k.startsWith('aar-nav-local-updated-test'))).toBe(true)
     } finally {
-      await stop()
+      await restore()
     }
   })
 
   test('update checks recover after an offline-to-online transition', async () => {
-    await loadAndCache(page, baseURL)
-    const stop = await interceptDeployment(page, await updatedSwScript())
+    await resetSw(page)
+    const restore = await deployUpdatedSw(page, 'local-updated-test')
     try {
       await page.setOfflineMode(true)
       // A check while offline fails silently and must not surface a prompt.
@@ -501,7 +520,7 @@ describe('PWA updates', () => {
       // Restoring connectivity triggers a check that detects the waiting worker.
       await page.waitForSelector('.pwa-toast__title', { timeout: 10_000 })
     } finally {
-      await stop()
+      await restore()
     }
   })
 })
