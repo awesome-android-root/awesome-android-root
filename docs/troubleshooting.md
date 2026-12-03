@@ -82,6 +82,7 @@ If your device won't boot, jump to [Emergency Recovery](#emergency-recovery) imm
 | :--- | :--- |
 | Bootloop | [Emergency recovery](#emergency-recovery), then [Magisk bootloop recovery](#device-won-t-boot-bootloop). |
 | Root disappeared or is not detected | [Root not working](#root-not-working), then the guide for [Magisk](./rooting-guides/magisk-guide.md) or [KernelSU](./rooting-guides/kernelsu-guide.md). |
+| LSPosed/Vector inactive, API mismatch or hooks not applying | [Activation troubleshooting](./rooting-guides/lsposed-guide.md#installation-issues), [API compatibility](./rooting-guides/lsposed-guide.md#api-compatibility-check) and [module scopes](./rooting-guides/lsposed-guide.md#how-to-enable-a-module). |
 | A module will not install or causes a bootloop | [Magisk](#magisk-modules-not-working), [KernelSU](#modules-don-t-install-don-t-work) or [APatch modules](#apatch-module-system); use [emergency recovery](#device-won-t-boot-bootloop) if Android cannot start. |
 | Play Integrity, banking apps or root detection | [Integrity verdicts](#understanding-play-integrity), [configuration limits](#current-module-stack-2026) and [banking checks](#banking-apps-detecting-root). |
 | KernelSU Next manager/kernel mismatch | [Fork-specific requirements](#kernelsu-next-fork). |
@@ -243,7 +244,7 @@ Record whether the error comes from the app installer, Magisk patching or the fl
 Check Magisk's installed status, then inspect the module's compatibility notes, install output and any module-specific logs. Use Magisk's log export instead of assuming `/cache/magisk.log` exists.
 
 1. Disable the suspect module and reboot. If needed, disable all optional modules, then re-enable one at a time.
-2. Confirm required dependencies and whether the module needs Zygisk. Use only one Zygisk implementation.
+2. Confirm required dependencies and whether the module needs Zygisk. Use only one Zygisk implementation. For LSPosed/Vector activation or module API errors, follow the [LSPosed/Vector troubleshooting section](./rooting-guides/lsposed-guide.md#troubleshooting).
 3. Check for overlapping mounts/hooks with other modules and whether the module supports the current ROM/Android release.
 4. If the manager's module list disappears, verify that the device booted the expected slot/framework before reinstalling anything.
 5. If Android cannot boot, use [module recovery](#device-won-t-boot-bootloop). Do not format encrypted data to reach the module directory.
@@ -682,7 +683,7 @@ Avoid repeatedly clearing banking-app data: this can remove device registration 
 
 | Cause | Solution |
 |:---|:---|
-| Module or Zygisk hook conflict | Reboot with modules disabled first, then re-enable one at a time to isolate the culprit |
+| Module or Zygisk hook conflict | Reboot with modules disabled first, then re-enable one at a time to isolate the culprit. For LSPosed/Vector modules, check [API compatibility](./rooting-guides/lsposed-guide.md#api-compatibility-check) and [target-app scopes](./rooting-guides/lsposed-guide.md#how-to-enable-a-module) |
 | Suspected root or mount detection | Record the exact app error and test without optional hooks; mount exclusions are not guaranteed compatibility fixes |
 | Modified system or SELinux state | Remove offending system overlays or restore unmodified stock partitions |
 | Attestation / Play Integrity check | Diagnose separately via [Play Integrity and Banking Apps](#play-integrity-and-banking-apps) |
