@@ -188,7 +188,7 @@ On Knox-protected Samsung devices, installing custom binaries can trip the irrev
 
 No root framework can promise that banking, wallet, streaming, work-profile or anti-cheat apps keep working. Use the canonical [Play Integrity and banking-app guide](../troubleshooting.md#play-integrity-and-banking-apps) for requirements and diagnosis. Optional tools such as [SUSFS](./susfs-guide.md) have their own kernel requirements and do not guarantee invisibility.
 
-## Sideloading and app installs (2026)
+## Sideloading and app installs
 
 Root users install managers, modules, and tools as APKs, so Google's developer verification rollout matters:
 

@@ -84,7 +84,7 @@ If your device won't boot, jump to [Emergency Recovery](#emergency-recovery) imm
 | Root disappeared or is not detected | [Root not working](#root-not-working), then the guide for [Magisk](./rooting-guides/magisk-guide.md) or [KernelSU](./rooting-guides/kernelsu-guide.md). |
 | LSPosed/Vector inactive, API mismatch or hooks not applying | [Activation troubleshooting](./rooting-guides/lsposed-guide.md#installation-issues), [API compatibility](./rooting-guides/lsposed-guide.md#api-compatibility-check) and [module scopes](./rooting-guides/lsposed-guide.md#how-to-enable-a-module). |
 | A module will not install or causes a bootloop | [Magisk](#magisk-modules-not-working), [KernelSU](#modules-don-t-install-don-t-work) or [APatch modules](#apatch-module-system); use [emergency recovery](#device-won-t-boot-bootloop) if Android cannot start. |
-| Play Integrity, banking apps or root detection | [Integrity verdicts](#understanding-play-integrity), [configuration limits](#current-module-stack-2026) and [banking checks](#banking-apps-detecting-root). |
+| Play Integrity, banking apps or root detection | [Integrity verdicts](#understanding-play-integrity), [configuration limits](#current-module-stack) and [banking checks](#banking-apps-detecting-root). |
 | KernelSU Next manager/kernel mismatch | [Fork-specific requirements](#kernelsu-next-fork). |
 | APatch upgrade loses root | [Authentication migration and persistence](#apatch-not-persistent). |
 | OTA rejected or root lost after update | [Magisk A/B](#ota-survival-with-magisk-a-b-devices), [non-A/B](#non-a-b-devices), [KernelSU LKM](#kernelsu-not-surviving-reboots) or [APatch](#ota-survival-with-apatch). |
@@ -141,7 +141,7 @@ A factory reset erases data but does not restore a damaged kernel or remove ever
    - **Magisk:** Check whether the app shows "Installed". If it shows N/A, verify the image and slot; a recovery-based installation also needs its special boot sequence
    - **KernelSU:** Check supported/enabled status and matching manager/kernel integration before changing any image
    - **APatch:** Check KernelPatch and AndroidPatch status separately, plus release-specific manager authentication; newer versions use manager-signature verification
-   - In [Magisk v31.1](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) (October 25, 2026), grant a trusted client access in the Superuser tab before testing with `su`; interactive request prompts were removed
+   - Check the installed Magisk release's [authorization instructions](https://github.com/topjohnwu/Magisk/releases). If it has no interactive root prompts, grant a trusted client access in the Superuser tab before testing with `su`
 
 2. **Verify shell access**
    Grant the ADB shell root access first if the manager requires it, then test:
@@ -174,7 +174,7 @@ A factory reset erases data but does not restore a damaged kernel or remove ever
    - See [Emergency Recovery](#emergency-recovery)
 
 5. **Android 16 QPR2 Compatibility**
-   - [Magisk v30.7](https://github.com/topjohnwu/Magisk/releases/tag/v30.7) (February 23, 2026) added Android 16 QPR2 sepolicy and Zygisk support. Use a stable release that includes those fixes; a pre-fix build is not a useful compatibility test.
+   - Check [Magisk's release notes](https://github.com/topjohnwu/Magisk/releases) for Android 16 QPR2 sepolicy and Zygisk support. Use a supported stable release with the relevant fixes rather than testing an older build known to lack them.
 
 **KernelSU:**
 - The [upstream requirements](https://github.com/tiann/KernelSU#compatibility-state) list GKI 2.0 (5.10+) and manually built integration for older kernels (4.14+). That is not a guarantee that a release LKM exists for every such kernel.
@@ -233,7 +233,7 @@ Check that the file was fully extracted from firmware for the exact device/build
 
 Record whether the error comes from the app installer, Magisk patching or the flashing tool; these are different failures.
 
-1. Compare the exact Android build, CPU architecture, image format and manager version with [Magisk's release notes](https://github.com/topjohnwu/Magisk/releases). Magisk v31.1 requires Android 7.0 or newer; installing an APK does not establish image compatibility.
+1. Compare the exact Android build, CPU architecture, image format and manager version with [Magisk's release notes](https://github.com/topjohnwu/Magisk/releases). Verify that your Android version meets the chosen release's minimum requirements; installing an APK does not establish image compatibility.
 2. Recheck the stock image source and the device's documented installation method. Do not substitute a different model's image or an unofficial APK just because a forum labels it a fix.
 3. If the device needs changes not yet supported upstream, retain stock firmware and seek a maintained exact-model guide or report a reproducible upstream bug. KernelSU and APatch have separate kernel requirements, not automatic fallback compatibility.
 
@@ -261,7 +261,7 @@ Magisk's DenyList reverts Magisk changes in selected processes; it does not prom
 - For standalone Zygisk, follow its instructions about disabling built-in Zygisk; never run multiple implementations together.
 - If using a third-party hiding module, follow **that release's** DenyList enforcement requirements. Instructions for one module are not ordinary enforced-DenyList instructions.
 - Test one strategy at a time and record the change. Do not delete `ro.secure`/`ro.debuggable` or install more modules blindly.
-- Avoid clearing banking-app data without knowing how to reactivate it. Magisk v31.1 removed manager APK hiding/repackaging; old screenshots of that setting do not apply. An APK name never changes hardware attestation.
+- Avoid clearing banking-app data without knowing how to reactivate it. Do not rely on old screenshots of manager APK hiding/repackaging; check the installed release's feature changes. An APK name never changes hardware attestation.
 - [Zygisk's API reference](https://github.com/topjohnwu/zygisk-module-sample) describes injection compatibility, not app acceptance. For a standalone provider such as [Zygisk Next](https://github.com/Dr-TSNG/ZygiskNext), check its own root-manager/daemon requirements before installing.
 
 Continue with [Play Integrity and Banking Apps](#play-integrity-and-banking-apps) to distinguish integrity verdicts from app-specific checks.
@@ -296,7 +296,7 @@ Use the [supported A/B flow](#ota-survival-with-magisk-a-b-devices), including i
    ```
 
 2. **Understand running modes**
-   - **LKM is the current official path.** Since KernelSU v3.0, upstream no longer supports/distributes ready-to-flash GKI-mode images. A maintained custom integrated kernel is a separate workflow. See [upstream installation](https://kernelsu.org/guide/installation.html).
+   - **LKM is the current official path.** Upstream no longer supports/distributes ready-to-flash GKI-mode images. A maintained custom integrated kernel is a separate workflow. See [upstream installation](https://kernelsu.org/guide/installation.html).
    - **LKM mode:** Load KernelSU into a supported kernel. Patch the verified ramdisk image for the device and firmware, not a partition chosen solely from Android version.
    - Kernel and Android OS release labels need not match. Compare the full KMI (kernel branch, Android kernel release and KMI generation), firmware security-patch/rollback requirements and image layout. A matching major kernel number alone is insufficient.
    - Match manager, `ksud` and kernel integration to the same supported release/fork. `Unsupported` and `Not installed` are different manager states; do not force installation with an arbitrary KMI override.
@@ -315,7 +315,7 @@ Use the [supported A/B flow](#ota-survival-with-magisk-a-b-devices), including i
 **Symptoms:** ZIP installation fails, a module is listed but changes are absent, or modules stop working after a framework update.
 
 1. Save the install output. Verify the module supports KernelSU and the current ROM; a Magisk-like ZIP layout does not ensure compatible scripts or mounts.
-2. If the module needs system-file mounts, confirm that **one compatible metamodule** is active. Scripts/properties/policy-only modules do not necessarily need mounting. KernelSU 3.0 removed built-in mounting and requires module reinstallation when migrating from the old system; see the [v3.0 release notes](https://github.com/tiann/KernelSU/releases/tag/v3.0.0).
+2. If the module needs system-file mounts, confirm that **one compatible metamodule** is active. Scripts/properties/policy-only modules do not necessarily need mounting. When migrating from built-in mounting, follow the [metamodule migration instructions](https://kernelsu.org/guide/metamodule.html) and reinstall modules as directed.
 3. Obtain the mounting implementation through [upstream metamodule documentation](https://kernelsu.org/guide/metamodule.html) or the [official module repository](https://modules.kernelsu.org/). Reboot after installation. Changing/removing a metamodule affects every module that depends on its mounts; follow the documented migration order.
 4. Check the target app's App Profile: unmounting modules there can deliberately hide their effects. Disable conflicting optional modules, reboot and retest one at a time.
 
@@ -339,7 +339,7 @@ First distinguish a temporary `fastboot boot` session from a persistent installa
 
 [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next) is maintained separately from KernelSU. Its README lists a broader kernel integration range, prebuilt/LKM support for compatible GKI 2.0 kernels, metamodules and built-in SUSFS LKM loading. Older-kernel integration is not proof that a prebuilt image exists for your phone.
 
-Use the Next manager with the matching Next integration/daemon. Confirm the exact release artifact, KMI and firmware before flashing; mainline KernelSU instructions about distributed GKI images do not describe this fork. The [v3.4.2 release](https://github.com/KernelSU-Next/KernelSU-Next/releases/tag/v3.4.2) (October 13, 2026) is separate from nightly builds. If SUSFS fails to load, collect the Next bugreport and loader error rather than installing another kernel/hiding stack blindly.
+Use the Next manager with the matching Next integration/daemon. Confirm the exact release artifact, KMI and firmware before flashing; mainline KernelSU instructions about distributed GKI images do not describe this fork. Choose a supported stable build from [Next's releases](https://github.com/KernelSU-Next/KernelSU-Next/releases); nightly builds are a separate testing channel. If SUSFS fails to load, collect the Next bugreport and loader error rather than installing another kernel/hiding stack blindly.
 
 ---
 
@@ -502,7 +502,7 @@ Play Integrity verdicts, Play Protect certification, DRM/Widevine status and an 
 
 Use the [official verdict definitions](https://developer.android.com/google/play/integrity/verdicts) to interpret results. An app can enforce additional checks and policy. There is no permanent compatibility guarantee for a modified device.
 
-### Current Module Stack (2026)
+### Current Module Stack
 
 There is no universally recommended stack. First reproduce the problem with optional modules disabled and identify whether the failure is root detection, device certification, an integrity verdict, or app registration.
 
@@ -524,7 +524,7 @@ See the [root-management tool index](./apps-and-modules/root-management.md#root-
 For standard Magisk installations, Pixel 6/6 Pro/6a use `boot`, while Pixel 7/7 Pro/7a use `init_boot`. Google's [GS101](https://android.googlesource.com/device/google/gs101/+/refs/heads/main/BoardConfig-common.mk) and [GS201](https://android.googlesource.com/device/google/gs201/+/refs/heads/main/BoardConfig-common.mk) device configurations show the layout difference; still verify the installed firmware and framework target. Do not extend this mapping to every later model. Google's current store also lists [Pixel 11](https://store.google.com/product/pixel_11); a product listing does not establish root-framework compatibility.
 
 1. **Wrong image or build:** identify the exact model, build and framework first. Magisk follows the ramdisk image; APatch follows the kernel in `boot`. An Android upgrade does not itself change the partition target. Use Google's [factory images](https://developers.google.com/android/images) or [full OTAs](https://developers.google.com/android/ota), not another user's patched file. Current Magisk can suggest a matching Pixel factory image, but verify the model/build before patching.
-2. **Bootloop after an Android update:** compare the framework release notes with the build. [Magisk v30.7](https://github.com/topjohnwu/Magisk/releases/tag/v30.7) added Android 16 QPR2 support; do not generalize old pre-fix failures into a claim that every newer Pixel build is unsupported.
+2. **Bootloop after an Android update:** compare the [framework release notes](https://github.com/topjohnwu/Magisk/releases) with the exact Android build and confirm the required sepolicy/Zygisk fixes are included. Do not generalize old pre-fix failures into a claim that every newer Pixel build is unsupported.
 3. **Rollback/fallback risk:** Google's factory-image page includes special bootloader/slot warnings for May 2025 and May 2026 updates. Follow the notice applicable to your model/build, including any required full-OTA step after a successful boot. This is not permission to flash one boot image to both slots or downgrade to an old factory image.
 4. **Lost root after OTA:** use the [supported A/B flow](#ota-survival-with-magisk-a-b-devices) if still before reboot. Otherwise identify the running build and repatch its image. Never use inactive-slot installation as a general repair.
 5. **Restore choice:** Google describes full OTA sideload as generally easier/safer than factory images; factory-image installation erases data. Verify that the chosen method restores the affected partitions and meets rollback requirements before proceeding.
