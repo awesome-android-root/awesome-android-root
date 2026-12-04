@@ -69,7 +69,7 @@ Magisk/KernelSU/LSPosed modules.
 - **[OnePlusPlusLauncher](https://github.com/oenderg/OnePlusPlusLauncher)** - Adds search autofocus, keyboard launch and fuzzy matching to OnePlus System Launcher 16.6.9. `FOSS` `[LSP]`
 - **[PigLauncher](https://github.com/dinopig1219/PigLauncher)** - Unlocks dark folders, advanced textures and widget animations in POCO Launcher, and adds folder icon fill, home screen icon hiding and a predictive back speed fix. Targets `com.mi.android.globallauncher`, tested on the OS3 builds named upstream; source has no project-wide license. `Proprietary` `[LSP]`
 - **[Pixel Launcher Enhanced](https://github.com/Mahmud0808/PixelLauncherEnhanced)** - Customizes home-screen grids, dock, folders and other settings in Pixel Launcher and Launcher3. `FOSS` `[LSP]`
-- **[Pixel Taskbar Enabler](https://github.com/beymans-code/pixel-taskbar-enabler)** - Enables and customizes the tablet-style taskbar in Pixel Launcher without changing system DPI, with tablet/mobile Recents switching, floating bubble layout and blur controls, and a searchable bubble launcher on stock Google Pixel firmware (Android 17). `FOSS` `[LSP]`
+- **[Pixel Taskbar Enabler](https://github.com/beymans-code/pixel-taskbar-enabler)** - Enables and customizes the tablet taskbar, Recents layout and bubbles in Pixel Launcher on stock Pixel firmware. `FOSS` `[LSP]`
 - **[Root Activity Launcher](https://play.google.com/store/apps/details?id=tk.zwander.rootactivitylauncher)** - Launches app activities from home-screen shortcuts using root. `Proprietary`
 
 ## Lockscreen & AOD
@@ -80,8 +80,8 @@ Magisk/KernelSU/LSPosed modules.
 - **[HyperGlow](https://github.com/amarinne/hyperglow)** - Animated lock screen and always-on display lyrics for HyperOS 3. `FOSS` `[LSP]`
 - **[HyperLyric](https://github.com/limczhh/HyperLyric)** - Shows system lyrics in the status bar or HyperOS super island and restyles media cards. Android 13 to 16; lyrics need a separate source module. Upstream of HyperLyrics Enhanced. `FOSS` `[LSP]`
 - **[HyperLyrics Enhanced](https://github.com/juren233/HyperLyrics-Enhanced)** - Shows HyperIsland and always-on display lyrics on HyperOS, with Apple Music enhancements and bundled Lyricon providers. `FOSS` `[LSP]`
-- **[Now Bar Color](https://github.com/TAVATAAN/OneUI-Now-Bar-Color)** - Customizes collapsed Lock Screen and AOD Now Bar capsule backgrounds per category on Samsung One UI 8.0, 8.5 and 9.0+ using solid colors, gradients, frosted blur, wallpaper palettes or cropped photos, without patching `AOD_Service`. `FOSS` `[LSP]`
-- **[Pixel AOD for OPlus](https://github.com/nonlog/pixel-aod-xposed)** - Brings a Pixel-style always-on display and Google Sans Flex lock screen clock to ColorOS and OxygenOS SystemUI, with At a Glance weather and calendar events, monochrome AOD notification icons and Pixel fingerprint effects. Tested on ColorOS 16 and 17; all rights reserved (non-commercial learning use only). `Proprietary` `[LSP]`
+- **[Now Bar Color](https://github.com/TAVATAAN/OneUI-Now-Bar-Color)** - Customizes Lock Screen and AOD Now Bar capsule backgrounds on Samsung One UI 8.0+. `FOSS` `[LSP]`
+- **[Pixel AOD for OPlus](https://github.com/nonlog/pixel-aod-xposed)** - Adds a Pixel-style always-on display, lock screen clock and At a Glance info to ColorOS and OxygenOS. `Proprietary` `[LSP]`
 - **[XMorph Clock](https://github.com/Mahmud0808/XMorphClock)** - Replaces the stock lock screen clock with animated morphing faces, weather, widgets and user-placed elements with separate layouts for the large clock, small clock and always-on display. Android 12 to 17 on Pixel firmware and Pixel-based ROMs; manufacturer skins are not supported. `FOSS` `[LSP]`
 
 ## Notifications

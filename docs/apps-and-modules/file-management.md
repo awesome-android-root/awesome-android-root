@@ -43,7 +43,7 @@ Magisk/KernelSU modules, and file & partition tools for power users.
 
 - **[⭐ MiXplorer](https://mixplorer.com/)** - Feature-rich file manager. `Proprietary`
 - **[AnExplorer](https://github.com/1hakr/AnExplorer)** - Browses and manages files on Android phones, tablets and TVs. `FOSS` | [▶️](https://play.google.com/store/apps/details?id=dev.dworks.apps.anexplorer)
-- **[Banners File Explorer (BFE)](https://github.com/The412Banner/BFE)** - Dual-pane file manager for arm64 Android 8.0+ with archive, OTA `payload.bin` and game-installer extraction, APK and split-bundle tools, hex and script editors, cloud/network storage and local HTTP/FTP servers, plus optional root access to private app data. `FOSS`
+- **[Banners File Explorer (BFE)](https://github.com/The412Banner/BFE)** - Manages files in dual panes with archive and installer extraction, APK tools, network storage and optional root access. `FOSS`
 - **[File Manager](https://play.google.com/store/apps/details?id=com.alphainventor.filemanager&hl=en)** - Browses and manages files on Android devices. `Proprietary`
 - **[File Manager - File Browser](https://play.google.com/store/apps/details?id=com.alc.filemanager)** - Browses, searches, copies, moves and renames files. `Proprietary`
 - **[Fossify File Manager](https://github.com/FossifyOrg/File-Manager)** - Manages, searches, compresses and transfers files on Android. `FOSS` | [🌱](https://f-droid.org/packages/org.fossify.filemanager/) | [▶️](https://play.google.com/store/apps/details?id=org.fossify.filemanager)
