@@ -193,18 +193,47 @@ html.dark {
 /**
  * Component: Custom Fonts & Hero Typography
  * -------------------------------------------------------------------------- */
-/* Fluid typography for better mobile scaling */
-.VPHero .name {
-  font-size: clamp(32px, 8vw, 50px);
+/* Fluid typography for better mobile scaling. Hierarchy comes from size and
+   color, not weight, so the headline is set light rather than heavy. */
+.VPHero {
+  position: relative;
 }
 
-.VPHero .text {
-  font-size: clamp(18px, 4vw, 25px);
+.VPHero .name {
+  /* Keep the product name on one line at every width; the size scales down on
+     the smallest screens so a nowrap name never overflows the viewport. */
+  font-size: clamp(24px, 7vw, 56px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  max-width: none;
 }
 
 .VPHero .tagline {
-  font-size: clamp(14px, 3vw, 18px);
+  font-size: clamp(15px, 2.6vw, 19px);
   line-height: 1.6;
+  max-width: 34rem;
+  color: var(--vp-c-text-2);
+}
+
+/* Signature: a quiet monospace kicker naming the frameworks this directory
+   covers. One detail, used only on the hero. */
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 1.25rem;
+  font-family: var(--vp-font-family-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  color: var(--vp-c-text-2);
+}
+
+.hero-kicker-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vp-c-brand-1);
 }
 
 
@@ -238,13 +267,19 @@ html.dark {
   background: var(--vp-c-bg-alt);
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
   text-decoration: none;
-  transition: border-color 0.25s, background-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
+/* Hover is a quiet surface step and hairline, not a lift. A press scales down
+   a touch, which is the only motion a card needs. */
 .landing-features .feature-card:hover {
   border-color: var(--vp-c-brand-1);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.4);
+  background: var(--vp-c-bg-soft);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px -16px rgba(16, 24, 40, 0.22);
+}
+
+.landing-features .feature-card:active {
+  transform: scale(0.985);
 }
 
 /* Icon tiles stay neutral so green remains the interaction accent: tiles only
@@ -320,12 +355,22 @@ html.dark {
   outline-offset: -2px;
 }
 
+/* No colored wash behind the content. A barely-there neutral dot grid gives the
+   home a technical texture that fades out before the reading sections. */
 .VPHome {
-  background: radial-gradient(1100px 620px at 50% 0%, rgba(10, 125, 62, 0.09), rgba(10, 125, 62, 0) 70%);
+  background-color: var(--vp-c-bg);
 }
 
-html.dark .VPHome {
-  background: radial-gradient(1100px 620px at 50% 0%, rgba(61, 220, 132, 0.1), rgba(61, 220, 132, 0) 70%);
+.VPHome .VPHero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--vp-c-text-1) 5%, transparent) 1px, transparent 0);
+  background-size: 22px 22px;
+  background-position: 50% -48px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 68%);
+  mask-image: linear-gradient(to bottom, #000, transparent 68%);
 }
 
 .VPHome .vp-doc h2 {
@@ -439,8 +484,13 @@ img {
 .journey-card:hover,
 .community-card:hover {
   border-color: var(--vp-c-brand-1);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.4);
+  background: var(--vp-c-bg-soft);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px -16px rgba(16, 24, 40, 0.22);
+}
+
+.journey-card:active,
+.community-card:active {
+  transform: scale(0.985);
 }
 
 .journey-card .icon,
@@ -742,7 +792,7 @@ img {
 .dark .journey-card:hover,
 .dark .community-card:hover,
 .dark .landing-features .feature-card:hover {
-  box-shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 28px -16px rgba(0, 0, 0, 0.75);
 }
 
 /* Accessibility improvements */
@@ -757,21 +807,22 @@ img {
   }
 }
 
-/* Focus states for keyboard navigation */
+/* Focus states for keyboard navigation. Use the same soft brand-tinted ring as
+   the filter UI so focus treatment is consistent across the site. */
 .journey-btn:focus-visible {
-  outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vp-c-brand-1) 22%, transparent);
 }
 
 .community-card:focus-visible {
-  outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 2px;
+  outline: none;
   border-color: var(--vp-c-brand-1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vp-c-brand-1) 22%, transparent);
 }
 
 .landing-features .feature-card:focus-visible {
-  outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vp-c-brand-1) 22%, transparent);
 }
 
 /* High contrast mode support */

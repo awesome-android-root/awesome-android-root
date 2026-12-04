@@ -14,6 +14,14 @@ import BrandIcon from './components/BrandIcon.tsx'
 import ThemeToggle from './components/ThemeToggle.tsx'
 import PagefindSearch from './components/PagefindSearch.tsx'
 
+// The one signature detail: a quiet monospace kicker naming the frameworks this
+// directory actually covers. It uses the product's own nouns, not a tagline.
+const HeroKicker = () =>
+  h('div', { class: 'hero-kicker' }, [
+    h('span', { class: 'hero-kicker-dot' }),
+    'Magisk · KernelSU · APatch · LSPosed'
+  ])
+
 // Browsers without WebMCP do not need its integration code or helpers.
 // Check support after mount to keep browser globals out of SSR.
 const WebMcp = defineComponent(() => {
@@ -48,6 +56,7 @@ export default {
       'doc-before': () => h(DocExtras),
       'nav-bar-content-before': () => h(PagefindSearch),
       'nav-bar-content-after': () => [h(ThemeToggle)],
+      'home-hero-info-before': () => h(HeroKicker),
       'layout-bottom': () => [
         h(PwaReload),
         h(BackToTop),
