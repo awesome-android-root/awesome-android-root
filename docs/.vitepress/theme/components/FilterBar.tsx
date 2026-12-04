@@ -68,6 +68,10 @@ export default defineComponent(() => {
     restoring = false
     apply()
   }
+  function removeFilter(value: string) {
+    if (selected.value.includes(value)) selected.value = selected.value.filter((item) => item !== value)
+    else if (license.value === value) license.value = ''
+  }
   async function setupPage() {
     await nextTick()
     entries = [...document.querySelectorAll<HTMLElement>('.vp-doc .directory-entry')].map((element) => ({
@@ -122,8 +126,14 @@ export default defineComponent(() => {
         </button>
       </div>
       <div class="filter-meta">
-        <p class="filter-count" role="status" aria-live="polite">{!ready.value ? 'Loading filters' : `${count.value} of ${total.value} results`}</p>
-        {activeFilters.value.length > 0 && <p class="filter-active" title={activeFilters.value.join(', ')}><span class="filter-visually-hidden">Active filters: </span>{activeFilters.value.join(' · ')}</p>}
+        <p class="filter-visually-hidden" role="status" aria-live="polite">{!ready.value ? 'Loading filters' : `${count.value} of ${total.value} results`}</p>
+        <div class="filter-active">
+          {activeFilters.value.map((filter) => (
+            <button type="button" class="filter-current" title={`Remove ${filter}`} aria-label={`Remove ${filter} filter`} onClick={() => removeFilter(filter)}>
+              {filter}<span aria-hidden="true">×</span>
+            </button>
+          ))}
+        </div>
         {hasFilters.value && <button type="button" class="filter-clear" onClick={clear}>Clear</button>}
       </div>
       {ready.value && total.value > 0 && count.value === 0 && <p class="filter-empty" role="status">No matches. <button type="button" onClick={clear}>Clear filters.</button></p>}
@@ -133,7 +143,7 @@ export default defineComponent(() => {
         <div class="filter-dialog-header"><div><strong id="filter-dialog-title">Filter entries</strong><p>Choose the tags that match your setup.</p></div><button type="button" onClick={() => dialog.value?.close()}>Done</button></div>
         <fieldset><legend>Framework <span>Match any</span></legend><div class="filter-options">{frameworks.map((framework) => <label class="filter-chip"><input type="checkbox" checked={selected.value.includes(framework)} onChange={(event) => { selected.value = (event.currentTarget as HTMLInputElement).checked ? [...selected.value, framework] : selected.value.filter((item) => item !== framework) }} />{framework}</label>)}</div></fieldset>
         <label class="filter-license">License<select value={license.value} onChange={(event) => { license.value = (event.currentTarget as HTMLSelectElement).value }}><option value="">Any license</option><option value="FOSS">FOSS</option><option value="Proprietary">Proprietary</option></select></label>
-        <div class="filter-dialog-footer"><button type="button" disabled={!hasFilters.value} onClick={clear}>Clear filters</button><span>{ready.value ? `${count.value} of ${total.value} results` : 'Loading filters'}</span></div>
+        <div class="filter-dialog-footer"><button type="button" disabled={!hasFilters.value} onClick={clear}>Clear filters</button></div>
       </div>
     </dialog>
   </>
