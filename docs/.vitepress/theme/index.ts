@@ -13,7 +13,6 @@ import LandingIcon from './components/LandingIcon.tsx'
 import BrandIcon from './components/BrandIcon.tsx'
 import ThemeToggle from './components/ThemeToggle.tsx'
 import PagefindSearch from './components/PagefindSearch.tsx'
-import MarkdownActions from './components/MarkdownActions.tsx'
 
 // Browsers without WebMCP do not need its integration code or helpers.
 // Check support after mount to keep browser globals out of SSR.
@@ -63,6 +62,5 @@ export default {
     app.component('StoreLink', StoreLink)
     app.component('LandingIcon', LandingIcon)
     app.component('BrandIcon', BrandIcon)
-    app.component('MarkdownActions', MarkdownActions)
   }
 } satisfies Theme

@@ -19,9 +19,6 @@
       },
     },
   },
-  "patchedDependencies": {
-    "vitepress-plugin-llms@1.15.0": "patches/vitepress-plugin-llms@1.15.0.patch",
-  },
   "packages": {
     "@11ty/gray-matter": ["@11ty/gray-matter@3.0.0", "", { "dependencies": { "js-yaml": "^5.2.2", "section-matter": "^1.0.0" } }, "sha512-mi6KB36DZCpCfCb9XP3NtDDNXe1N0jKtuFj9mTCZNy5H7vTabODyMgFmmOiGIGJKt+i8mJqEb/REtK+JTEzlpQ=="],
 

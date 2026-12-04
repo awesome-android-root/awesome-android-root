@@ -1,5 +1,4 @@
 import type { MarkdownOptions } from 'vitepress'
-import { copyOrDownloadAsMarkdownButtons } from 'vitepress-plugin-llms'
 import { storeLinkPlugin } from './storeLinkPlugin.ts'
 import { entrySearchPlugin } from './entrySearchPlugin.ts'
 import { entryListPlugin } from './entryListPlugin.ts'
@@ -13,6 +12,5 @@ export const markdownOptions: MarkdownOptions = {
     md.use(storeLinkPlugin)
     md.use(entrySearchPlugin)
     md.use(entryListPlugin)
-    md.use(copyOrDownloadAsMarkdownButtons, { componentName: 'MarkdownActions' })
   }
 }

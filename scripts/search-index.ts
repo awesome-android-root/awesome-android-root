@@ -56,7 +56,7 @@ async function writeSearchIndex(outputPath: string, outDir: string, srcDir: stri
       rootSelector: '.vp-doc',
       forceLanguage: 'en',
       includeCharacters: '+#',
-      excludeSelectors: ['.header-anchor', '.store-badge', '.store-separator', '.markdown-copy-buttons', 'svg', 'button']
+      excludeSelectors: ['.header-anchor', '.store-badge', '.store-separator', 'svg', 'button']
     })
     index = created.index
     checkErrors(created)

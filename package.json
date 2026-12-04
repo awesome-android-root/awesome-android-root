@@ -75,8 +75,5 @@
   "engines": {
     "node": ">=26"
   },
-  "type": "module",
-  "patchedDependencies": {
-    "vitepress-plugin-llms@1.15.0": "patches/vitepress-plugin-llms@1.15.0.patch"
-  }
+  "type": "module"
 }

@@ -422,15 +422,6 @@ Search uses one option element per result, with input focus retained through
 Keep its instructions associated with the input and its selection styling intact.
 The theme switch's checked state means **dark theme is enabled**.
 
-`patches/vitepress-plugin-llms@1.15.0.patch` is applied by `bun install` through
-`patchedDependencies`. It adds names/state to the upstream icon buttons, Escape
-and focus restoration to the disclosure, and makes closing content inert. It
-also removes the closed panel immediately with reduced motion. The dependency
-is pinned to that exact release so the patch cannot silently stop applying.
-When upgrading, check upstream's fixes and remove or refresh the patch; do not
-replace it with post-mount DOM mutations. Its existing UI/styles are preserved;
-the theme adds a clipped-container-safe keyboard focus outline.
-
 ### Version policy
 
 Dependencies use the latest compatible stable releases; VitePress intentionally
