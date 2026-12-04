@@ -141,6 +141,7 @@ Magisk/KernelSU/LSPosed modules are listed together per topic.
 - **[LuckyTool](https://github.com/Xposed-Modules-Repo/com.luckyzyx.luckytool/blob/main/README_EN.md)** - Adds functionality and optimizations to ColorOS. `Proprietary` `[LSP]`
 - **[Miband-OPlusBridge](https://github.com/Xposed-Modules-Repo/io.github.miam1ku.mibandoplusbridge)** - Bridges Xiaomi bands paired over SPP into the ColorOS device space and OPPO Health, writing steps, heart rate and sleep there and forwarding notifications, calls and playback to the band. Requires LSPosed and root; Mi Band 11 verified. `FOSS` `[LSP]`
 - **[NeXtep](https://github.com/lujinxin/NeXtep)** - Adds a Smartisan OneStep-style side workspace to ColorOS 16/17 with a main window and three live task slots. `FOSS` `[LSP]`
+- **[OneShade](https://github.com/FFDVDGD/OneShade)** - Displays notifications on the left and Control Center on the right simultaneously when pulling down in landscape on ColorOS (Android 15+) with split mode enabled. Verified on OPD2413 (ColorOS 16.1); other ColorOS builds use dynamic matching without guaranteed support. `FOSS` `[LSP]`
 - **[OPCameraPro](https://github.com/Xposed-Modules-Repo/com.tlsu.opluscamerapro)** - Adds AI functions and camera and photo tweaks to ColorOS and realme UI. `Proprietary` `[LSP]`
 - **[Oplus Launcher Radius Optimization](https://github.com/Qjj7679/Oplus-Luncher-RadiusOptimization)** - Adjusts the corner radius of recent-task cards in the ColorOS launcher. `FOSS` `[LSP]`
 - **[OShin](https://github.com/suqi8/OShin/blob/master/README_EN.md)** - Customizes the status bar, Control Center, launcher and lock screen on ColorOS 16. `FOSS` `[LSP]`
@@ -197,6 +198,7 @@ Magisk/KernelSU/LSPosed modules are listed together per topic.
 - **[One UI X](https://github.com/SoClear/OneUIX)** - Removes restrictions and customizes the status bar, Quick Settings and native apps on Samsung's One UI. `FOSS` `[LSP]`
 - **[OneLab](https://github.com/pigerzhu/OneLab)** - One UI feature extensions and foldable app adaptations for Samsung devices. `FOSS` `[LSP]`
 - **[OneUI Settings Hook](https://github.com/HeheJuice/OneUI-Settings-Hook)** - Customizes One UI Settings with a redesigned software-info page, privacy masking and app clone options. Closed source, APK only; One UI 7 to 9. `Proprietary` `[LSP]`
+- **[S23 Enhancer](https://github.com/FoxxoOwO/s23-ultimate)** - Unlocks software-gated camera, display and call-recording features on the Galaxy S23 Ultra (SM-S918B) running One UI 9, and adds lock screen, status bar, Recents, Wi-Fi password and `FLAG_SECURE` tweaks through a companion app. `FOSS` `[LSP]`
 - **[Samsung Dex Standalone Mode](https://github.com/supermarsx/magisk-samsung-dex-standalone-mode)** - Systemlessly enable Samsung DeX standalone mode. `FOSS` `[M]`
 
 ### Onyx

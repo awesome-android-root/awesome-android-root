@@ -57,6 +57,7 @@ This category covers app patchers (including YouTube), social and browser mods, 
 - **[GMS Flags Reborn](https://github.com/polodarb/GMS-Flags-Reborn)** - Views and overrides Google Phenotype feature flags in supported Google apps; requires root. `FOSS` `[LSP]`
 - **[GText](https://github.com/comewhy/com.comewhy.gtext)** - Replaces text that other apps display, using exact-match or regular-expression rules, including launcher app names and system UI text; an overlay lets you tap a word on screen to make a rule. Android 14 to 17. `Proprietary` `[LSP]`
 - **[Index Record](https://github.com/zimya/index_record)** - Archives posts viewed in Zhihu, Weibo, Tieba, Douban, X, Threads, Reddit, Bluesky and other apps by hooking their network traffic, keeping local snapshots with reading history and diffs. `FOSS` `[LSP]`
+- **[ivLyrics Android](https://github.com/ivLis-Studio/ivLyrics-Android)** - Displays plain, line-synced and word-synced karaoke lyrics for Spotify with translations, pronunciation guides and local `.lrc` imports, either as a standalone Android 8.0+ companion app or as an LSPosed/LSPatch module for specific Spotify versions. Source-available license (no redistribution). `Proprietary` `[LSP]`
 - **[KeyFlux](https://github.com/NawafCode/KeyFlux)** - Customizes Gboard with hidden features and clipboard enhancements. `FOSS` `[LSP]`
 - **[KGPT](https://github.com/eluea/KGPT)** - Integrates generative AI such as ChatGPT into the keyboard. `FOSS` `[LSP]`
 - **[LSpot](https://codeberg.org/dapsvi/LSpot)** - Blocks ads in Spotify by intercepting OkHttp requests to ad endpoints. `FOSS` `[LSP]`
@@ -150,6 +151,7 @@ This category covers app patchers (including YouTube), social and browser mods, 
 - **[Telegram Speed Hook](https://github.com/araafroyall/Telegram-Speed-Hook)** - Changes Telegram file and media download speeds. `FOSS` `[LSP]`
 - **[Telegram Tweaks](https://github.com/Xposed-Modules-Repo/ru.mike.telegramtweaks)** - Removes Telegram action-bar stories and blocks the unmute button. `Proprietary` `[LSP]`
 - **[TeleVip](https://github.com/Xposed-Modules-Repo/com.my.televip/)** - Modifies Telegram with options to hide seen status and unlock channel restrictions. `Proprietary` `[LSP]`
+- **[TeleVip Next](https://github.com/doandat943/TeleVip-Next-LSPosed)** - Adds privacy controls, deleted-message and edit-history retention, protected-media saving, transfer speed boosts and interface customization to official and third-party Telegram clients on Android 8.1+. `FOSS` `[LSP]`
 - **[TMoe](https://github.com/cinit/TMoe)** - Hides sponsored messages and removes copy restrictions in supported third-party Telegram clients. `FOSS` `[LSP]`
 
 ### Threads
