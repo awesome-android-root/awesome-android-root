@@ -126,7 +126,7 @@ export default defineComponent(() => {
         </button>
       </div>
       <div class="filter-meta">
-        <p class="filter-visually-hidden" role="status" aria-live="polite">{!ready.value ? 'Loading filters' : `${count.value} of ${total.value} results`}</p>
+        <p class="filter-visually-hidden filter-count" role="status" aria-live="polite">{!ready.value ? 'Loading filters' : `${count.value} of ${total.value} results`}</p>
         <div class="filter-active">
           {activeFilters.value.map((filter) => (
             <button type="button" class="filter-current" title={`Remove ${filter}`} aria-label={`Remove ${filter} filter`} onClick={() => removeFilter(filter)}>
