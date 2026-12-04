@@ -1,4 +1,4 @@
-import { readFile, readdir, rename, rm } from 'node:fs/promises'
+import { readFile, readdir, rename, rm, stat } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { createMarkdownRenderer } from 'vitepress'
 import { markdownOptions } from '../docs/.vitepress/markdown/index.ts'
@@ -28,15 +28,41 @@ function checkErrors(response: { errors: string[] }): void {
 export async function buildSearchIndex(outDir: string, srcDir: string): Promise<void> {
   const outputPath = join(outDir, 'pagefind')
   const stagingPath = join(outDir, '.pagefind-staging')
-  await rm(outputPath, { recursive: true, force: true })
+  const backupPath = join(outDir, '.pagefind-previous')
   await rm(stagingPath, { recursive: true, force: true })
+  await rm(backupPath, { recursive: true, force: true })
+  const started = performance.now()
   try {
+    // The complete new index is generated and validated before the published
+    // directory is touched, so every failure path below keeps the old index.
     const counts = await writeSearchIndex(stagingPath, outDir, srcDir)
-    await rename(stagingPath, outputPath)
-    console.log(`Pagefind: indexed ${counts.pages} documentation pages and ${counts.entries} verified entry destinations in ${relative(process.cwd(), outputPath)}`)
+    const hadPrevious = await rename(outputPath, backupPath).then(() => true, (error: unknown) => {
+      if ((error as { code?: string })?.code === 'ENOENT') return false
+      throw error
+    })
+    try {
+      await rename(stagingPath, outputPath)
+    } catch (error) {
+      // Rollback: publish nothing rather than shipping a missing/broken index.
+      if (hadPrevious) await rename(backupPath, outputPath).catch(() => {})
+      throw error
+    }
+    await rm(backupPath, { recursive: true, force: true })
+    const { bytes, files } = await measureDirectory(outputPath)
+    console.log(`Pagefind: indexed ${counts.pages} documentation pages and ${counts.entries} verified entry destinations in ${(performance.now() - started).toFixed(0)}ms, ${(bytes / 1024 / 1024).toFixed(2)}MB across ${files} files in ${relative(process.cwd(), outputPath)}`)
   } finally {
     await rm(stagingPath, { recursive: true, force: true })
   }
+}
+
+async function measureDirectory(dir: string): Promise<{ bytes: number; files: number }> {
+  let bytes = 0
+  let files = 0
+  for (const entry of await readdir(dir, { recursive: true })) {
+    const info = await stat(join(dir, entry))
+    if (info.isFile()) { bytes += info.size; files++ }
+  }
+  return { bytes, files }
 }
 
 async function writeSearchIndex(outputPath: string, outDir: string, srcDir: string) {
@@ -56,7 +82,10 @@ async function writeSearchIndex(outputPath: string, outDir: string, srcDir: stri
       rootSelector: '.vp-doc',
       forceLanguage: 'en',
       includeCharacters: '+#',
-      excludeSelectors: ['.header-anchor', '.store-badge', '.store-separator', 'svg', 'button']
+      // `.directory-legend` is the directory filter bar: interactive chrome
+      // (chips, counts, placeholder) repeated on every category page, not
+      // content. Its framework words would otherwise index twice per page.
+      excludeSelectors: ['.header-anchor', '.store-badge', '.store-separator', '.directory-legend', 'svg', 'button']
     })
     index = created.index
     checkErrors(created)

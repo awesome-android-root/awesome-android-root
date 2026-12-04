@@ -86,10 +86,13 @@ describe('search', () => {
     await page.waitForSelector('.aar-search-button', { visible: true })
     expect(requests).toEqual([])
 
+    // Opening the dialog initializes the engine from the configured base path.
+    const engineRequest = page.waitForRequest((request) => /\/pagefind\/pagefind\.js(\?|$)/.test(request.url()), { timeout: 5000 })
     await page.keyboard.down('Control')
     await page.keyboard.press('k')
     await page.keyboard.up('Control')
     await page.waitForFunction(() => document.activeElement?.id === 'aar-search-input')
+    expect((await engineRequest).url().startsWith(baseURL)).toBe(true)
     await page.locator('#aar-search-input').fill('AdAway')
     await page.waitForSelector('[role="option"] strong')
     expect(await page.$eval('[role="option"] strong', (node) => node.textContent)).toBe('AdAway')
@@ -112,10 +115,47 @@ describe('search', () => {
     expect(new URL(page.url()).pathname).toBe(new URL('apps-and-modules/ad-blocking', baseURL).pathname)
     await page.waitForFunction(() => document.getElementById(location.hash.slice(1)) !== null)
     expect(await page.evaluate(() => document.getElementById(location.hash.slice(1))?.textContent)).toContain('AdAway')
-    expect(requests.filter((url) => url.endsWith('/pagefind.js'))).toHaveLength(1)
 
+    // Reopening reuses the initialized engine: the exact title "Magisk" is
+    // promoted ahead of longer names, capped at the configured result count,
+    // and Pagefind itself is never imported twice.
     await page.locator('.aar-search-button').click()
     await page.waitForFunction(() => document.activeElement?.id === 'aar-search-input')
+    await page.locator('#aar-search-input').fill('Magisk')
+    await page.waitForSelector('[role="option"] strong')
+    expect(await page.$eval('[role="option"] strong', (node) => node.textContent)).toBe('Magisk')
+    expect(await page.$$eval('[role="option"]', (options) => options.length)).toBe(18)
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector('dialog')?.open && document.activeElement?.classList.contains('aar-search-button'))
+    expect(requests.filter((url) => /\/pagefind\/pagefind\.js(\?|$)/.test(url))).toHaveLength(1)
+  })
+
+  test('prioritizes exact titles and returns applications and documentation', async () => {
+    await page.goto(baseURL)
+    await page.locator('.aar-search-button').click()
+    await page.waitForFunction(() => document.activeElement?.id === 'aar-search-input')
+    await page.locator('#aar-search-input').fill('Magisk')
+    await page.waitForSelector('[role="option"] strong')
+    expect(await page.$eval('[role="option"] strong', (node) => node.textContent)).toBe('Magisk')
+    await page.locator('#aar-search-input').fill('Bootloop')
+    await page.waitForFunction(() => {
+      const options = [...document.querySelectorAll('[role="option"]')]
+      return options.length > 0 && options.some((option) => option.getAttribute('href')?.includes('troubleshooting'))
+    })
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector('dialog')?.open)
+  })
+
+  test('works in a mobile viewport', async () => {
+    await page.setViewport({ width: 390, height: 844 })
+    await page.goto(baseURL)
+    await page.locator('.aar-search-button').click()
+    await page.waitForFunction(() => document.activeElement?.id === 'aar-search-input')
+    const box = await (await page.$('.aar-search-dialog'))!.boundingBox()
+    expect(box!.width).toBeLessThanOrEqual(390)
+    await page.locator('#aar-search-input').fill('AdAway')
+    await page.waitForSelector('[role="option"] strong')
+    expect(await page.$eval('[role="option"] strong', (node) => node.textContent)).toBe('AdAway')
     await page.keyboard.press('Escape')
     await page.waitForFunction(() => !document.querySelector('dialog')?.open && document.activeElement?.classList.contains('aar-search-button'))
   })

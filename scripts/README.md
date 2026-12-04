@@ -300,8 +300,10 @@ Excluded category pages do not leak synthetic entries into search. Category
 introductions/headings remain searchable; app lists are not indexed twice.
 
 Output is written to `.pagefind-staging` and published as `pagefind/` only after
-successful indexing and service cleanup. A failed build removes stale/staging
-output rather than leaving a partial index. This uses cheap build-time invariants,
+successful indexing and service cleanup, and only after the complete validated
+index exists. The swap moves the previous index aside first and restores it if
+promotion fails, so a failed build keeps the last good index instead of a
+partial or missing one. This uses cheap build-time invariants,
 not another browser suite or private-fragment-format inspector.
 
 Deploy the entire build output, including this directory, on any static host.
@@ -322,7 +324,8 @@ with a Retry button that resets Pagefind's failed module/worker state.
 ### Indexing and ranking
 
 - Only `.vp-doc` content is indexed. Navigation, sidebar, footer, Markdown action
-  buttons, SVGs, store badges and heading permalinks are excluded.
+  buttons, SVGs, store badges, the directory filter bar and heading permalinks
+  are excluded.
 - `search: false` frontmatter, the landing layout and 404 are excluded.
 - Each app/module gets one synthetic HTML record with a stable anchor in its
   existing category page. The Markdown plugin adds anchors without changing any
@@ -335,16 +338,22 @@ with a Retry button that resets Pagefind's failed module/worker state.
   owner/repository names, including split CamelCase and hyphens. Maintain those
   source fields; there is no second manually synchronized alias database.
 - English stemming and prefix matching remain enabled; `+` and `#` are kept for
-  technical terms such as C++. In the first 12 Pagefind candidates, the client
-  promotes exact titles, then focused title prefixes, leaving other ordering
-  intact. This avoids arbitrarily inflating index weights for exact names.
+  technical terms such as C++. In a 48-candidate pool, nearly three times the
+  18 shown, the client promotes exact titles, then focused title prefixes,
+  leaving other ordering intact. This avoids arbitrarily inflating index
+  weights for exact names while keeping an exact match discoverable among
+  hundreds of hits.
 - Pagefind is not edit-distance fuzzy search. Its inverse-prefix fallback handles
   some typos (for example `AdAwayy`), but a missing/internal letter can give broad
   matches. Use another spelling or quoted exact terms to narrow those results.
 
 The themed native-dialog UI and Pagefind engine/metadata lazy-load on opening.
-Index chunks and fragments load only for nonempty queries. Only the top 12 result fragments are fetched, not the whole
-corpus. Queries are debounced, stale responses ignored and failed imports retried
+Index chunks and fragments load only for nonempty queries. A ranked pool of 48
+candidate fragments is fetched per query, never the whole corpus, and result
+cards cap at 18. Each query warms its index chunks through Pagefind's
+`preload()` during the debounce window; chunks are cached, so the debounced
+search adds no duplicate requests. Queries are debounced, stale responses
+ignored and failed imports retried
 with a fresh module URL only on failure. The same lazy Pagefind instance powers
 WebMCP `search_site`. `list_pages` and `navigate_to_page` read the small
 build-time `page-index.json` (titles, routes and Markdown paths, a few KB), and
@@ -393,13 +402,18 @@ download a browser.
 
 ### Which tests cover search?
 
-- `tests/unit/search.test.ts`: exact/prefix ranking and deterministic out-of-order
-  search/fragment completion and cancellation; late-import Retry isolation and
+- `tests/unit/search.test.ts`: exact/prefix ranking, partial-title and
+  description-only ordering, special-character queries, the 18-result cap and
+  beyond-cap exact-title promotion, deterministic out-of-order
+  search/fragment completion and cancellation, single-flight loader imports
+  and initialization retries, and late-import Retry isolation with
   active-instance destruction. Run `bun test tests/unit/search.test.ts`.
-- `tests/browser.spec.ts`: **four** production-output smoke tests sharing a
-  single preview server and Chrome instance: two search tests (strict lazy
-  loading, Pagefind/WASM results, highlights, keyboard selection, IME Enter
-  safety, entry navigation, Escape/focus restoration, and in-place Retry
+- `tests/browser.spec.ts`: **five** production-output smoke tests sharing a
+  single preview server and Chrome instance: three search tests (strict lazy
+  loading, engine initialization on open from the configured base, Pagefind/WASM
+  results, highlights, keyboard selection, IME Enter safety, entry navigation,
+  exact-title promotion with the 18-result cap, Escape/focus restoration,
+  mobile viewport layout, duplicate-import protection, and in-place Retry
   recovery), one directory-filter test (framework/license/query filtering, URL
   state sync, section hiding and category navigation), and one WebMCP test
   (tool registration, live callbacks and router navigation). Run
