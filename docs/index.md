@@ -49,7 +49,6 @@ head:
 
 hero:
   name: "Awesome Android Root"
-  text: "Android Root Apps, Modules & Rooting Guides"
   tagline: "Explore 800+ Android apps and root modules, step-by-step rooting guides, and practical troubleshooting for Android power users."
   image:
     light: /images/logo.svg
@@ -63,9 +62,6 @@ hero:
     - theme: alt
       text: Complete Rooting Guides
       link: /rooting-guides/
-    - theme: alt
-      text: "Troubleshooting"
-      link: /troubleshooting
 ---
 
 <div class="vp-doc">
