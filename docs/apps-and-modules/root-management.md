@@ -169,6 +169,7 @@ Since Google's mid-2025 changes, `DEVICE_INTEGRITY` requires a **locked bootload
 - **[Duck ToolBox](https://github.com/eltavine/Duck-ToolBox)** - Provides a WebUI for Tricky Store, TEESimulator and OhMyKeymint configuration, Remote Key Provisioning CSR creation and verification, and Qualcomm Keymaster device ID provisioning. `FOSS` `[M]` `[K]` `[A]`
 - **[fgetpriority](https://github.com/aerath-stuff/fgetpriority)** - Filters getpriority calls to assist app-list hiding; requires a matching loadable kernel module. `FOSS`
 - **[Integrity-Box](https://github.com/MeowDump/Integrity-Box)** - Combines Play Integrity fixes with keybox and target management, property spoofing and system environment cleanup in one module with a WebUI. `FOSS` `[M]` `[K]`
+- **[IsolPolicy](https://github.com/MhmRdd/Isolation-Policy)** - Blocks `useAppZygote` service spawns for selected apps in `system_server` to prevent `app_zygote` SELinux probing; archived. `FOSS` `[LSP]`
 - **[KernelNoSu](https://github.com/fatalcoder524/kernelnosu)** - Replaces KernelSU's kprobe-based su compatibility with a stealth su binary. Needs a kernel carrying the KernelNoSU core_hook patch. `FOSS` `[K]`
 - **[Komodo Build Props](https://github.com/Elcapitanoe/Komodo-Build-Prop#komodo-build-props)** - Spoofs your device as a Pixel 9 Pro XL (komodo). `FOSS` `[M]` `[A]`
 - **[OhMyKeymint](https://github.com/qwq233/OhMyKeymint)** - Custom keystore implementation for Android Keystore Spoofer. `FOSS` `[M]` `[K]`
