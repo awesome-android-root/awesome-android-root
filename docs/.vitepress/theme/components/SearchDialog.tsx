@@ -58,9 +58,9 @@ export default defineComponent({
         dialog.value?.showModal()
         input.value?.focus()
         input.value?.select()
-        // Warm only engine/metadata on interaction, never the complete corpus.
-        // Report failures when a query is submitted, with the normal Retry state.
-        void loadPagefind(site.value.base).then((engine) => engine.init()).catch(() => {})
+        // Warm the ready-to-search engine on interaction, never the complete
+        // corpus. Report failures when a query is submitted, with the Retry state.
+        void loadPagefind(site.value.base).catch(() => {})
         if (query.value.trim()) scheduleSearch()
       } else dialog.value?.close()
     }, { immediate: true })
@@ -71,6 +71,10 @@ export default defineComponent({
       results.value = []
       if (!query.value.trim()) { status.value = 'idle'; return }
       status.value = 'loading'
+      // Warm the index chunks this query needs while the debounce timer runs;
+      // Pagefind caches chunks, so the timed search reuses them without new
+      // requests. Failures surface from the search itself, with Retry.
+      void loadPagefind(site.value.base).then((engine) => engine.preload?.(query.value)).catch(() => {})
       const current = generation
       timer = setTimeout(async () => {
         try {
@@ -95,7 +99,7 @@ export default defineComponent({
       if (props.opened) {
         scheduleSearch()
         input.value?.focus()
-      }
+      } else status.value = 'idle'
     }
 
     async function navigate(result: SearchResult) {
