@@ -60,7 +60,7 @@
     "vitepress"
   ],
   "devDependencies": {
-    "@lucide/vue": "^1.86.0",
+    "@lucide/vue": "^1.88.0",
     "@types/bun": "^1.4.5",
     "@types/markdown-it": "^14.2.0",
     "@vite-pwa/vitepress": "^2.0.6",
@@ -70,7 +70,7 @@
     "vite": "^8.4.1",
     "vitepress": "2.0.0-alpha.21",
     "vitepress-plugin-llms": "1.15.0",
-    "vue": "^3.5.46"
+    "vue": "^3.5.47"
   },
   "engines": {
     "node": ">=26"
