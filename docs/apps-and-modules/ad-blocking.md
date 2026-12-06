@@ -48,6 +48,7 @@ hosts/DNS-based tools that block ads, trackers and malware system-wide, in every
 
 ## DNS & Network Filtering
 
+- **[AdBlock Pro](https://github.com/Ccmra404/AdBlock-Pro)** - Local DNS ad blocker powered by AdGuard Home with a Material 3 WebUI, per-app exclusion, VPN/TUN automatic bypass, domain observation and optional AI-assisted domain analysis. `FOSS` `[M]` `[K]` `[A]`
 - **[AdGuardHome for Root](https://github.com/twoone-3/AdGuardHomeForRoot/blob/main/README_en.md#adguardhome-for-root)** - Runs AdGuard Home as a local DNS server to filter ads, trackers and malware. `FOSS` `[M]` `[A]`
 - **[DNS Toggle](https://github.com/ELowry/DNSToggle)** - Toggles Private DNS through the Quick Settings panel. `FOSS`
 - **[ForceDNS Cloudflare](https://github.com/LuferOS/forcedns_Magisk-kernelsu)** - Forces all standard DNS traffic (port 53) to use 1.1.1.1 via iptables. Overrides network DNS. `FOSS` `[M]` `[K]`
