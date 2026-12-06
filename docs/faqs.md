@@ -410,7 +410,7 @@ For recovery tools and model-specific cautions, see [device troubleshooting](./t
    - [Backup apps](./apps-and-modules/backup#backup-restore) - Check each tool's coverage
    - [File managers](./apps-and-modules/file-management#file-managers) - Root-enabled file access
    - [Firewall tools](./apps-and-modules/security#firewalls-filtering) - Network control
-   - [Browse the 800+ app and module collection](./apps-and-modules/) for more
+   - [Browse the 850+ app and module collection](./apps-and-modules/) for more
 
 **Next Steps:**
 

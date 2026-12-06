@@ -213,7 +213,7 @@ Browser-based flashers use WebUSB/Web Serial in Chrome or Edge. No desktop insta
 | **MMRL** | Multi-repository module manager | Supports Magisk, KernelSU and APatch; inspect each module's source | [GitHub](https://github.com/MMRLApp/MMRL) |
 | **Magisk Modules Alt Repo** | Magisk module repository | Community-submitted modules, browsable with MMRL | [GitHub](https://github.com/Magisk-Modules-Alt-Repo) |
 | **LSPosed Modules** | Xposed & `libxposed` modules | App and system modifications | [modules.lsposed.org](https://modules.lsposed.org/) · [GitHub](https://github.com/Xposed-Modules-Repo) |
-| **Apps & Modules Index** | Curated collection | 800+ apps and modules | [Collection](./apps-and-modules/index.md) |
+| **Apps & Modules Index** | Curated collection | 850+ apps and modules | [Collection](./apps-and-modules/index.md) |
 | **IzzyOnDroid** | F-Droid repo | FOSS apps | [IzzyOnDroid](https://apt.izzysoft.de/fdroid/) |
 | **KernelSU Module Repo** | KernelSU modules | Official module repository | [modules.kernelsu.org](https://modules.kernelsu.org/) |
 
