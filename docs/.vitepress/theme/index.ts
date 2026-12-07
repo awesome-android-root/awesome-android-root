@@ -9,8 +9,6 @@ import StepChecklist from './components/StepChecklist.tsx'
 import PwaReload from './PwaReload.tsx'
 import BackToTop from './BackToTop.tsx'
 import StoreLink from './components/StoreLink.tsx'
-import LandingIcon from './components/LandingIcon.tsx'
-import BrandIcon from './components/BrandIcon.tsx'
 import ThemeToggle from './components/ThemeToggle.tsx'
 import PagefindSearch from './components/PagefindSearch.tsx'
 
@@ -26,26 +24,23 @@ const HeroKicker = () =>
 // Check support after mount to keep browser globals out of SSR.
 const WebMcp = defineComponent(() => {
   const supported = ref(false)
-  // Cover the lazy import as well as the registrations performed by the child.
-  let finishReadiness: () => void = () => {}
-  const ready = new Promise<void>((resolve) => { finishReadiness = resolve })
-  let registrationStarted = false
-  function onRegistration(pending: Promise<void>) {
-    registrationStarted = true
-    void pending.then(() => finishReadiness(), () => finishReadiness())
-  }
+  // Covers a failed lazy import and an unmount before registration finishes.
+  const ready = Promise.withResolvers<void>()
   const Tools = defineAsyncComponent(async () => {
     try { return await import('./WebMcp.tsx') }
-    catch (error) { finishReadiness(); throw error }
+    catch (error) {
+      ready.resolve()
+      throw error
+    }
   })
   onMounted(() => {
     const modelContext = document.modelContext
     if (typeof modelContext?.registerTool !== 'function') return
-    if (typeof modelContext.waitForToolsUntil === 'function') modelContext.waitForToolsUntil(ready)
+    modelContext.waitForToolsUntil?.(ready.promise)
     supported.value = true
   })
-  onUnmounted(() => { if (!registrationStarted) finishReadiness() })
-  return () => supported.value ? h(Tools, { onRegistration }) : null
+  onUnmounted(() => ready.resolve())
+  return () => supported.value ? h(Tools, { onRegistered: () => ready.resolve() }) : null
 })
 
 export default {
@@ -69,7 +64,5 @@ export default {
     app.component('StepChecklist', StepChecklist)
     app.component('FilterBar', FilterBar)
     app.component('StoreLink', StoreLink)
-    app.component('LandingIcon', LandingIcon)
-    app.component('BrandIcon', BrandIcon)
   }
 } satisfies Theme

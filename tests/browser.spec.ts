@@ -101,7 +101,7 @@ describe('search', () => {
     await page.keyboard.press('ArrowUp')
     await page.waitForFunction(() => {
       const options = document.querySelectorAll('[role="option"]')
-      return options.length > 0 && options[options.length - 1].getAttribute('aria-selected') === 'true'
+      return options.length > 0 && options[options.length - 1]?.getAttribute('aria-selected') === 'true'
     })
     await page.keyboard.press('ArrowDown')
     await page.waitForFunction(() => document.querySelector('[role="option"]')?.getAttribute('aria-selected') === 'true')
@@ -271,12 +271,12 @@ describe('WebMCP', () => {
       const context = { signal: new AbortController().signal }
       return {
         names: Object.keys(tools),
-        search: await tools.search_site.execute({ query: 'AdAway' }, context),
-        invalid: await tools.search_site.execute({ query: 'AdAway', maxResults: null }, context),
-        pages: await tools.list_pages.execute({}, context),
-        markdown: await tools.get_page.execute({ url: `${root}rooting-guides.md#quick-navigation` }, context),
-        route: await tools.get_page.execute({ url: `${root}rooting-guides/` }, context),
-        missing: await tools.get_page.execute({ url: 'https://example.org/unknown' }, context)
+        search: await tools.search_site!.execute({ query: 'AdAway' }, context),
+        invalid: await tools.search_site!.execute({ query: 'AdAway', maxResults: null }, context),
+        pages: await tools.list_pages!.execute({}, context),
+        markdown: await tools.get_page!.execute({ url: `${root}rooting-guides.md#quick-navigation` }, context),
+        route: await tools.get_page!.execute({ url: `${root}rooting-guides/` }, context),
+        missing: await tools.get_page!.execute({ url: 'https://example.org/unknown' }, context)
       }
     })
 
@@ -289,7 +289,7 @@ describe('WebMCP', () => {
     expect(result.route).toEqual(result.markdown)
     expect(result.missing).toEqual({ error: { code: 'PAGE_NOT_FOUND', message: 'Page not found. Use a URL from list_pages.' } })
 
-    const navigation = await page.evaluate(async () => window.mcpTest.tools.navigate_to_page.execute({ url: `${location.pathname}rooting-guides.md#quick-navigation` }, { signal: new AbortController().signal }))
+    const navigation = await page.evaluate(async () => window.mcpTest.tools.navigate_to_page!.execute({ url: `${location.pathname}rooting-guides.md#quick-navigation` }, { signal: new AbortController().signal }))
     const target = new URL('rooting-guides/#quick-navigation', baseURL)
     expect(navigation).toEqual({ navigatedTo: target.pathname + target.hash })
     expect(new URL(page.url()).pathname).toBe(target.pathname)

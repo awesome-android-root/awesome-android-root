@@ -8,14 +8,14 @@ import { LLMS_DESCRIPTION, llmsDetails, llmsSidebar, llmsTxtTemplate } from './l
 
 const base = process.env.SITE_BASE || '/'
 
-const systemFontsPlugin: Plugin = {
+/** Use the site's own font stack instead of VitePress's web-font import. */
+const systemFonts: Plugin = {
   name: 'aar-system-fonts',
   enforce: 'pre',
   resolveId(source, importer) {
-    if (importer?.includes('theme-default') && /(^|\/)styles\/fonts\.css$/.test(source)) {
-      return fileURLToPath(new URL('../theme/fonts.css', import.meta.url))
-    }
-    return null
+    return importer?.includes('theme-default') && /(^|\/)styles\/fonts\.css$/.test(source)
+      ? fileURLToPath(new URL('../theme/fonts.css', import.meta.url))
+      : null
   }
 }
 
@@ -23,7 +23,7 @@ const systemFontsPlugin: Plugin = {
  * docs/public/app-index.json stays fetchable through raw.githubusercontent.com,
  * but it is not part of the deployed site, so remove the copy Vite emits.
  */
-const dropAppIndexFromDist: Plugin = {
+const dropAppIndex: Plugin = {
   name: 'aar-drop-app-index',
   apply: 'build',
   enforce: 'post',
@@ -32,7 +32,7 @@ const dropAppIndexFromDist: Plugin = {
   }
 }
 
-export const vite: UserConfig['vite'] = {
+export const vite: NonNullable<UserConfig['vite']> = {
   plugins: [
     llmstxt({
       // A dedicated list with each page once; the visual sidebars repeat
@@ -49,20 +49,13 @@ export const vite: UserConfig['vite'] = {
       // Accept: text/markdown keeps working for every published route.
       ignoreFilesPerOutput: { llmsTxt: [...UNLISTED_PAGES], llmsFullTxt: [...UNLISTED_PAGES] }
     }),
-    systemFontsPlugin,
-    dropAppIndexFromDist
+    systemFonts,
+    dropAppIndex
   ],
-  build: {
-    target: 'es2024',
-    chunkSizeWarningLimit: 1000,
-  },
+  build: { target: 'es2024', chunkSizeWarningLimit: 1000 },
   server: {
     warmup: { clientFiles: ['.vitepress/theme/**/*.{ts,tsx}'] },
-    allowedHosts: true,
+    allowedHosts: true
   },
-  oxc: {
-    jsx: { runtime: 'automatic', importSource: 'vue' },
-    target: 'es2024'
-  },
-
+  oxc: { jsx: { runtime: 'automatic', importSource: 'vue' }, target: 'es2024' }
 }

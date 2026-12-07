@@ -7,15 +7,14 @@ import './SearchDialog.css'
 function searchGroup(result: SearchResult): string {
   if (result.url.includes('/apps-and-modules/')) return 'Apps'
   if (result.url.includes('/troubleshooting')) return 'Troubleshooting'
-  if (result.url.includes('/guides/') || result.url.includes('/rooting-guides/') || result.url.includes('/general-guides/')) return 'Guides'
+  if (/\/[a-z-]*guides\//.test(result.url)) return 'Guides'
   return 'Resources'
 }
+
 function resultCategory(result: SearchResult): string {
-  const path = result.url.split('#')[0].split('?')[0]
-  const slug = path.split('/').filter(Boolean).at(-1) ?? ''
+  const slug = result.url.replace(/[#?].*$/, '').split('/').filter(Boolean).at(-1) ?? ''
   return slug.replace(/\.html$/, '').replace(/-/g, ' ') || searchGroup(result)
 }
-
 
 export default defineComponent({
   props: { opened: { type: Boolean, required: true } },
@@ -27,15 +26,17 @@ export default defineComponent({
     const input = ref<HTMLInputElement>()
     const query = ref('')
     const results = ref<SearchResult[]>([])
-    const groupedResults = computed(() => {
-      const groups = [...new Set(results.value.map(searchGroup))]
-      return groups.flatMap((group) => results.value.filter((result) => searchGroup(result) === group))
-    })
     const status = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
     const selected = ref(-1)
     const session = createSearchSession()
     let timer: ReturnType<typeof setTimeout> | undefined
     let generation = 0
+
+    // Group headings appear once, in the order Pagefind ranked the groups.
+    const groupedResults = computed(() => {
+      const groups = [...new Set(results.value.map(searchGroup))]
+      return groups.flatMap((group) => results.value.filter((result) => searchGroup(result) === group))
+    })
 
     function cancel() {
       generation++
@@ -51,19 +52,6 @@ export default defineComponent({
       // A queued close event may arrive after the user has reopened the dialog.
       if (!dialog.value?.open) { cancel(); emit('close') }
     }
-    watch(() => props.opened, async (opened) => {
-      await nextTick()
-      if (opened !== props.opened) return
-      if (opened) {
-        dialog.value?.showModal()
-        input.value?.focus()
-        input.value?.select()
-        // Warm the ready-to-search engine on interaction, never the complete
-        // corpus. Report failures when a query is submitted, with the Retry state.
-        void loadPagefind(site.value.base).catch(() => {})
-        if (query.value.trim()) scheduleSearch()
-      } else dialog.value?.close()
-    }, { immediate: true })
 
     function scheduleSearch() {
       cancel()
@@ -89,6 +77,19 @@ export default defineComponent({
         }
       }, 180)
     }
+
+    watch(() => props.opened, async (opened) => {
+      await nextTick()
+      if (opened !== props.opened) return
+      if (!opened) { dialog.value?.close(); return }
+      dialog.value?.showModal()
+      input.value?.focus()
+      input.value?.select()
+      // Warm the ready-to-search engine on interaction, never the complete
+      // corpus. Report failures when a query is submitted, with the Retry state.
+      void loadPagefind(site.value.base).catch(() => {})
+      if (query.value.trim()) scheduleSearch()
+    }, { immediate: true })
     watch(query, scheduleSearch)
     onBeforeUnmount(cancel)
 
@@ -106,20 +107,55 @@ export default defineComponent({
       close()
       await router.go(result.url)
     }
+
     function keyboard(event: KeyboardEvent) {
       if (event.isComposing) return
-      if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && groupedResults.value.length) {
+      const count = groupedResults.value.length
+      if (!count) return
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault()
         const direction = event.key === 'ArrowDown' ? 1 : -1
         selected.value = selected.value < 0
-          ? (direction === 1 ? 0 : groupedResults.value.length - 1)
-          : (selected.value + direction + groupedResults.value.length) % groupedResults.value.length
+          ? (direction === 1 ? 0 : count - 1)
+          : (selected.value + direction + count) % count
         document.getElementById(`search-result-${selected.value}`)?.scrollIntoView({ block: 'nearest' })
-      } else if (event.key === 'Enter' && groupedResults.value.length) {
+      } else if (event.key === 'Enter') {
         // Enter without an arrow selection intentionally opens the first result.
         event.preventDefault()
-        void navigate(groupedResults.value[Math.max(0, selected.value)])
+        const first = groupedResults.value[Math.max(0, selected.value)]
+        if (first) void navigate(first)
       }
+    }
+
+    function statusMessage() {
+      switch (status.value) {
+        case 'idle': return 'Search Android root apps, modules and documentation.'
+        case 'loading': return 'Searching…'
+        case 'error': return <>Search is unavailable. <button type="button" onClick={retry}>Retry</button>. For local search, build the site and use docs:preview.</>
+        case 'ready':
+          return groupedResults.value.length
+            ? `Showing up to ${groupedResults.value.length} top results`
+            : `No results for “${query.value}”. Try a shorter name or another spelling.`
+      }
+    }
+
+    function resultItem(result: SearchResult, index: number) {
+      const previous = groupedResults.value[index - 1]
+      return (
+        <li key={result.url} role="presentation" class={{ 'search-result-selected': selected.value === index }}>
+          {(!previous || searchGroup(previous) !== searchGroup(result)) && <span class="search-group-label">{searchGroup(result)}</span>}
+          <a id={`search-result-${index}`} href={result.url} role="option" aria-selected={selected.value === index} tabindex={-1}
+            onClick={(event) => {
+              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+              event.preventDefault()
+              void navigate(result)
+            }} onFocus={() => { selected.value = index }}>
+            <span class="search-category">{resultCategory(result)}</span><strong>{result.meta.title || result.url}</strong>
+            {/* Pagefind's excerpt is HTML-escaped by its API, with only mark tags added. */}
+            <span class="search-excerpt" innerHTML={result.excerpt} />
+          </a>
+        </li>
+      )
     }
 
     return () => (
@@ -144,27 +180,9 @@ export default defineComponent({
               {query.value && <button type="button" aria-label="Reset search" onClick={() => { query.value = ''; input.value?.focus() }}>Clear</button>}
               <button type="button" aria-label="Close search" onClick={close}>Esc</button>
             </div>
-            <p class="search-status" role="status" aria-live="polite">
-              {status.value === 'idle' ? 'Search Android root apps, modules and documentation.'
-                : status.value === 'loading' ? 'Searching…'
-                : status.value === 'error' ? <>Search is unavailable. <button type="button" onClick={retry}>Retry</button>. For local search, build the site and use docs:preview.</>
-                : !groupedResults.value.length ? `No results for “${query.value}”. Try a shorter name or another spelling.`
-                : `Showing up to ${groupedResults.value.length} top results`}
-            </p>
+            <p class="search-status" role="status" aria-live="polite">{statusMessage()}</p>
             <ul id="aar-search-results" role="listbox" aria-label="Search results" hidden={!groupedResults.value.length} aria-busy={status.value === 'loading'}>
-              {groupedResults.value.map((result, index) => <li key={result.url} role="presentation" class={{ 'search-result-selected': selected.value === index }}>
-                {(index === 0 || searchGroup(groupedResults.value[index - 1]) !== searchGroup(result)) && <span class="search-group-label">{searchGroup(result)}</span>}
-                <a id={`search-result-${index}`} href={result.url} role="option" aria-selected={selected.value === index} tabindex={-1}
-                  onClick={(event) => {
-                    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
-                    event.preventDefault()
-                    void navigate(result)
-                  }} onFocus={() => { selected.value = index }}>
-                  <span class="search-category">{resultCategory(result)}</span><strong>{result.meta.title || result.url}</strong>
-                  {/* Pagefind's excerpt is HTML-escaped by its API, with only mark tags added. */}
-                  <span class="search-excerpt" innerHTML={result.excerpt} />
-                </a>
-              </li>)}
+              {groupedResults.value.map(resultItem)}
             </ul>
             <footer id="aar-search-help">↑↓ to navigate · Enter to select · Esc to close</footer>
           </div>
