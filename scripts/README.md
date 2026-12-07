@@ -113,6 +113,22 @@ server or browser: `llms.txt` lists every page and the bundle exactly once,
 every Markdown copy reaches the same page, file and anchor as its source link,
 through the published Markdown URL.
 
+## docs/.vitepress/markdown
+
+One Markdown-It pipeline (`markdown/index.ts`) is shared by the site build, the
+link checker and the Pagefind renderer. Three plugins run in order:
+
+* `iconPlugin.ts` replaces `<LandingIcon>` and `<BrandIcon>` with inline SVG from
+  `docs/.vitepress/icons.ts`. The same module renders nav and sidebar icons via
+  `withIcons`, so the client ships no icon component or icon JavaScript.
+* `storeLinkPlugin.ts` turns F-Droid, IzzyOnDroid and Google Play badge links
+  into one `<StoreLink>` token.
+* `entryPlugin.ts` adds the filter bar, stable entry anchors and filter metadata
+  to directory pages.
+
+Icons are keyed by Lucide slug; `IconName` makes a typo in navigation a type
+error, and an unknown landing icon fails the build.
+
 ## prepare-build.ts
 
 Fetches full git history when `.git/shallow` is present, because VitePress needs
@@ -148,7 +164,7 @@ when you want the install to fail instead of changing it.
 
 ```bash
 bun run typecheck       # native Bun checks, separate runtime environments
-bun run test            # unit tests in tests/unit (entries, links, LLM outputs, Markdown, MCP, middleware, search, SEO)
+bun run test            # unit tests in tests/unit (entries, icons, links, LLM outputs, Markdown, MCP, middleware, search, SEO)
 bun run lint            # internal links and entry lint (blocking on errors)
 bun run docs:build      # generate counts, render VitePress, then index Pagefind
 bun run test:llms       # llms.txt, llms-full.txt and Markdown copies in the build (no browser)
@@ -187,7 +203,9 @@ The tsconfigs select environments, **not TypeScript versions**:
 - `tsconfig.worker.json`: Cloudflare middleware, WebWorker types.
 - `tsconfig.tests.json`: unit/browser-test harnesses, Bun and DOM types.
 
-All use the same built-in Bun checker and shared strict configuration. `skipLibCheck`
+All use the same built-in Bun checker and shared strict configuration, including
+`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noUnusedLocals`,
+`noUnusedParameters`, `noImplicitOverride` and `noFallthroughCasesInSwitch`. `skipLibCheck`
 skips dependency declarations, not custom code. No custom-code typechecks are
 disabled. Lucide's undeclared per-icon `__iconData` exports have a narrow ambient
 contract using its official `LucideIconData` type, not an untyped module shim.

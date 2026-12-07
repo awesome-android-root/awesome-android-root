@@ -17,8 +17,8 @@ describe('search ranking', () => {
   test('exact and focused prefix titles beat incidental mentions', () => {
     const titles = ['Android Ad Blocking Guide', 'AdAway Helper', 'AdAway']
       .map((title) => ({ ...result, meta: { title } }))
-    expect(rankTitles(titles, 'adaway')[0].meta.title).toBe('AdAway')
-    expect(rankTitles(titles, 'AdAw')[0].meta.title).toBe('AdAway')
+    expect(rankTitles(titles, 'adaway')[0]!.meta.title).toBe('AdAway')
+    expect(rankTitles(titles, 'AdAw')[0]!.meta.title).toBe('AdAway')
     expect(rankTitles(titles, 'hosts')).toEqual(titles)
   })
 
@@ -35,10 +35,10 @@ describe('search ranking', () => {
   test('special-character technical queries match normalized titles', () => {
     const cpp = { ...result, meta: { title: 'C++' } }
     const guide = { ...result, meta: { title: 'C++ Tutorials' } }
-    expect(rankTitles([guide, cpp], 'C++')[0].meta.title).toBe('C++')
-    expect(rankTitles([{ ...result, meta: { title: 'Noogle Magisk' } }, cpp], 'c++')[0].meta.title).toBe('C++')
+    expect(rankTitles([guide, cpp], 'C++')[0]!.meta.title).toBe('C++')
+    expect(rankTitles([{ ...result, meta: { title: 'Noogle Magisk' } }, cpp], 'c++')[0]!.meta.title).toBe('C++')
     const next = { ...result, meta: { title: 'Zygisk Next' } }
-    expect(rankTitles([{ ...result, meta: { title: 'Zygisk' } }, next], 'Zygisk Next')[0].meta.title).toBe('Zygisk Next')
+    expect(rankTitles([{ ...result, meta: { title: 'Zygisk' } }, next], 'Zygisk Next')[0]!.meta.title).toBe('Zygisk Next')
   })
 })
 
@@ -48,11 +48,11 @@ describe('search session', () => {
     // The exact title sits at position 21, outside the first 18 results.
     const engine = engineWithResults([...filler.slice(0, 20), { ...result, meta: { title: 'Magisk' } }, ...filler.slice(20)])
     const found = await createSearchSession().run(engine, 'Magisk')
-    expect(found![0].meta.title).toBe('Magisk')
+    expect(found![0]!.meta.title).toBe('Magisk')
     expect(found).toHaveLength(SEARCH_RESULT_LIMIT)
     // Remaining results keep Pagefind's original relevance order.
-    expect(found![1].meta.title).toBe('Filler 0')
-    expect(found![SEARCH_RESULT_LIMIT - 1].meta.title).toBe('Filler 16')
+    expect(found![1]!.meta.title).toBe('Filler 0')
+    expect(found![SEARCH_RESULT_LIMIT - 1]!.meta.title).toBe('Filler 16')
   })
 
   test('a smaller result set is returned in full, in relevance order', async () => {

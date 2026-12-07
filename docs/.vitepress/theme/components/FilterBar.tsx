@@ -1,13 +1,17 @@
 import { computed, defineComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 
-const frameworks = ['Magisk', 'KernelSU', 'APatch', 'LSPosed']
+const FRAMEWORKS = ['Magisk', 'KernelSU', 'APatch', 'LSPosed']
+const LICENSES = ['FOSS', 'Proprietary']
 const PIN_STORAGE_KEY = 'aar:directory-filters-pinned'
+
+interface Entry { element: HTMLElement; text: string; tags: string[]; license: string }
+interface Section { heading: HTMLElement; entries: HTMLElement[] }
 
 export default defineComponent(() => {
   const { page } = useData()
   const query = ref('')
-  const selected = ref<string[]>([])
+  const frameworks = ref<string[]>([])
   const license = ref('')
   const count = ref(0)
   const total = ref(0)
@@ -15,13 +19,10 @@ export default defineComponent(() => {
   const dialog = ref<HTMLDialogElement>()
   const dialogOpen = ref(false)
   const pinned = ref(false)
-  const activeFilters = computed(() => [
-    ...selected.value,
-    ...(license.value ? [license.value] : [])
-  ])
+  const activeFilters = computed(() => [...frameworks.value, ...(license.value ? [license.value] : [])])
   const hasFilters = computed(() => !!query.value.trim() || activeFilters.value.length > 0)
-  let entries: { element: HTMLElement; text: string; tags: string[]; license: string }[] = []
-  let sections: { heading: HTMLElement; entries: HTMLElement[] }[] = []
+  let entries: Entry[] = []
+  let sections: Section[] = []
   let restoring = false
 
   function restore() {
@@ -29,8 +30,9 @@ export default defineComponent(() => {
     restoring = true
     query.value = params.get('q') ?? ''
     // URLSearchParams decodes + as a space; accept old comma-separated links too.
-    selected.value = [...new Set((params.get('framework') ?? '').split(/[\s,]+/).filter((value) => frameworks.includes(value)))]
-    license.value = ['FOSS', 'Proprietary'].includes(params.get('license') ?? '') ? params.get('license')! : ''
+    frameworks.value = [...new Set((params.get('framework') ?? '').split(/[\s,]+/).filter((value) => FRAMEWORKS.includes(value)))]
+    const savedLicense = params.get('license') ?? ''
+    license.value = LICENSES.includes(savedLicense) ? savedLicense : ''
     // Remove the retired filter from links shared before the star was restored.
     if (params.has('featured')) {
       const url = new URL(location.href)
@@ -40,38 +42,42 @@ export default defineComponent(() => {
     restoring = false
     apply(false)
   }
+
   function apply(updateUrl = true) {
     const search = query.value.trim().toLowerCase()
     let visible = 0
     for (const entry of entries) {
       entry.element.hidden = !(entry.text.includes(search) &&
-        (!selected.value.length || selected.value.some((tag) => entry.tags.includes(tag))) &&
+        (!frameworks.value.length || frameworks.value.some((tag) => entry.tags.includes(tag))) &&
         (!license.value || entry.license === license.value))
       if (!entry.element.hidden) visible++
     }
     count.value = visible
-    for (const section of sections) {
-      section.heading.hidden = section.entries.every((entry) => entry.hidden)
-    }
+    for (const section of sections) section.heading.hidden = section.entries.every((entry) => entry.hidden)
     if (updateUrl && !restoring) {
       const url = new URL(location.href)
       for (const key of ['q', 'framework', 'license', 'featured']) url.searchParams.delete(key)
       if (query.value.trim()) url.searchParams.set('q', query.value.trim())
-      if (selected.value.length) url.searchParams.set('framework', selected.value.join(' '))
+      if (frameworks.value.length) url.searchParams.set('framework', frameworks.value.join(' '))
       if (license.value) url.searchParams.set('license', license.value)
       history.replaceState(history.state, '', url)
     }
   }
+
   function clear() {
     restoring = true
-    query.value = ''; selected.value = []; license.value = ''
+    query.value = ''
+    frameworks.value = []
+    license.value = ''
     restoring = false
     apply()
   }
+
   function removeFilter(value: string) {
-    if (selected.value.includes(value)) selected.value = selected.value.filter((item) => item !== value)
+    if (frameworks.value.includes(value)) frameworks.value = frameworks.value.filter((item) => item !== value)
     else if (license.value === value) license.value = ''
   }
+
   async function setupPage() {
     await nextTick()
     entries = [...document.querySelectorAll<HTMLElement>('.vp-doc .directory-entry')].map((element) => ({
@@ -93,15 +99,21 @@ export default defineComponent(() => {
     restore()
     ready.value = true
   }
-  watch([query, selected, license], () => { if (!restoring) apply() }, { flush: 'sync' })
+
+  watch([query, frameworks, license], () => { if (!restoring) apply() }, { flush: 'sync' })
   watch(() => page.value.relativePath, setupPage)
+  watch(pinned, (value) => { try { localStorage.setItem(PIN_STORAGE_KEY, String(value)) } catch { /* Storage is optional. */ } })
+
   onMounted(() => {
     try { pinned.value = localStorage.getItem(PIN_STORAGE_KEY) === 'true' } catch { /* Pinning still works for this page. */ }
     void setupPage()
     window.addEventListener('popstate', restore)
   })
-  watch(pinned, (value) => { try { localStorage.setItem(PIN_STORAGE_KEY, String(value)) } catch { /* Storage is optional. */ } })
-  onBeforeUnmount(() => { window.removeEventListener('popstate', restore); entries.forEach((entry) => { entry.element.hidden = false }); sections.forEach(({ heading }) => { heading.hidden = false }) })
+  onBeforeUnmount(() => {
+    window.removeEventListener('popstate', restore)
+    for (const entry of entries) entry.element.hidden = false
+    for (const { heading } of sections) heading.hidden = false
+  })
 
   function openDialog() {
     dialog.value?.showModal()
@@ -141,7 +153,7 @@ export default defineComponent(() => {
     <dialog id="directory-filter-dialog" ref={dialog} class="filter-dialog" aria-labelledby="filter-dialog-title" onClose={() => { dialogOpen.value = false }} onClick={(event) => { if (event.target === dialog.value) dialog.value?.close() }}>
       <div class="filter-dialog-content">
         <div class="filter-dialog-header"><div><strong id="filter-dialog-title">Filter entries</strong><p>Choose the tags that match your setup.</p></div><button type="button" onClick={() => dialog.value?.close()}>Done</button></div>
-        <fieldset><legend>Framework <span>Match any</span></legend><div class="filter-options">{frameworks.map((framework) => <label class="filter-chip"><input type="checkbox" checked={selected.value.includes(framework)} onChange={(event) => { selected.value = (event.currentTarget as HTMLInputElement).checked ? [...selected.value, framework] : selected.value.filter((item) => item !== framework) }} />{framework}</label>)}</div></fieldset>
+        <fieldset><legend>Framework <span>Match any</span></legend><div class="filter-options">{FRAMEWORKS.map((framework) => <label class="filter-chip"><input type="checkbox" checked={frameworks.value.includes(framework)} onChange={(event) => { frameworks.value = (event.currentTarget as HTMLInputElement).checked ? [...frameworks.value, framework] : frameworks.value.filter((item) => item !== framework) }} />{framework}</label>)}</div></fieldset>
         <label class="filter-license">License<select value={license.value} onChange={(event) => { license.value = (event.currentTarget as HTMLSelectElement).value }}><option value="">Any license</option><option value="FOSS">FOSS</option><option value="Proprietary">Proprietary</option></select></label>
         <div class="filter-dialog-footer"><button type="button" disabled={!hasFilters.value} onClick={clear}>Clear filters</button></div>
       </div>

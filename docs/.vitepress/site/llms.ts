@@ -19,102 +19,75 @@ export interface LlmsSection {
   items: { text: string; link: string }[]
 }
 
+const item = (text: string, link: string) => ({ text, link })
+const section = (text: string, items: LlmsSection['items']): LlmsSection => ({ text, items })
+
 export const LLMS_SECTIONS: LlmsSection[] = [
-  {
-    text: 'Getting Started',
-    items: [
-      { text: 'Home', link: '/' },
-      { text: 'Android Rooting Guide', link: '/rooting-guides/' },
-      { text: 'Compare Root Frameworks', link: '/rooting-guides/root-framework-comparison' }
-    ]
-  },
-  {
-    text: 'Root Methods',
-    items: [
-      { text: 'Magisk', link: '/rooting-guides/magisk-guide' },
-      { text: 'KernelSU', link: '/rooting-guides/kernelsu-guide' },
-      { text: 'APatch', link: '/rooting-guides/apatch-guide' },
-      { text: 'LSPosed Framework', link: '/rooting-guides/lsposed-guide' },
-      { text: 'SUSFS Root Hiding', link: '/rooting-guides/susfs-guide' },
-      { text: 'Temporary Root Without Unlocking', link: '/rooting-guides/root-without-unlocking-bootloader' },
-      { text: 'Bootloader Mods & Temporary Root', link: '/rooting-guides/temporary-root-solutions' }
-    ]
-  },
-  {
-    text: 'Bootloader, Recovery and Custom ROMs',
-    items: [
-      { text: 'Unlock the Bootloader', link: '/rooting-guides/how-to-unlock-bootloader' },
-      { text: 'Install a Custom Recovery', link: '/rooting-guides/how-to-install-custom-recovery' },
-      { text: 'Install a Custom ROM', link: '/rooting-guides/custom-rom-installation' }
-    ]
-  },
-  {
-    text: 'Device-Specific Guides',
-    items: [
-      { text: 'Google Pixel', link: '/rooting-guides/how-to-root-pixel-phone' },
-      { text: 'Samsung Galaxy', link: '/rooting-guides/how-to-root-samsung-phone' },
-      { text: 'Xiaomi, Redmi and POCO', link: '/rooting-guides/how-to-root-xiaomi-phone' },
-      { text: 'OnePlus', link: '/rooting-guides/how-to-root-oneplus-phone' },
-      { text: 'Motorola', link: '/rooting-guides/how-to-root-motorola-phone' },
-      { text: 'Nothing and CMF', link: '/rooting-guides/how-to-root-nothing-phone' }
-    ]
-  },
-  {
-    text: 'Apps and Modules',
-    items: [
-      { text: 'Category Overview', link: '/apps-and-modules/' },
-      { text: 'Root Management', link: '/apps-and-modules/root-management' },
-      { text: 'System', link: '/apps-and-modules/system' },
-      { text: 'Performance & Battery', link: '/apps-and-modules/performance' },
-      { text: 'Privacy', link: '/apps-and-modules/privacy' },
-      { text: 'Security', link: '/apps-and-modules/security' },
-      { text: 'Ad Blocking', link: '/apps-and-modules/ad-blocking' },
-      { text: 'App Modifications', link: '/apps-and-modules/app-modifications' },
-      { text: 'Debloating', link: '/apps-and-modules/debloating' },
-      { text: 'File Management', link: '/apps-and-modules/file-management' },
-      { text: 'Backup', link: '/apps-and-modules/backup' },
-      { text: 'Customization', link: '/apps-and-modules/customization' },
-      { text: 'Audio', link: '/apps-and-modules/audio' },
-      { text: 'Networking', link: '/apps-and-modules/networking' },
-      { text: 'Gaming', link: '/apps-and-modules/gaming' },
-      { text: 'Development', link: '/apps-and-modules/development' },
-      { text: 'Utilities', link: '/apps-and-modules/utilities' }
-    ]
-  },
-  {
-    text: 'General Android Guides',
-    items: [
-      { text: 'Guides Overview', link: '/general-guides/' },
-      { text: 'Ad Blocking', link: '/general-guides/android-adblocking' },
-      { text: 'Debloating', link: '/general-guides/android-apps-debloating' },
-      { text: 'Stop Play Store Auto Updates', link: '/general-guides/stop-android-app-auto-updates-play-store' }
-    ]
-  },
-  {
-    text: 'Troubleshooting and FAQ',
-    items: [
-      { text: 'Troubleshooting', link: '/troubleshooting' },
-      { text: 'FAQ', link: '/faqs' }
-    ]
-  },
-  {
-    text: 'Non-Root Alternatives',
-    items: [{ text: 'Non-Root Alternatives', link: '/non-root-alternatives' }]
-  },
-  {
-    text: 'Resources and Community',
-    items: [{ text: 'Resources', link: '/resources' }]
-  },
-  {
-    text: 'Project and Contributing',
-    items: [
-      { text: 'About', link: '/about' },
-      { text: 'Contributing', link: '/contributing' },
-      { text: 'Contact', link: '/contact' },
-      { text: 'Legal Disclaimer & Safety Notice', link: '/legal-disclaimer' },
-      { text: 'Privacy', link: '/privacy' }
-    ]
-  }
+  section('Getting Started', [
+    item('Home', '/'),
+    item('Android Rooting Guide', '/rooting-guides/'),
+    item('Compare Root Frameworks', '/rooting-guides/root-framework-comparison')
+  ]),
+  section('Root Methods', [
+    item('Magisk', '/rooting-guides/magisk-guide'),
+    item('KernelSU', '/rooting-guides/kernelsu-guide'),
+    item('APatch', '/rooting-guides/apatch-guide'),
+    item('LSPosed Framework', '/rooting-guides/lsposed-guide'),
+    item('SUSFS Root Hiding', '/rooting-guides/susfs-guide'),
+    item('Temporary Root Without Unlocking', '/rooting-guides/root-without-unlocking-bootloader'),
+    item('Bootloader Mods & Temporary Root', '/rooting-guides/temporary-root-solutions')
+  ]),
+  section('Bootloader, Recovery and Custom ROMs', [
+    item('Unlock the Bootloader', '/rooting-guides/how-to-unlock-bootloader'),
+    item('Install a Custom Recovery', '/rooting-guides/how-to-install-custom-recovery'),
+    item('Install a Custom ROM', '/rooting-guides/custom-rom-installation')
+  ]),
+  section('Device-Specific Guides', [
+    item('Google Pixel', '/rooting-guides/how-to-root-pixel-phone'),
+    item('Samsung Galaxy', '/rooting-guides/how-to-root-samsung-phone'),
+    item('Xiaomi, Redmi and POCO', '/rooting-guides/how-to-root-xiaomi-phone'),
+    item('OnePlus', '/rooting-guides/how-to-root-oneplus-phone'),
+    item('Motorola', '/rooting-guides/how-to-root-motorola-phone'),
+    item('Nothing and CMF', '/rooting-guides/how-to-root-nothing-phone')
+  ]),
+  section('Apps and Modules', [
+    item('Category Overview', '/apps-and-modules/'),
+    item('Root Management', '/apps-and-modules/root-management'),
+    item('System', '/apps-and-modules/system'),
+    item('Performance & Battery', '/apps-and-modules/performance'),
+    item('Privacy', '/apps-and-modules/privacy'),
+    item('Security', '/apps-and-modules/security'),
+    item('Ad Blocking', '/apps-and-modules/ad-blocking'),
+    item('App Modifications', '/apps-and-modules/app-modifications'),
+    item('Debloating', '/apps-and-modules/debloating'),
+    item('File Management', '/apps-and-modules/file-management'),
+    item('Backup', '/apps-and-modules/backup'),
+    item('Customization', '/apps-and-modules/customization'),
+    item('Audio', '/apps-and-modules/audio'),
+    item('Networking', '/apps-and-modules/networking'),
+    item('Gaming', '/apps-and-modules/gaming'),
+    item('Development', '/apps-and-modules/development'),
+    item('Utilities', '/apps-and-modules/utilities')
+  ]),
+  section('General Android Guides', [
+    item('Guides Overview', '/general-guides/'),
+    item('Ad Blocking', '/general-guides/android-adblocking'),
+    item('Debloating', '/general-guides/android-apps-debloating'),
+    item('Stop Play Store Auto Updates', '/general-guides/stop-android-app-auto-updates-play-store')
+  ]),
+  section('Troubleshooting and FAQ', [
+    item('Troubleshooting', '/troubleshooting'),
+    item('FAQ', '/faqs')
+  ]),
+  section('Non-Root Alternatives', [item('Non-Root Alternatives', '/non-root-alternatives')]),
+  section('Resources and Community', [item('Resources', '/resources')]),
+  section('Project and Contributing', [
+    item('About', '/about'),
+    item('Contributing', '/contributing'),
+    item('Contact', '/contact'),
+    item('Legal Disclaimer & Safety Notice', '/legal-disclaimer'),
+    item('Privacy', '/privacy')
+  ])
 ]
 
 /** The plugin's sidebar input: one flat list of sections, no route keys. */
