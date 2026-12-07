@@ -3,10 +3,7 @@
  * Entry tool for the Apps & Modules database.
  *
  * Lints the entries of docs/apps-and-modules/*.md and regenerates their URL
- * index in a single parse pass over the files.
- *
- * The lint pass checks each list entry against the format documented in
- * docs/contributing.md and the PR template. It never rewrites or reorders
+ * index in a single parse pass over the files. It never rewrites or reorders
  * entries, it only reports `file:line` for every problem it finds.
  *
  * The index exports every entry to docs/public/app-index.json, with the
@@ -33,8 +30,19 @@
  * (`bun run index:build`) lint findings are reported and all three files are
  * regenerated; run it whenever an entry changes.
  */
-import type { Badge, Entry, ParsedRecord, ParsedFile, EntryIndex } from '../docs/.vitepress/shared/entries.ts'
-import { parseEntryLine } from '../docs/.vitepress/shared/entries.ts'
+import {
+  describeEntry,
+  isFrameworkTag,
+  isLicense,
+  parseEntryLine
+} from '../docs/.vitepress/shared/entries.ts'
+import type {
+  Entry,
+  EntryIndex,
+  FrameworkTag,
+  ParsedFile,
+  ParsedRecord
+} from '../docs/.vitepress/shared/entries.ts'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 
@@ -44,226 +52,173 @@ const OUT_FILE = join(ROOT, 'docs', 'public', 'app-index.json')
 const COUNT_PAGE = join(ROOT, 'docs', 'count.md')
 const COUNT_JSON = join(ROOT, 'docs', 'public', 'count.json')
 
-// ---- Parsing (shared by the lint and the index builder) ---------------------
-
-// The entry line itself is parsed by parseEntryLine in shared/entries.ts.
-const LINK_RE = /\]\(([^)\s]+)\)/gu
-const BADGE_RE = /`([^`]+)`/gu
-const STAR_RE = /\u2B50\uFE0F?/gu
+const FENCE_RE = /^\s*(?:```|~~~)/u
 const HEADING_RE = /^(#{2,4})\s+(.+?)\s*$/u
-const STORE_BADGE_RE = new RegExp(
-  '`([^`]+)`|\\[(\\u{1F331}|\\u{25B6}\\uFE0F?)\\]\\(([^)\\s]+)\\)',
-  'gu'
-)
-const TRAILING_BADGE_RE = new RegExp(
-  '(?:`[^`]+`|\\|\\s*\\[(?:\\u{1F331}|\\u{25B6}\\uFE0F?)\\]\\([^)]+\\))\\s*$',
-  'u'
-)
-const ALLOWED_TAGS = new Set(['FOSS', 'Proprietary', '[M]', '[K]', '[A]', '[LSP]'])
-
-/**
- * Collect the trailing run of badges and store icons.
- * Only the tail of the line is a badge run, so inline code used inside the
- * description (`Android/data`, `zygote_next`, ...) is not mistaken for a badge.
- */
-export function extractBadges(rest: string) {
-  let tail = rest.trimEnd()
-  const found = []
-  for (;;) {
-    const match = TRAILING_BADGE_RE.exec(tail)
-    if (!match) break
-    found.unshift(match[0].trim())
-    tail = tail.slice(0, match.index).trimEnd()
-  }
-  const badges: Badge[] = []
-  for (const token of found) {
-    for (const m of token.matchAll(STORE_BADGE_RE)) {
-      badges.push(m[1] !== undefined
-        ? { kind: 'tag', value: m[1] }
-        : { kind: 'store', value: m[2].replace(/\uFE0F/g, ''), url: m[3] })
-    }
-  }
-  return { badges, description: tail }
+const SHORT_DESCRIPTION = 25
+const FRAMEWORK_COUNTERS: Readonly<Record<FrameworkTag, keyof Counts>> = {
+  '[M]': 'magisk',
+  '[K]': 'kernelsu',
+  '[A]': 'apatch',
+  '[LSP]': 'lsposed'
 }
 
-/**
- * Parse one category page once. Returns the index records together with the
- * data lint needs (line numbers, stars, sections and malformed lines).
- */
-export function parseFile(fileName: string): ParsedRecord[] {
+// ---- Parsing ----------------------------------------------------------------
+
+/** Parse one category page into records and the lint/index headings it needs. */
+function parseFile(fileName: string): ParsedRecord[] {
   const file = relative(ROOT, join(DIR, fileName)).replaceAll('\\', '/')
   const records: ParsedRecord[] = []
-  let section: string | null = null // last h2/h3 heading, used for lint grouping
-  let lastHeading = '' // last h2/h3/h4 heading, recorded in the index
+  let section: string | null = null
+  let indexSection = ''
   let inFence = false
 
-  const lines = readFileSync(join(DIR, fileName), 'utf8').split('\n')
-  for (let i = 0; i < lines.length; i++) {
-    const raw = lines[i]
-
+  readFileSync(join(DIR, fileName), 'utf8').split('\n').forEach((line, index) => {
     // Example entries inside code fences are documentation, not entries.
-    if (/^\s*(```|~~~)/.test(raw)) {
-      inFence = !inFence
-      continue
-    }
-    if (inFence) continue
+    if (FENCE_RE.test(line)) { inFence = !inFence; return }
+    if (inFence) return
 
-    const heading = HEADING_RE.exec(raw)
+    const heading = HEADING_RE.exec(line)
     if (heading) {
-      lastHeading = heading[2].trim()
-      if (heading[1].length <= 3) section = lastHeading
-      continue
+      indexSection = heading[2].trim()
+      if (heading[1].length <= 3) section = indexSection
+      return
     }
-    if (!raw.startsWith('- **')) continue
+    if (!line.startsWith('- **')) return
 
-    const parsed = parseEntryLine(raw)
-    if (!parsed) {
-      records.push({ file, line: i + 1, malformed: true })
-      continue
-    }
-
-    const { rawName, url, rest } = parsed
-    STAR_RE.lastIndex = 0
-    const starred = STAR_RE.test(rawName)
-    const name = rawName.replace(STAR_RE, '').trim()
-
-    records.push({
-      file,
-      line: i + 1,
-      name,
-      starred,
-      url,
-      rest,
-      links: [...raw.matchAll(LINK_RE)].map((link) => link[1]),
-      tags: [...rest.matchAll(BADGE_RE)].map((badge) => badge[1]),
-      lintSection: section,
-      indexSection: lastHeading
-    })
-  }
+    const parsed = parseEntryLine(line)
+    records.push(parsed
+      ? { kind: 'entry', file, line: index + 1, ...describeEntry(parsed), section, indexSection }
+      : { kind: 'malformed', file, line: index + 1 })
+  })
   return records
+}
+
+export function parseEntries(): ParsedFile[] {
+  return readdirSync(DIR)
+    .filter((fileName) => fileName.endsWith('.md'))
+    .toSorted()
+    .map((fileName) => ({
+      fileName,
+      page: fileName.replace(/\.md$/, ''),
+      records: parseFile(fileName)
+    }))
 }
 
 // ---- Lint -------------------------------------------------------------------
 
-const errors: string[] = []
-const warnings: string[] = []
-const seenUrls = new Map<string, string>()
+type Severity = 'error' | 'warning'
+type Issue = { severity: Severity; location: string; message: string }
 
-function error(file: string, line: number, message: string) {
-  errors.push(`${file}:${line} ${message}`)
-}
+const issue = (severity: Severity, file: string, line: number, message: string): Issue =>
+  ({ severity, location: `${file}:${line}`, message })
 
-function warn(file: string, line: number, message: string) {
-  warnings.push(`${file}:${line} ${message}`)
-}
+/** Problems with one entry, independent of the other entries on its page. */
+function entryIssues(entry: Entry): Issue[] {
+  const { file, line } = entry
+  const issues: Issue[] = []
+  if (!entry.name) issues.push(issue('error', file, line, 'entry has an empty name'))
+  if (!entry.rest.trim()) issues.push(issue('error', file, line, 'entry has no description'))
 
-function lintRecord(record: ParsedRecord) {
-  const { file, line } = record
-  if (record.malformed) {
-    error(file, line, 'does not match the format "- **[Name](url)** - Description."')
-    return
-  }
+  const licenses = entry.badges.filter((badge) => badge.kind === 'tag' && isLicense(badge.value))
+  if (licenses.length === 0) issues.push(issue('error', file, line, 'missing the `FOSS` or `Proprietary` badge'))
+  else if (licenses.length > 1) issues.push(issue('error', file, line, 'has both `FOSS` and `Proprietary` badges'))
 
-  const { name, url, rest } = record
-  if (!name) error(file, line, 'entry has an empty name')
-  if (!rest.trim()) error(file, line, 'entry has no description')
-
-  const normalized = url.replace(/\/+$/, '').toLowerCase()
-  if (seenUrls.has(normalized)) {
-    error(file, line, `duplicate URL "${url}", already used at ${seenUrls.get(normalized)}`)
-  } else {
-    seenUrls.set(normalized, `${file}:${line}`)
-  }
-
-  const { badges, description } = extractBadges(rest)
-
-  const licenses = badges.filter(
-    (b) => b.kind === 'tag' && (b.value === 'FOSS' || b.value === 'Proprietary')
-  )
-  if (licenses.length === 0) error(file, line, 'missing the `FOSS` or `Proprietary` badge')
-  else if (licenses.length > 1) error(file, line, 'has both `FOSS` and `Proprietary` badges')
-
-  for (const badge of badges) {
-    if (badge.kind === 'tag' && !ALLOWED_TAGS.has(badge.value)) {
-      error(file, line, `unknown badge \`${badge.value}\`, allowed: ${[...ALLOWED_TAGS].join(' ')}`)
-    }
-    if (badge.kind === 'store' && !badge.url.startsWith('http')) {
-      error(file, line, `store icon "${badge.value}" needs an http(s) link`)
+  for (const badge of entry.badges) {
+    if (badge.kind === 'tag' && !isFrameworkTag(badge.value) && !isLicense(badge.value)) {
+      issues.push(issue('error', file, line, `unknown badge \`${badge.value}\`, allowed: FOSS Proprietary [M] [K] [A] [LSP]`))
+    } else if (badge.kind === 'store' && !badge.url.startsWith('http')) {
+      issues.push(issue('error', file, line, `store icon "${badge.icon}" needs an http(s) link`))
     }
   }
 
-  if (description.length < 25) {
-    warn(file, line, `description is only ${description.length} characters`)
+  if (entry.description.length < SHORT_DESCRIPTION) {
+    issues.push(issue('warning', file, line, `description is only ${entry.description.length} characters`))
   }
+  return issues
 }
 
-function lintRecords(records: ParsedRecord[]) {
-  // Malformed lines already carry their own error and have no name to sort.
+/** Duplicate entries (across pages) and the ordering rules inside a section. */
+function pageIssues(records: readonly ParsedRecord[]): Issue[] {
+  const issues: Issue[] = []
   const bySection = new Map<string, Entry[]>()
+
   for (const record of records) {
-    if (record.malformed) continue
-    const key = record.lintSection ?? ''
-    if (!bySection.has(key)) bySection.set(key, [])
-    bySection.get(key)!.push(record)
+    if (record.kind === 'malformed') {
+      issues.push(issue('error', record.file, record.line, 'does not match the format "- **[Name](url)** - Description."'))
+      continue
+    }
+    const key = record.section ?? ''
+    bySection.set(key, [...(bySection.get(key) ?? []), record])
   }
 
-  for (const [name, group] of bySection) {
+  for (const [section, group] of bySection) {
     let sawPlain = false
-    for (const record of group) {
-      if (record.starred && sawPlain) {
-        error(record.file, record.line, `starred entry is after unstarred entries in "${name}"`)
+    group.forEach((entry, index) => {
+      const previous = group[index - 1]
+      if (entry.starred && sawPlain) {
+        issues.push(issue('error', entry.file, entry.line, `starred entry is after unstarred entries in "${section}"`))
       }
-      if (!record.starred) sawPlain = true
-    }
-
-    let previous: Entry | null = null
-    for (const record of group) {
-      if (previous && previous.starred === record.starred) {
-        if (record.name.toLowerCase() < previous.name.toLowerCase()) {
-          error(
-            record.file,
-            record.line,
-            `not alphabetical in "${name}": "${record.name}" should come before "${previous.name}"`
-          )
-        }
+      if (!entry.starred) sawPlain = true
+      if (previous?.starred === entry.starred && entry.name.toLowerCase() < previous.name.toLowerCase()) {
+        issues.push(issue('error', entry.file, entry.line,
+          `not alphabetical in "${section}": "${entry.name}" should come before "${previous.name}"`))
       }
-      previous = record
-    }
+    })
   }
+  return issues
 }
 
-function lint(parsedFiles: ParsedFile[]) {
-  for (const { fileName, records } of parsedFiles) {
+function lint(files: readonly ParsedFile[]): Issue[] {
+  const issues: Issue[] = []
+  const urls = new Map<string, string>()
+  for (const { fileName, records } of files) {
     if (fileName === 'index.md') continue
-    for (const record of records) lintRecord(record)
-    lintRecords(records)
+    for (const record of records) {
+      if (record.kind === 'malformed') continue
+      const normalized = record.url.replace(/\/+$/, '').toLowerCase()
+      const previous = urls.get(normalized)
+      if (previous) {
+        issues.push(issue('error', record.file, record.line, `duplicate URL "${record.url}", already used at ${previous}`))
+      } else urls.set(normalized, `${record.file}:${record.line}`)
+    }
+    issues.push(...records.flatMap((record) => record.kind === 'entry' ? entryIssues(record) : []))
+    issues.push(...pageIssues(records))
   }
-
-  for (const message of warnings) console.log(`warning: ${message}`)
-  for (const message of errors) console.log(`error: ${message}`)
-  console.log(`\n${errors.length} error(s), ${warnings.length} warning(s).`)
+  return issues
 }
 
 // ---- Index and counts --------------------------------------------------------
 
-const countStats = {
-  total: 0,
-  rootApps: 0,
-  magisk: 0,
-  kernelsu: 0,
-  apatch: 0,
-  lsposed: 0
+interface Counts {
+  total: number
+  rootApps: number
+  magisk: number
+  kernelsu: number
+  apatch: number
+  lsposed: number
 }
-const FRAMEWORK_TAGS = ['[M]', '[K]', '[A]', '[LSP]']
 
-function buildIndex(parsedFiles: ParsedFile[]): EntryIndex {
+function countsFor(files: readonly ParsedFile[]): Counts {
+  const counts: Counts = { total: 0, rootApps: 0, magisk: 0, kernelsu: 0, apatch: 0, lsposed: 0 }
+  for (const { page, records } of files) {
+    if (page === 'index') continue
+    for (const record of records) {
+      if (record.kind === 'malformed') continue
+      const frameworks = record.tags.filter(isFrameworkTag)
+      counts.total++
+      if (frameworks.length === 0) counts.rootApps++
+      for (const tag of frameworks) counts[FRAMEWORK_COUNTERS[tag]]++
+    }
+  }
+  return counts
+}
+
+function buildIndex(files: readonly ParsedFile[]): EntryIndex {
   const entries: EntryIndex['entries'] = []
   const pages: Record<string, number> = {}
-
-  for (const { fileName, records } of parsedFiles) {
-    const page = fileName.replace(/\.md$/, '')
+  for (const { page, records } of files) {
     for (const record of records) {
-      if (record.malformed) continue
+      if (record.kind === 'malformed') continue
       entries.push({
         n: record.name,
         u: record.url,
@@ -273,37 +228,15 @@ function buildIndex(parsedFiles: ParsedFile[]): EntryIndex {
         s: record.indexSection
       })
       pages[page] = (pages[page] ?? 0) + 1
-
-      if (page === 'index') continue
-      const tags = record.tags
-      const frameworks = FRAMEWORK_TAGS.filter((tag) => tags.includes(tag))
-      countStats.total++
-      if (frameworks.length === 0) countStats.rootApps++
-      if (tags.includes('[M]')) countStats.magisk++
-      if (tags.includes('[K]')) countStats.kernelsu++
-      if (tags.includes('[A]')) countStats.apatch++
-      if (tags.includes('[LSP]')) countStats.lsposed++
     }
   }
-
-  return {
-    source: 'docs/apps-and-modules/*.md',
-    count: entries.length,
-    pages,
-    entries
-  }
+  return { source: 'docs/apps-and-modules/*.md', count: entries.length, pages, entries }
 }
 
-function countPage(pages: Record<string, number>): string {
-  const pageRows = Object.entries(pages).map(([page, count]) => {
-    const category = page
-      .split('-')
-      .map((word) => word[0].toUpperCase() + word.slice(1))
-      .join(' ')
-    return `| [${category}](/apps-and-modules/${page}) | ${count} |`
-  })
-
-  const table = [
+function countPage(pages: Record<string, number>, counts: Counts): string {
+  const category = (page: string) =>
+    page.split('-').map((word) => word[0].toUpperCase() + word.slice(1)).join(' ')
+  return [
     '---',
     'title: Apps and Modules Count',
     'description: Current counts of Android root apps and modules in this documentation, broken down by category and root framework, updated on every build.',
@@ -317,71 +250,59 @@ function countPage(pages: Record<string, number>): string {
     '',
     '| Category | Count |',
     '| --- | ---: |',
-    `| Total entries | ${countStats.total} |`,
-    `| Root apps | ${countStats.rootApps} |`,
-    `| Magisk modules | ${countStats.magisk} |`,
-    `| KernelSU modules | ${countStats.kernelsu} |`,
-    `| APatch modules | ${countStats.apatch} |`,
-    `| LSPosed modules | ${countStats.lsposed} |`,
+    `| Total entries | ${counts.total} |`,
+    `| Root apps | ${counts.rootApps} |`,
+    `| Magisk modules | ${counts.magisk} |`,
+    `| KernelSU modules | ${counts.kernelsu} |`,
+    `| APatch modules | ${counts.apatch} |`,
+    `| LSPosed modules | ${counts.lsposed} |`,
     '',
     '## Entries by Category',
     '',
     '| Category | Entries |',
     '| --- | ---: |',
-    ...pageRows,
+    ...Object.entries(pages).map(([page, count]) => `| [${category(page)}](/apps-and-modules/${page}) | ${count} |`),
     '',
-    'Framework counts may overlap when an entry has multiple framework tags.'
+    'Framework counts may overlap when an entry has multiple framework tags.',
+    ''
   ].join('\n')
-  return `${table}\n`
 }
 
-function countJson(): string {
-  const json = {
-    total: countStats.total,
-    root_apps: countStats.rootApps,
-    magisk_modules: countStats.magisk,
-    kernelsu_modules: countStats.kernelsu,
-    apatch_modules: countStats.apatch,
-    lsposed_modules: countStats.lsposed
-  }
-  return `${JSON.stringify(json, null, 2)}\n`
-}
+const countJson = (counts: Counts): string => `${JSON.stringify({
+  total: counts.total,
+  root_apps: counts.rootApps,
+  magisk_modules: counts.magisk,
+  kernelsu_modules: counts.kernelsu,
+  apatch_modules: counts.apatch,
+  lsposed_modules: counts.lsposed
+}, null, 2)}\n`
 
 // ---- Main -------------------------------------------------------------------
 
-export function parseEntries(): ParsedFile[] {
-  return readdirSync(DIR)
-    .filter((fileName) => fileName.endsWith('.md'))
-    .toSorted()
-    .map((fileName) => ({ fileName, records: parseFile(fileName) }))
-}
-
-function serializeIndex(payload: EntryIndex): string {
-  return `${JSON.stringify(payload, null, 0)}\n`
-}
-
-/** True when the committed index matches what the current entries produce. */
-function indexIsCurrent(payload: EntryIndex, committed: string | null): boolean {
-  return committed === serializeIndex(payload)
-}
+const serializeIndex = (payload: EntryIndex): string => `${JSON.stringify(payload)}\n`
 
 if (import.meta.main) {
-  const parsedFiles = parseEntries()
-  lint(parsedFiles)
-  const payload = buildIndex(parsedFiles)
+  const files = parseEntries()
+  const issues = lint(files)
+  for (const { severity, location, message } of issues) console.log(`${severity}: ${location} ${message}`)
+  const errors = issues.filter((entry) => entry.severity === 'error').length
+  console.log(`\n${errors} error(s), ${issues.length - errors} warning(s).`)
+
+  const payload = buildIndex(files)
   if (process.argv.includes('--check')) {
     // Check-only: never write. A stale committed index only warns, because the
     // build regenerates it from the entries and it must not block CI.
     const committed = await Bun.file(OUT_FILE).text().catch(() => null)
-    if (!indexIsCurrent(payload, committed)) {
+    if (committed !== serializeIndex(payload)) {
       console.log(`warning: ${relative(ROOT, OUT_FILE)} is out of date; run \`bun run index:build\` to refresh it.`)
     }
-    if (errors.length) process.exitCode = 1
+    if (errors) process.exitCode = 1
   } else {
+    const counts = countsFor(files)
     await Promise.all([
       Bun.write(OUT_FILE, serializeIndex(payload)),
-      Bun.write(COUNT_PAGE, countPage(payload.pages)),
-      Bun.write(COUNT_JSON, countJson())
+      Bun.write(COUNT_PAGE, countPage(payload.pages, counts)),
+      Bun.write(COUNT_JSON, countJson(counts))
     ])
   }
 }
