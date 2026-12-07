@@ -2,32 +2,20 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url))
-let firstPublishedDates: Map<string, Date> | null = null
+let firstPublishedDates: Map<string, Date> | undefined
 
-function loadFirstPublishedDates() {
-  if (firstPublishedDates) return firstPublishedDates
-  firstPublishedDates = new Map()
+/** First commit date of every repository file, following renames and copies. */
+function loadFirstPublishedDates(): Map<string, Date> {
+  const dates = new Map<string, Date>()
   try {
-    const output = execFileSync(
-      'git',
-      [
-        'log',
-        '--reverse',
-        '--format=@@%aI',
-        '--name-status',
-        '-M',
-        '-C',
-        '--find-copies-harder',
-        '--',
-        '.'
-      ],
-      {
-        cwd: REPO_ROOT,
-        encoding: 'utf-8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-        maxBuffer: 64 * 1024 * 1024
-      }
-    )
+    const output = execFileSync('git', [
+      'log', '--reverse', '--format=@@%aI', '--name-status', '-M', '-C', '--find-copies-harder', '--', '.'
+    ], {
+      cwd: REPO_ROOT,
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 64 * 1024 * 1024
+    })
     let date: Date | null = null
     for (const line of output.split('\n')) {
       if (!line) continue
@@ -37,23 +25,21 @@ function loadFirstPublishedDates() {
         continue
       }
       if (!date) continue
-
       const [status, first, second] = line.split('\t')
       if (!status) continue
-      const isRenameOrCopy = status.startsWith('R') || status.startsWith('C')
-      const path = isRenameOrCopy ? second : first
-      if (!path || firstPublishedDates.has(path)) continue
-
-      const inherited = isRenameOrCopy ? firstPublishedDates.get(first) : undefined
-      firstPublishedDates.set(path, inherited ?? date)
+      const moved = status.startsWith('R') || status.startsWith('C')
+      const path = moved ? second : first
+      if (!path || dates.has(path)) continue
+      dates.set(path, (moved ? dates.get(first) : undefined) ?? date)
     }
   } catch {
     // Git history is unavailable (shallow clone or source export); dates stay unknown.
   }
-  return firstPublishedDates
+  return dates
 }
 
 /** First commit date for a page, used as datePublished when no frontmatter date exists. */
-export function firstPublishedDate(relativePath: string) {
-  return loadFirstPublishedDates().get(`docs/${relativePath}`) ?? null
+export function firstPublishedDate(relativePath: string): Date | null {
+  firstPublishedDates ??= loadFirstPublishedDates()
+  return firstPublishedDates.get(`docs/${relativePath}`) ?? null
 }

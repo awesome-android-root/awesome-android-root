@@ -39,51 +39,22 @@ import { __iconData as wrench } from '@lucide/vue/dist/esm/icons/wrench.mjs'
 import { __iconData as zap } from '@lucide/vue/dist/esm/icons/zap.mjs'
 
 const NAMED_ICONS = {
-  'audio-lines': audioLines,
-  book,
-  'book-open': bookOpen,
-  bot,
-  box,
-  'circle-question-mark': circleQuestionMark,
-  'clipboard-list': clipboardList,
-  'database-backup': databaseBackup,
-  eraser,
-  'eye-off': eyeOff,
-  'file-text': fileText,
-  'folder-tree': folderTree,
-  'gamepad-2': gamepad2,
-  ghost,
-  globe,
-  lock,
-  'lock-keyhole': lockKeyhole,
-  medal,
-  palette,
-  puzzle,
-  rocket,
-  scale,
-  settings,
-  shield,
-  'shield-off': shieldOff,
-  shuffle,
-  smartphone,
-  'square-terminal': squareTerminal,
-  star,
-  trophy,
-  wrench,
-  zap
+  'audio-lines': audioLines, book, 'book-open': bookOpen, bot, box,
+  'circle-question-mark': circleQuestionMark, 'clipboard-list': clipboardList,
+  'database-backup': databaseBackup, eraser, 'eye-off': eyeOff, 'file-text': fileText,
+  'folder-tree': folderTree, 'gamepad-2': gamepad2, ghost, globe, lock,
+  'lock-keyhole': lockKeyhole, medal, palette, puzzle, rocket, scale, settings,
+  shield, 'shield-off': shieldOff, shuffle, smartphone, 'square-terminal': squareTerminal,
+  star, trophy, wrench, zap
 }
 
-function toSvg({ node }: import('@lucide/vue').LucideIconData) {
+function toSvg({ node }: import('@lucide/vue').LucideIconData): string {
   const body = node
-    .map(([tag, attrs]) => {
-      const pairs = Object.entries(attrs)
-        .filter(([key]) => key !== 'key')
-        .map(([key, value]) => `${key}="${value}"`)
-        .join(' ')
-      return `<${tag} ${pairs} />`
-    })
+    .map(([tag, attrs]) => `<${tag} ${Object.entries(attrs)
+      .filter(([key]) => key !== 'key')
+      .map(([key, value]) => `${key}="${value}"`)
+      .join(' ')} />`)
     .join('')
-
   return (
     '<span class="navicon" aria-hidden="true">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"' +
@@ -92,7 +63,7 @@ function toSvg({ node }: import('@lucide/vue').LucideIconData) {
   )
 }
 
-function prependIcon(text: string, name: string) {
+function prependIcon(text: string, name: string): string {
   const icon = NAMED_ICONS[name as keyof typeof NAMED_ICONS]
   if (!icon) throw new Error(`Unknown icon "${name}"`)
   return `${toSvg(icon)} ${text}`
@@ -112,13 +83,10 @@ export function withIcons(node: unknown): unknown {
   if (typeof icon === 'string' && typeof record.text !== 'string') {
     throw new Error(`Item with icon "${icon}" requires a string text field`)
   }
-
   return Object.fromEntries(
-    Object.entries(node).flatMap(([key, value]) => {
+    Object.entries(record).flatMap(([key, value]) => {
       if (key === 'icon') return []
-      if (key === 'text' && typeof icon === 'string') {
-        return [[key, prependIcon(String(value), icon)]]
-      }
+      if (key === 'text' && typeof icon === 'string') return [[key, prependIcon(String(value), icon)]]
       return [[key, withIcons(value)]]
     })
   )

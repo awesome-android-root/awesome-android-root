@@ -31,7 +31,7 @@ import type Token from 'markdown-it/lib/token.mjs'
 import { markdownOptions } from '../docs/.vitepress/markdown/index.ts'
 import { inside, isExternalHref, resolveLocalTarget, splitHref, GENERATED_SITE_FILES } from './check-links.ts'
 import type { HrefParts } from './check-links.ts'
-import { buildPageIndex, pageLocations, UNLISTED_PAGES } from './page-index.ts'
+import { buildPageIndex, pageLocations } from './page-index.ts'
 import type { PageIndexEntry } from './page-index.ts'
 
 export interface LinkContext {
@@ -47,9 +47,6 @@ export interface LlmsSectionLike {
   text: string
   items: readonly { link: string }[]
 }
-
-/** Separator vitepress-plugin-llms puts between the copies in `llms-full.txt`. */
-export const PLUGIN_BUNDLE_SEPARATOR = '\n---\n\n'
 
 const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n/
 /** An inline link or image destination after `](`: `<...>`, or raw with balanced parentheses. */
@@ -174,28 +171,17 @@ export function rewriteMarkdownLinks(md: MarkdownRenderer, markdown: string, rel
   return { markdown: frontmatter + lines.join('\n'), rewritten }
 }
 
-/**
- * Split the plugin's `llms-full.txt` back into the per-page copies it joined,
- * returning their keys in bundle order. Copies are matched byte for byte, so
- * a `---` inside a document can never be mistaken for a boundary. Throws if
- * the bundle contains anything else, or a copy twice.
- */
-export function splitPluginBundle(bundle: string, copies: ReadonlyMap<string, string>): string[] {
-  const order: string[] = []
-  const unused = new Set(copies.keys())
-  let position = 0
-  while (position < bundle.length) {
-    if (order.length > 0) {
-      if (!bundle.startsWith(PLUGIN_BUNDLE_SEPARATOR, position)) throw new Error(`llms-full.txt: expected a document separator at offset ${position}`)
-      position += PLUGIN_BUNDLE_SEPARATOR.length
-    }
-    const key = [...unused].find((candidate) => bundle.startsWith(copies.get(candidate)!, position))
-    if (key === undefined) throw new Error(`llms-full.txt: content at offset ${position} does not match any unused Markdown copy`)
-    order.push(key)
-    unused.delete(key)
-    position += copies.get(key)!.length
-  }
-  return order
+/** Pages in llms.txt reading order; every published page must be listed once. */
+function orderedPages(pages: readonly PageIndexEntry[], sections: readonly LlmsSectionLike[]): PageIndexEntry[] {
+  const remaining = new Map(pages.map((page) => [page.route.replace(/\/$/, ''), page]))
+  const ordered = sections.flatMap((section) => section.items.map((item) => {
+    const page = remaining.get(item.link.replace(/\/$/, ''))
+    if (!page) throw new Error(`llms-full.txt: ${item.link} has no Markdown copy`)
+    remaining.delete(item.link.replace(/\/$/, ''))
+    return page
+  }))
+  if (remaining.size) throw new Error(`llms-full.txt: pages missing from the LLM sections: ${[...remaining.keys()].join(', ')}`)
+  return ordered
 }
 
 interface BundleDocument {
@@ -285,7 +271,6 @@ export async function finalizeLlmsOutputs(options: FinalizeOptions): Promise<Fin
   const md = await createMarkdownRenderer(docs, markdownOptions, options.base)
   const context: LinkContext = { docs, base: options.base, published: new Set(options.pages) }
 
-  const originals = new Map<string, string>()
   const finals = new Map<string, string>()
   let links = 0
   for (const page of options.pages.toSorted()) {
@@ -294,23 +279,14 @@ export async function finalizeLlmsOutputs(options: FinalizeOptions): Promise<Fin
     const original = await readFile(file, 'utf8').catch(() => null)
     if (original === null) throw new Error(`llms outputs: ${page} has no Markdown copy at ${url}`)
     const result = rewriteMarkdownLinks(md, original, page, context)
-    originals.set(url, original)
     finals.set(url, result.markdown)
     links += result.rewritten
     if (result.rewritten) await writeFile(file, result.markdown)
   }
 
-  const fullFile = join(options.outDir, 'llms-full.txt')
-  const order = splitPluginBundle(await readFile(fullFile, 'utf8'), originals)
-  const expected = options.pages.filter((page) => !UNLISTED_PAGES.includes(page)).map((page) => pageLocations(page).markdown)
-  const missing = expected.filter((url) => !order.includes(url))
-  const unexpected = order.filter((url) => !expected.includes(url))
-  if (missing.length || unexpected.length) {
-    throw new Error(`llms-full.txt: missing ${missing.join(', ') || 'none'}; unexpected ${unexpected.join(', ') || 'none'}`)
-  }
-  const entries = new Map((await buildPageIndex(options.outDir, docs, options.pages)).map((entry) => [entry.markdown, entry]))
-  const documents = order.map((url) => ({ entry: entries.get(url)!, markdown: finals.get(url)! }))
-  await writeFile(fullFile, composeFullBundle({ ...options, documents }))
+  const documents = orderedPages(await buildPageIndex(options.outDir, docs, options.pages), options.sections)
+    .map((entry) => ({ entry, markdown: finals.get(entry.markdown)! }))
+  await writeFile(join(options.outDir, 'llms-full.txt'), composeFullBundle({ ...options, documents }))
 
   const llmsFile = join(options.outDir, 'llms.txt')
   await writeFile(llmsFile, promoteSectionHeadings(await readFile(llmsFile, 'utf8'), options.sections))

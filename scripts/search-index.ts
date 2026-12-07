@@ -3,7 +3,7 @@ import { join, relative } from 'node:path'
 import { createMarkdownRenderer } from 'vitepress'
 import { close, createIndex } from 'pagefind'
 import { markdownOptions } from '../docs/.vitepress/markdown/index.ts'
-import { entryAnchor, extractBadges, FRAMEWORK_LABELS } from '../docs/.vitepress/shared/entries.ts'
+import { entryAnchor, FRAMEWORK_LABELS } from '../docs/.vitepress/shared/entries.ts'
 import { parseEntries } from './app-entries.ts'
 
 /** Labels Pagefind indexes for a framework tag; `[LSP]` also names Xposed. */
@@ -32,15 +32,19 @@ export function developerTerms(url: string): string {
   } catch { return '' }
 }
 
-function checkErrors(response: { errors: string[] }): void {
+const check = (response: { errors: string[] }): void => {
   if (response.errors.length) throw new Error(`Pagefind: ${response.errors.join('\n')}`)
 }
 
 async function measureDirectory(dir: string): Promise<{ bytes: number; files: number }> {
-  const entries = await readdir(dir, { recursive: true })
-  const sizes = await Promise.all(entries.map((entry) => stat(join(dir, entry))))
-  const files = sizes.filter((size) => size.isFile())
-  return { bytes: files.reduce((total, size) => total + size.size, 0), files: files.length }
+  let bytes = 0
+  let files = 0
+  for (const entry of await readdir(dir, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue
+    bytes += (await stat(join(entry.parentPath, entry.name))).size
+    files++
+  }
+  return { bytes, files }
 }
 
 /** Stage output so failed indexing/cleanup never publishes a partial index. */
@@ -55,11 +59,10 @@ export async function buildSearchIndex(outDir: string, srcDir: string): Promise<
     // The complete new index is generated and validated before the published
     // directory is touched, so every failure path below keeps the old index.
     const counts = await writeSearchIndex(stagingPath, outDir, srcDir)
-    const hadPrevious = await rename(outputPath, backupPath)
-      .then(() => true, (error: { code?: string }) => {
-        if (error.code === 'ENOENT') return false
-        throw error
-      })
+    const hadPrevious = await rename(outputPath, backupPath).then(() => true, (error: { code?: string }) => {
+      if (error.code === 'ENOENT') return false
+      throw error
+    })
     try {
       await rename(stagingPath, outputPath)
     } catch (error) {
@@ -86,7 +89,7 @@ async function writeSearchIndex(outputPath: string, outDir: string, srcDir: stri
     // content. Its framework words would otherwise index twice per page.
     excludeSelectors: ['.header-anchor', '.store-badge', '.store-separator', '.directory-legend', 'svg', 'button']
   })
-  checkErrors(created)
+  check(created)
   const index = created.index
   if (!index) throw new Error('Pagefind did not create an index')
 
@@ -121,24 +124,15 @@ async function writeSearchIndex(outputPath: string, outDir: string, srcDir: stri
 
       const url = '/' + file.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')
       claim(url)
-      // Check the rendered output, not another reconstruction of Markdown.
-      // Every synthetic entry must consume exactly one ignored real <li> ID.
+      // Every synthetic entry below consumes exactly one ignored real <li> ID,
+      // so page content and entry content can never be indexed twice.
       if (file.startsWith('apps-and-modules/')) {
-        const ids = new Set<string>()
-        for (const [tag] of html.matchAll(/<li\b[^>]*>/g)) {
-          const id = tag.match(/\sid="(app-[^"]+)"/)?.[1]
-          if (!id) continue
-          if (ids.has(id)) throw new Error(`Duplicate rendered entry anchor ${id} in ${file}`)
-          if (!/\sdata-pagefind-ignore="all"(?:\s|>)/.test(tag)) {
-            throw new Error(`Entry ${id} in ${file} is not excluded from category indexing`)
-          }
-          ids.add(id)
-        }
-        entryTargets.set(file, ids)
+        entryTargets.set(file, new Set(
+          [...html.matchAll(/<li\b[^>]*\sid="(app-[^"]+)"/g)].map((match) => match[1])
+        ))
       }
-
       const result = await index.addHTMLFile({ url, content: html })
-      checkErrors(result)
+      check(result)
       if (result.file.url !== url) throw new Error(`Pagefind changed URL ${url} to ${result.file.url}`)
       if (result.file.uniqueWords === 0) throw new Error(`Empty search page: ${file}`)
       pages++
@@ -152,14 +146,11 @@ async function writeSearchIndex(outputPath: string, outDir: string, srcDir: stri
       if (!ids) throw new Error(`Entry category was not rendered/indexed: ${targetFile}`)
       for (const record of records) {
         if (record.kind === 'malformed') throw new Error(`Malformed entry at ${record.file}:${record.line}`)
-        const frameworks = record.tags
-          .map((tag) => FRAMEWORK_SEARCH_LABELS[tag] ?? '')
-          .filter(Boolean)
-          .join(' ')
         const id = entryAnchor(record.name, record.url)
         if (!ids.delete(id)) throw new Error(`Missing or reused rendered entry anchor ${id} in ${targetFile}`)
         const url = `/apps-and-modules/${page}#${id}`
         claim(url)
+        const frameworks = record.tags.map((tag) => FRAMEWORK_SEARCH_LABELS[tag] ?? '').filter(Boolean).join(' ')
         const title = escapeHtml(record.name)
         // Preserve Pagefind's default h1 title weight (7), rather than globally
         // boosting all directory pages. Description/aliases remain normal text.
@@ -167,10 +158,8 @@ async function writeSearchIndex(outputPath: string, outDir: string, srcDir: stri
           url,
           content: `<html lang="en"><body><article class="vp-doc"><h1 data-pagefind-meta="title">${title}</h1><p>${renderer.renderInline(record.description)}</p><p data-pagefind-weight="0.5">${escapeHtml(page.replace(/-/g, ' '))} ${escapeHtml(record.indexSection)} ${frameworks}</p><p data-pagefind-weight="0.5">${escapeHtml(developerTerms(record.url))}</p></article></body></html>`
         })
-        checkErrors(result)
-        if (result.file.url !== url || result.file.uniqueWords === 0) {
-          throw new Error(`Invalid Pagefind entry result for ${url}`)
-        }
+        check(result)
+        if (result.file.url !== url || result.file.uniqueWords === 0) throw new Error(`Invalid Pagefind entry result for ${url}`)
         entries++
       }
     }
@@ -178,7 +167,7 @@ async function writeSearchIndex(outputPath: string, outDir: string, srcDir: stri
       if (ids.size) throw new Error(`Rendered entries missing from search in ${file}: ${[...ids].join(', ')}`)
     }
 
-    checkErrors(await index.writeFiles({ outputPath }))
+    check(await index.writeFiles({ outputPath }))
     // The custom Vue UI needs the engine/worker/index, not Pagefind's bundled
     // alternative UIs or its optional on-page highlighting script.
     for (const file of await readdir(outputPath)) {

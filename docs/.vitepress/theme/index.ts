@@ -26,26 +26,23 @@ const HeroKicker = () =>
 // Check support after mount to keep browser globals out of SSR.
 const WebMcp = defineComponent(() => {
   const supported = ref(false)
-  // Cover the lazy import as well as the registrations performed by the child.
-  let finishReadiness: () => void = () => {}
-  const ready = new Promise<void>((resolve) => { finishReadiness = resolve })
-  let registrationStarted = false
-  function onRegistration(pending: Promise<void>) {
-    registrationStarted = true
-    void pending.then(() => finishReadiness(), () => finishReadiness())
-  }
+  // Covers a failed lazy import and an unmount before registration finishes.
+  const ready = Promise.withResolvers<void>()
   const Tools = defineAsyncComponent(async () => {
     try { return await import('./WebMcp.tsx') }
-    catch (error) { finishReadiness(); throw error }
+    catch (error) {
+      ready.resolve()
+      throw error
+    }
   })
   onMounted(() => {
     const modelContext = document.modelContext
     if (typeof modelContext?.registerTool !== 'function') return
-    if (typeof modelContext.waitForToolsUntil === 'function') modelContext.waitForToolsUntil(ready)
+    modelContext.waitForToolsUntil?.(ready.promise)
     supported.value = true
   })
-  onUnmounted(() => { if (!registrationStarted) finishReadiness() })
-  return () => supported.value ? h(Tools, { onRegistration }) : null
+  onUnmounted(() => ready.resolve())
+  return () => supported.value ? h(Tools, { onRegistered: () => ready.resolve() }) : null
 })
 
 export default {

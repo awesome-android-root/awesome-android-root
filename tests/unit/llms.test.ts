@@ -6,7 +6,7 @@ import { createMarkdownRenderer } from 'vitepress'
 import type { MarkdownRenderer } from 'vitepress'
 import { markdownOptions } from '../../docs/.vitepress/markdown/index.ts'
 import { LLMS_SECTIONS } from '../../docs/.vitepress/site/llms.ts'
-import { markdownDestination, PLUGIN_BUNDLE_SEPARATOR, rewriteMarkdownLinks, splitPluginBundle } from '../../scripts/llms-output.ts'
+import { markdownDestination, rewriteMarkdownLinks } from '../../scripts/llms-output.ts'
 import type { LinkContext } from '../../scripts/llms-output.ts'
 import { markdownTitle, pageLocations, UNLISTED_PAGES } from '../../scripts/page-index.ts'
 
@@ -140,17 +140,4 @@ describe('internal link rewriting', () => {
   })
 })
 
-describe('plugin bundle', () => {
-  const copies = new Map([
-    ['/a.md', '---\nurl: /a.md\n---\n\n# A\n\n---\n\nStill A, after a thematic break.\n'],
-    ['/b.md', '---\nurl: /b.md\n---\n\n# B {#b}\n\n```sh\necho "---"\n```\n']
-  ])
 
-  test('splits the plugin bundle by exact copies, not by --- lines', () => {
-    const bundle = [copies.get('/b.md'), copies.get('/a.md')].join(PLUGIN_BUNDLE_SEPARATOR)
-    expect(splitPluginBundle(bundle, copies)).toEqual(['/b.md', '/a.md'])
-    expect(() => splitPluginBundle(`${bundle}${PLUGIN_BUNDLE_SEPARATOR}${copies.get('/a.md')}`, copies)).toThrow('does not match any unused')
-    expect(() => splitPluginBundle(`${bundle}extra`, copies)).toThrow('expected a document separator')
-    expect(() => splitPluginBundle('# Unknown\n', copies)).toThrow('does not match any unused')
-  })
-})

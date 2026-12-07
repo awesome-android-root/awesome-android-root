@@ -1,14 +1,25 @@
 /** One record of the build-time `page-index.json` (see scripts/page-index.ts). */
 export interface PageRecord { title: string; route: string; markdown: string }
-export type ToolErrorCode = 'INVALID_INPUT' | 'SEARCH_UNAVAILABLE' | 'PAGE_INDEX_UNAVAILABLE' | 'PAGE_NOT_FOUND' | 'PAGE_FETCH_FAILED' | 'INTERNAL_ERROR'
+
+export type ToolErrorCode =
+  | 'INVALID_INPUT'
+  | 'SEARCH_UNAVAILABLE'
+  | 'PAGE_INDEX_UNAVAILABLE'
+  | 'PAGE_NOT_FOUND'
+  | 'PAGE_FETCH_FAILED'
+  | 'INTERNAL_ERROR'
+
 export interface ToolError { error: { code: ToolErrorCode; message: string; status?: number } }
+
 export type ToolResult =
   | ToolError
   | { results: { title: string; url: string; excerpt: string }[] }
   | { pages: { title: string; url: string; route: string }[] }
   | { title: string; url: string; markdown: string }
   | { navigatedTo: string }
+
 export interface ToolContext { signal: AbortSignal }
+
 export interface ModelTool {
   name: string
   title: string
@@ -18,10 +29,12 @@ export interface ModelTool {
   annotations?: { readOnlyHint?: boolean; untrustedContentHint?: boolean }
   execute(input: unknown, context: ToolContext): Promise<ToolResult>
 }
+
 export interface ModelContext {
   registerTool(tool: ModelTool, options: { signal: AbortSignal }): Promise<void>
   waitForToolsUntil?(promise: Promise<unknown>): void
 }
+
 declare global {
   interface Document { modelContext?: ModelContext }
 }
@@ -51,6 +64,7 @@ export function toolInput(input: unknown): Record<string, unknown> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('input must be an object')
   return input as Record<string, unknown>
 }
+
 export function stringInput(input: Record<string, unknown>, key: string, max: number): string {
   const value = input[key]
   if (typeof value !== 'string' || !value.trim() || value.length > max) {
@@ -58,6 +72,8 @@ export function stringInput(input: Record<string, unknown>, key: string, max: nu
   }
   return value.trim()
 }
+
+/** `max: number` 1-10, defaulting to 5 when the caller omits it. */
 export function resultLimit(input: Record<string, unknown>): number {
   const value = input.maxResults === undefined ? 5 : input.maxResults
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 10) {
