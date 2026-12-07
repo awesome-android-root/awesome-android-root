@@ -148,7 +148,9 @@ function pageIssues(records: readonly ParsedRecord[]): Issue[] {
       continue
     }
     const key = record.section ?? ''
-    bySection.set(key, [...(bySection.get(key) ?? []), record])
+    const group = bySection.get(key)
+    if (group) group.push(record)
+    else bySection.set(key, [record])
   }
 
   for (const [section, group] of bySection) {
@@ -198,24 +200,16 @@ interface Counts {
   lsposed: number
 }
 
-function countsFor(files: readonly ParsedFile[]): Counts {
-  const counts: Counts = { total: 0, rootApps: 0, magisk: 0, kernelsu: 0, apatch: 0, lsposed: 0 }
-  for (const { page, records } of files) {
-    if (page === 'index') continue
-    for (const record of records) {
-      if (record.kind === 'malformed') continue
-      const frameworks = record.tags.filter(isFrameworkTag)
-      counts.total++
-      if (frameworks.length === 0) counts.rootApps++
-      for (const tag of frameworks) counts[FRAMEWORK_COUNTERS[tag]]++
-    }
-  }
-  return counts
+interface Collection {
+  index: EntryIndex
+  counts: Counts
 }
 
-function buildIndex(files: readonly ParsedFile[]): EntryIndex {
+/** The app index and the summary counts, collected in one pass over all entries. */
+function collect(files: readonly ParsedFile[]): Collection {
   const entries: EntryIndex['entries'] = []
   const pages: Record<string, number> = {}
+  const counts: Counts = { total: 0, rootApps: 0, magisk: 0, kernelsu: 0, apatch: 0, lsposed: 0 }
   for (const { page, records } of files) {
     for (const record of records) {
       if (record.kind === 'malformed') continue
@@ -228,9 +222,14 @@ function buildIndex(files: readonly ParsedFile[]): EntryIndex {
         s: record.indexSection
       })
       pages[page] = (pages[page] ?? 0) + 1
+      if (page === 'index') continue
+      const frameworks = record.tags.filter(isFrameworkTag)
+      counts.total++
+      if (frameworks.length === 0) counts.rootApps++
+      for (const tag of frameworks) counts[FRAMEWORK_COUNTERS[tag]]++
     }
   }
-  return { source: 'docs/apps-and-modules/*.md', count: entries.length, pages, entries }
+  return { index: { source: 'docs/apps-and-modules/*.md', count: entries.length, pages, entries }, counts }
 }
 
 function countPage(pages: Record<string, number>, counts: Counts): string {
@@ -288,20 +287,19 @@ if (import.meta.main) {
   const errors = issues.filter((entry) => entry.severity === 'error').length
   console.log(`\n${errors} error(s), ${issues.length - errors} warning(s).`)
 
-  const payload = buildIndex(files)
+  const { index, counts } = collect(files)
   if (process.argv.includes('--check')) {
     // Check-only: never write. A stale committed index only warns, because the
     // build regenerates it from the entries and it must not block CI.
     const committed = await Bun.file(OUT_FILE).text().catch(() => null)
-    if (committed !== serializeIndex(payload)) {
+    if (committed !== serializeIndex(index)) {
       console.log(`warning: ${relative(ROOT, OUT_FILE)} is out of date; run \`bun run index:build\` to refresh it.`)
     }
     if (errors) process.exitCode = 1
   } else {
-    const counts = countsFor(files)
     await Promise.all([
-      Bun.write(OUT_FILE, serializeIndex(payload)),
-      Bun.write(COUNT_PAGE, countPage(payload.pages, counts)),
+      Bun.write(OUT_FILE, serializeIndex(index)),
+      Bun.write(COUNT_PAGE, countPage(index.pages, counts)),
       Bun.write(COUNT_JSON, countJson(counts))
     ])
   }

@@ -1,36 +1,36 @@
 /** Top navigation and per-section sidebars. `icon` keys become inline SVG via withIcons. */
 import type { DefaultTheme } from 'vitepress'
 import { withIcons } from '../icons.ts'
+import type { IconName } from '../icons.ts'
 
-type NavLink = { text: string; link: string; icon?: string }
-type NavGroup = { text: string; items: MenuItem[]; icon?: string }
+type NavLink = { text: string; link: string; icon?: IconName }
+type NavGroup = { text: string; items: MenuItem[]; icon?: IconName }
 type LinkedGroup = NavGroup & { link: string }
 type MenuItem = NavLink | NavGroup
 
-const link = (text: string, href: string, icon?: string): NavLink => ({ text, link: href, ...(icon ? { icon } : {}) })
-const group = (text: string, items: MenuItem[], icon?: string): NavGroup =>
+const link = (text: string, href: string, icon?: IconName): NavLink => ({ text, link: href, ...(icon ? { icon } : {}) })
+const group = (text: string, items: MenuItem[], icon?: IconName): NavGroup =>
   ({ text, items, ...(icon ? { icon } : {}) })
-const linkedGroup = (text: string, items: MenuItem[], icon: string, href: string): LinkedGroup =>
-  ({ ...group(text, items, icon), link: href })
-const external = (text: string, href: string): NavLink => link(text, href)
-/** A category page: its group links to the page, its items to the page sections. */
-const category = (text: string, page: string, icon: string, sections: [string, string][]): LinkedGroup =>
-  linkedGroup(text, sections.map(([label, anchor]) => link(label, `/apps-and-modules/${page}#${anchor}`)), icon, `/apps-and-modules/${page}`)
-
-const PROJECT_GROUP = group('Project', [
+const PROJECT_LINKS = [
   link('About', '/about'),
   link('Contributing', '/contributing'),
   link('Contact', '/contact'),
   link('Privacy', '/privacy'),
   link('Legal Disclaimer', '/legal-disclaimer')
-], 'file-text')
-
-const HELP_GROUP = group('Help', [
+]
+const HELP_LINKS = [
   link('FAQ', '/faqs'),
   link('Troubleshooting', '/troubleshooting'),
   link('Resources', '/resources'),
   link('Non-Root Alternatives', '/non-root-alternatives')
-], 'circle-question-mark')
+]
+
+const PROJECT_GROUP = group('Project', PROJECT_LINKS, 'file-text')
+const HELP_GROUP = group('Help', HELP_LINKS, 'circle-question-mark')
+
+/** A category page: its group links to the page, its items to the page sections. */
+const category = (text: string, page: string, icon: IconName, sections: [string, string][]): LinkedGroup =>
+  ({ ...group(text, sections.map(([label, anchor]) => link(label, `/apps-and-modules/${page}#${anchor}`)), icon), link: `/apps-and-modules/${page}` })
 
 export const nav = withIcons([
   { text: 'Home', link: '/' },
@@ -40,25 +40,8 @@ export const nav = withIcons([
   {
     text: 'Help',
     items: [
-      {
-        text: 'Support',
-        items: [
-          { text: 'FAQ', link: '/faqs' },
-          { text: 'Troubleshooting', link: '/troubleshooting' },
-          { text: 'Resources', link: '/resources' },
-          { text: 'Non-Root Alternatives', link: '/non-root-alternatives' }
-        ]
-      },
-      {
-        text: 'Project',
-        items: [
-          { text: 'About', link: '/about' },
-          { text: 'Contributing', link: '/contributing' },
-          { text: 'Contact', link: '/contact' },
-          { text: 'Privacy', link: '/privacy' },
-          { text: 'Legal Disclaimer', link: '/legal-disclaimer' }
-        ]
-      }
+      { text: 'Support', items: HELP_LINKS },
+      { text: 'Project', items: PROJECT_LINKS }
     ]
   }
 ])
@@ -317,7 +300,7 @@ const sidebarGroups: Record<string, MenuItem[]> = withIcons({
     ]),
     group('Get Involved', [
       link('Contribute', '/contributing'),
-      external('GitHub', 'https://github.com/awesome-android-root/awesome-android-root')
+      link('GitHub', 'https://github.com/awesome-android-root/awesome-android-root')
     ])
   ],
 
@@ -331,8 +314,8 @@ const sidebarGroups: Record<string, MenuItem[]> = withIcons({
       link('Other Contributions', '/contributing#other-contributions')
     ]),
     group('Resources', [
-      external('GitHub Issues', 'https://github.com/awesome-android-root/awesome-android-root/issues'),
-      external('Discussions', 'https://github.com/awesome-android-root/awesome-android-root/discussions'),
+      link('GitHub Issues', 'https://github.com/awesome-android-root/awesome-android-root/issues'),
+      link('Discussions', 'https://github.com/awesome-android-root/awesome-android-root/discussions'),
       link('Project Home', '/')
     ])
   ],

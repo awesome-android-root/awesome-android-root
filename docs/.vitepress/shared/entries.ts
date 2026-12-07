@@ -34,7 +34,6 @@ export type TagBadge = { kind: 'tag'; value: string }
 export type StoreBadge = { kind: 'store'; icon: '🌱' | '▶'; url: string }
 export type Badge = TagBadge | StoreBadge
 
-export const isTagBadge = (badge: Badge): badge is TagBadge => badge.kind === 'tag'
 
 export interface EntryLine {
   /** Name as written, recommended star included. */

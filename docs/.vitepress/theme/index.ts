@@ -9,8 +9,6 @@ import StepChecklist from './components/StepChecklist.tsx'
 import PwaReload from './PwaReload.tsx'
 import BackToTop from './BackToTop.tsx'
 import StoreLink from './components/StoreLink.tsx'
-import LandingIcon from './components/LandingIcon.tsx'
-import BrandIcon from './components/BrandIcon.tsx'
 import ThemeToggle from './components/ThemeToggle.tsx'
 import PagefindSearch from './components/PagefindSearch.tsx'
 
@@ -66,7 +64,5 @@ export default {
     app.component('StepChecklist', StepChecklist)
     app.component('FilterBar', FilterBar)
     app.component('StoreLink', StoreLink)
-    app.component('LandingIcon', LandingIcon)
-    app.component('BrandIcon', BrandIcon)
   }
 } satisfies Theme
