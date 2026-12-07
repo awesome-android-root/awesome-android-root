@@ -6,7 +6,7 @@ const isDirectoryPage = (path?: string): path is string =>
   path?.startsWith(DIRECTORY) === true && path !== `${DIRECTORY}index.md`
 
 const chipLabels = (rest: string): string[] =>
-  [...rest.matchAll(/`(FOSS|Proprietary|\[M\]|\[K\]|\[A\]|\[LSP\])`/g)].map((match) => CHIP_LABELS[match[1]])
+  [...rest.matchAll(/`(FOSS|Proprietary|\[M\]|\[K\]|\[A\]|\[LSP\])`/g)].map((match) => CHIP_LABELS[match[1] ?? ''] ?? '')
 
 /**
  * One pass over a category page: insert the filter bar, then give each entry
@@ -48,8 +48,8 @@ export function entryPlugin(md: MarkdownIt): void {
 
       const inline = tokens[index + 1]?.type === 'paragraph_open' ? tokens[index + 2] : undefined
       for (const child of inline?.children ?? []) {
-        if (child.type !== 'code_inline' || !CHIP_LABELS[child.content]) continue
-        const label = CHIP_LABELS[child.content]
+        const label = child.type === 'code_inline' ? CHIP_LABELS[child.content] : undefined
+        if (!label) continue
         child.type = 'html_inline'
         child.content = `<span class="entry-chip entry-chip--${label.toLowerCase()}">${label}</span>`
       }

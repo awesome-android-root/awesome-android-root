@@ -31,15 +31,17 @@ function storeFor(href: string): Store | undefined {
 /** Replace the link starting at `index` when it is a store badge. */
 function replaceBadge(tokens: Token[], index: number, create: (html: string) => Token): boolean {
   const open = tokens[index]
-  if (open.type !== 'link_open') return false
+  if (!open || open.type !== 'link_open') return false
   const href = open.attrGet('href')
   const store = href ? storeFor(href) : undefined
   if (!href || !store) return false
 
   let label = ''
   let end = index + 1
-  for (; end < tokens.length && tokens[end].type !== 'link_close'; end++) {
-    if (tokens[end].type === 'text' || tokens[end].type === 'code_inline') label += tokens[end].content
+  for (; end < tokens.length; end++) {
+    const token = tokens[end]
+    if (!token || token.type === 'link_close') break
+    if (token.type === 'text' || token.type === 'code_inline') label += token.content
   }
   if (tokens[end]?.type !== 'link_close' || !label.trim().startsWith(BADGE_ICON[store])) return false
 
@@ -58,8 +60,10 @@ export function storeLinkPlugin(md: MarkdownIt): void {
         return replacement
       }
       for (let index = 0; index < children.length; index++) {
+        const child = children[index]
+        if (!child) continue
         // Wrap standalone pipe separators with a styled span.
-        if (children[index].type === 'text' && children[index].content.trim() === '|') {
+        if (child.type === 'text' && child.content.trim() === '|') {
           children[index] = html('<span class="store-separator">|</span>')
         } else replaceBadge(children, index, html)
       }

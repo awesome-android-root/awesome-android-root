@@ -128,7 +128,7 @@ async function writeSearchIndex(outputPath: string, outDir: string, srcDir: stri
       // so page content and entry content can never be indexed twice.
       if (file.startsWith('apps-and-modules/')) {
         entryTargets.set(file, new Set(
-          [...html.matchAll(/<li\b[^>]*\sid="(app-[^"]+)"/g)].map((match) => match[1])
+          [...html.matchAll(/<li\b[^>]*\sid="(app-[^"]+)"/g)].map((match) => match[1] ?? '')
         ))
       }
       const result = await index.addHTMLFile({ url, content: html })

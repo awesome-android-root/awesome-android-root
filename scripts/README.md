@@ -203,7 +203,9 @@ The tsconfigs select environments, **not TypeScript versions**:
 - `tsconfig.worker.json`: Cloudflare middleware, WebWorker types.
 - `tsconfig.tests.json`: unit/browser-test harnesses, Bun and DOM types.
 
-All use the same built-in Bun checker and shared strict configuration. `skipLibCheck`
+All use the same built-in Bun checker and shared strict configuration, including
+`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noUnusedLocals`,
+`noUnusedParameters`, `noImplicitOverride` and `noFallthroughCasesInSwitch`. `skipLibCheck`
 skips dependency declarations, not custom code. No custom-code typechecks are
 disabled. Lucide's undeclared per-icon `__iconData` exports have a narrow ambient
 contract using its official `LucideIconData` type, not an untyped module shim.

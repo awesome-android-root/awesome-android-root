@@ -102,7 +102,9 @@ const TRAILING_BADGE_RE = /(?:`([^`]+)`|\[(🌱|▶\uFE0F?)\]\(([^)\s]+)\))\s*$/
 /** Split an entry line into its raw name (star included), primary URL and the rest. */
 export function parseEntryLine(line: string): EntryLine | null {
   const match = ENTRY_RE.exec(line)
-  return match ? { rawName: match[1], url: match[2], rest: match[3] } : null
+  if (!match) return null
+  const [, rawName = '', url = '', rest = ''] = match
+  return { rawName, url, rest }
 }
 
 /**
@@ -115,9 +117,10 @@ export function extractBadges(rest: string): { badges: Badge[]; description: str
   let description = rest.trimEnd()
   for (let match; (match = TRAILING_BADGE_RE.exec(description));) {
     const [, tag, icon, url] = match
-    badges.unshift(icon === undefined
-      ? { kind: 'tag', value: tag }
-      : { kind: 'store', icon: icon.replace(/\uFE0F/g, '') as StoreBadge['icon'], url })
+    if (tag !== undefined) badges.unshift({ kind: 'tag', value: tag })
+    else if (icon !== undefined && url !== undefined) {
+      badges.unshift({ kind: 'store', icon: icon.replace(/\uFE0F/g, '') as StoreBadge['icon'], url })
+    } else break
     description = description.slice(0, match.index).replace(/\|\s*$/, '').trimEnd()
   }
   return { badges, description }
@@ -130,8 +133,8 @@ export function describeEntry(line: EntryLine) {
     ...line,
     name: line.rawName.replace(STAR_RE, '').trim(),
     starred,
-    links: [line.url, ...[...line.rest.matchAll(LINK_RE)].map((match) => match[1])],
-    tags: [...line.rest.matchAll(CODE_RE)].map((match) => match[1]),
+    links: [line.url, ...[...line.rest.matchAll(LINK_RE)].flatMap((match) => match[1] ?? [])],
+    tags: [...line.rest.matchAll(CODE_RE)].flatMap((match) => match[1] ?? []),
     ...extractBadges(line.rest)
   }
 }

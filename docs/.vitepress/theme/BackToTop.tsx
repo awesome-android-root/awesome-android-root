@@ -28,7 +28,7 @@ export default defineComponent(() => {
     sentinel.style.top = `${window.innerHeight * SHOW_AFTER_SCREENS - 1}px`
     document.body.append(sentinel)
     observer = new IntersectionObserver(([entry]) => {
-      visible.value = !entry.isIntersecting && entry.boundingClientRect.top < 0
+      if (entry) visible.value = !entry.isIntersecting && entry.boundingClientRect.top < 0
     })
     observer.observe(sentinel)
   })

@@ -30,7 +30,7 @@ function loadFirstPublishedDates(): Map<string, Date> {
       const moved = status.startsWith('R') || status.startsWith('C')
       const path = moved ? second : first
       if (!path || dates.has(path)) continue
-      dates.set(path, (moved ? dates.get(first) : undefined) ?? date)
+      dates.set(path, (moved && first ? dates.get(first) : undefined) ?? date)
     }
   } catch {
     // Git history is unavailable (shallow clone or source export); dates stay unknown.

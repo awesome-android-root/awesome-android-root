@@ -19,7 +19,7 @@ const STRIPPED_HEADERS = [
 
 function acceptsMarkdown(request: Request): boolean {
   return (request.headers.get('Accept') ?? '').split(',').some((mediaRange) => {
-    const [mediaType, ...parameters] = mediaRange.trim().toLowerCase().split(';')
+    const [mediaType = '', ...parameters] = mediaRange.trim().toLowerCase().split(';')
     if (mediaType.trim() !== 'text/markdown') return false
     const qualityParameter = parameters.find((parameter) => parameter.trim().startsWith('q='))
     const quality = qualityParameter ? Number(qualityParameter.trim().slice(2)) : 1

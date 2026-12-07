@@ -89,7 +89,7 @@ export function resultLimit(input: Record<string, unknown>): number {
  * the routes in the page index and the clean URLs Pagefind returns.
  */
 export function pageRoute(url: string, base = '/'): string {
-  let path = url.split('#')[0].split('?')[0]
+  let path = (url.split('#')[0] ?? '').split('?')[0] ?? ''
   if (base !== '/') {
     if (`${path}/` === base) path = '/'
     else if (path.startsWith(base)) path = `/${path.slice(base.length)}`

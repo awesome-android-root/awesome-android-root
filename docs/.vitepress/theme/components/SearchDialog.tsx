@@ -12,7 +12,7 @@ function searchGroup(result: SearchResult): string {
 }
 
 function resultCategory(result: SearchResult): string {
-  const slug = result.url.split('#')[0].split('?')[0].split('/').filter(Boolean).at(-1) ?? ''
+  const slug = result.url.replace(/[#?].*$/, '').split('/').filter(Boolean).at(-1) ?? ''
   return slug.replace(/\.html$/, '').replace(/-/g, ' ') || searchGroup(result)
 }
 
@@ -122,7 +122,8 @@ export default defineComponent({
       } else if (event.key === 'Enter') {
         // Enter without an arrow selection intentionally opens the first result.
         event.preventDefault()
-        void navigate(groupedResults.value[Math.max(0, selected.value)])
+        const first = groupedResults.value[Math.max(0, selected.value)]
+        if (first) void navigate(first)
       }
     }
 

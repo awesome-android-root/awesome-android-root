@@ -32,7 +32,7 @@ const dropAppIndex: Plugin = {
   }
 }
 
-export const vite: UserConfig['vite'] = {
+export const vite: NonNullable<UserConfig['vite']> = {
   plugins: [
     llmstxt({
       // A dedicated list with each page once; the visual sidebars repeat

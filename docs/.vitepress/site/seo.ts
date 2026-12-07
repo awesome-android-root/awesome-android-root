@@ -137,7 +137,7 @@ export function faqFromMarkdown(markdown: string) {
   const body = withoutFences(markdown.replace(/^---[\s\S]*?\n---\n/, ''))
   const headings = [...body.matchAll(/^(#{2,4})\s+(.+?)\s*$/gm)]
   return headings.flatMap((heading, index) => {
-    const question = heading[2].trim()
+    const question = (heading[2] ?? '').trim()
     if (!QUESTION_RE.test(question)) return []
     const start = (heading.index ?? 0) + heading[0].length
     const answer = plainAnswer(body.slice(start, headings[index + 1]?.index ?? body.length))
@@ -147,7 +147,7 @@ export function faqFromMarkdown(markdown: string) {
   })
 }
 
-export const sitemap: UserConfig['sitemap'] = {
+export const sitemap: NonNullable<UserConfig['sitemap']> = {
   hostname: SITE,
   transformItems(items) {
     // 404 is not a page, and /count is a maintainer-only build output.

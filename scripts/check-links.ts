@@ -37,7 +37,7 @@ export function analyzeMarkdown(md: MarkdownRenderer, text: string, relativePath
       // or HTML comments, which can contain examples rather than real anchors.
       if (token.type === 'html_inline' || token.type === 'html_block') {
         for (const match of token.content.replace(/<!--[\s\S]*?-->/g, '').matchAll(/\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/g)) {
-          anchors.add(match[1] ?? match[2])
+          anchors.add(match[1] ?? match[2] ?? '')
         }
       }
       if (token.children) visit(token.children, line)

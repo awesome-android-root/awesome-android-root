@@ -142,7 +142,7 @@ export function rewriteMarkdownLinks(md: MarkdownRenderer, markdown: string, rel
   for (const { start, end, counts } of ranges) {
     const segment = lines.slice(start, end).join('\n')
     const matches = [...segment.matchAll(INLINE_DESTINATION)].map((match) => {
-      const raw = match[1]
+      const raw = match[1] ?? ''
       const destination = md.utils.unescapeAll(raw.startsWith('<') ? raw.slice(1, -1) : raw)
       return { match, raw, destination, href: md.normalizeLink(destination) }
     })

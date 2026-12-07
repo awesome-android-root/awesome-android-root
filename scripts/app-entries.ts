@@ -79,8 +79,8 @@ function parseFile(fileName: string): ParsedRecord[] {
 
     const heading = HEADING_RE.exec(line)
     if (heading) {
-      indexSection = heading[2].trim()
-      if (heading[1].length <= 3) section = indexSection
+      indexSection = (heading[2] ?? '').trim()
+      if ((heading[1]?.length ?? 0) <= 3) section = indexSection
       return
     }
     if (!line.startsWith('- **')) return
@@ -234,7 +234,7 @@ function collect(files: readonly ParsedFile[]): Collection {
 
 function countPage(pages: Record<string, number>, counts: Counts): string {
   const category = (page: string) =>
-    page.split('-').map((word) => word[0].toUpperCase() + word.slice(1)).join(' ')
+    page.split('-').map((word) => (word[0] ?? '').toUpperCase() + word.slice(1)).join(' ')
   return [
     '---',
     'title: Apps and Modules Count',
