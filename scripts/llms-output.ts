@@ -29,6 +29,7 @@ import { createMarkdownRenderer } from 'vitepress'
 import type { MarkdownRenderer } from 'vitepress'
 import type Token from 'markdown-it/lib/token.mjs'
 import { markdownOptions } from '../docs/.vitepress/markdown/index.ts'
+import type { LlmsSection } from '../docs/.vitepress/site/llms.ts'
 import { inside, isExternalHref, resolveLocalTarget, splitHref, GENERATED_SITE_FILES } from './check-links.ts'
 import type { HrefParts } from './check-links.ts'
 import { buildPageIndex, pageLocations } from './page-index.ts'
@@ -41,11 +42,6 @@ export interface LinkContext {
   base: string
   /** Published source pages, relative and POSIX, for example `rooting-guides/index.md`. */
   published: ReadonlySet<string>
-}
-
-export interface LlmsSectionLike {
-  text: string
-  items: readonly { link: string }[]
 }
 
 const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n/
@@ -172,7 +168,7 @@ export function rewriteMarkdownLinks(md: MarkdownRenderer, markdown: string, rel
 }
 
 /** Pages in llms.txt reading order; every published page must be listed once. */
-function orderedPages(pages: readonly PageIndexEntry[], sections: readonly LlmsSectionLike[]): PageIndexEntry[] {
+function orderedPages(pages: readonly PageIndexEntry[], sections: readonly LlmsSection[]): PageIndexEntry[] {
   const remaining = new Map(pages.map((page) => [page.route.replace(/\/$/, ''), page]))
   const ordered = sections.flatMap((section) => section.items.map((item) => {
     const page = remaining.get(item.link.replace(/\/$/, ''))
@@ -196,7 +192,7 @@ interface BundleOptions {
   /** Site origin used to resolve root-relative links, for example `https://example.org`. */
   origin: string
   base: string
-  sections: readonly LlmsSectionLike[]
+  sections: readonly LlmsSection[]
   documents: readonly BundleDocument[]
 }
 
@@ -245,7 +241,7 @@ Each of the ${total} documents below starts with a \`<!-- document N of ${total}
  * `###`. Also collapses the extra blank lines left around the generated TOC
  * (llms.txt is a plain link index with no code blocks).
  */
-function promoteSectionHeadings(llmsTxt: string, sections: readonly LlmsSectionLike[]): string {
+function promoteSectionHeadings(llmsTxt: string, sections: readonly LlmsSection[]): string {
   const names = new Set([...sections.map((section) => section.text), 'Other'])
   return llmsTxt
     .replace(/^### (.+)$/gm, (line, name: string) => (names.has(name) ? `## ${name}` : line))
@@ -261,7 +257,7 @@ export interface FinalizeOptions {
   title: string
   description: string
   origin: string
-  sections: readonly LlmsSectionLike[]
+  sections: readonly LlmsSection[]
 }
 
 export interface FinalizeResult { copies: number; links: number; documents: number }
