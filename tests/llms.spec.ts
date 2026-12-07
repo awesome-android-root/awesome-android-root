@@ -42,7 +42,7 @@ describe('llms.txt', () => {
   test('has a title, summary and descriptive sections listing every page and the full bundle once', () => {
     expect(text).toStartWith(`# Awesome Android Root\n\n> ${LLMS_DESCRIPTION}\n`)
     expect([...(text.match(/^## .+$/gm) ?? [])]).toEqual([...LLMS_SECTIONS.map((section) => `## ${section.text}`), '## Full Documentation Bundle'])
-    const links = [...text.matchAll(/^- \[[^\]]+\]\(([^)\s]+)\)/gm)].map((match) => match[1])
+    const links = [...text.matchAll(/^- \[[^\]]+\]\(([^)\s]+)\)/gm)].map((match) => match[1] ?? '')
     expect(links.toSorted()).toEqual([...markdownUrls, withBase(base, '/llms-full.txt')].toSorted())
     for (const link of links) expect(isFile(join(DIST, sitePath(link)))).toBe(true)
   })
@@ -58,7 +58,7 @@ test('llms-full.txt opens with a directory, then holds every listed page once, i
   const firstDocument = text.indexOf(`<!-- document 1 of ${total}: `)
   expect(text).toStartWith(`# Awesome Android Root\n\n> ${LLMS_DESCRIPTION}\n`)
   expect(firstDocument).toBeGreaterThan(text.indexOf('## Document Directory'))
-  const order = [...text.slice(0, firstDocument).matchAll(/^\d+\. \[.+\]\((\S+)\) \(rendered at `\S+`\)$/gm)].map((match) => match[1])
+  const order = [...text.slice(0, firstDocument).matchAll(/^\d+\. \[.+\]\((\S+)\) \(rendered at `\S+`\)$/gm)].map((match) => match[1] ?? '')
   expect(order.toSorted()).toEqual(markdownUrls.toSorted())
 
   let position = firstDocument

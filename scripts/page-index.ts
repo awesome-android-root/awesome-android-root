@@ -22,11 +22,11 @@ export interface PageIndexEntry {
   markdown: string
 }
 
-/**
- * Published pages that must not be offered to agents: the 404 page is not
- * documentation, and the count page is a maintainer-only build output.
- */
+/** Published pages that must not be offered to agents: the 404 is not
+ * documentation, and the count page is a maintainer-only build output. */
 export const UNLISTED_PAGES: readonly string[] = ['404.md', 'count.md']
+
+const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/
 
 /** Map a source page (`rooting-guides/index.md`) to its route and Markdown copy. */
 export function pageLocations(relativePath: string): Omit<PageIndexEntry, 'title'> {
@@ -42,10 +42,9 @@ export function pageLocations(relativePath: string): Omit<PageIndexEntry, 'title
  * VitePress custom anchor such as `{#magisk-vs-kernelsu-vs-apatch}`.
  */
 export function markdownTitle(markdown: string): string | undefined {
-  const body = markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
   let inFence = false
-  for (const line of body.split(/\r?\n/)) {
-    if (/^\s*(```|~~~)/.test(line)) inFence = !inFence
+  for (const line of markdown.replace(FRONTMATTER_RE, '').split(/\r?\n/)) {
+    if (/^\s*(?:```|~~~)/.test(line)) inFence = !inFence
     else if (!inFence) {
       const title = /^#\s+(.+?)\s*$/.exec(line)?.[1]?.replace(/\s*\{#[^}\s]+\}$/, '')
       if (title) return title
@@ -56,25 +55,23 @@ export function markdownTitle(markdown: string): string | undefined {
 
 /** Frontmatter `title`, used when a page has no `# ` heading (the home page). */
 export function frontmatterTitle(markdown: string): string | undefined {
-  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(markdown)?.[1] ?? ''
-  const value = /^title:\s*(.+?)\s*$/m.exec(frontmatter)?.[1]
+  const value = /^title:\s*(.+?)\s*$/m.exec(FRONTMATTER_RE.exec(markdown)?.[1] ?? '')?.[1]
   return value?.replace(/^(['"])(.*)\1$/, '$2') || undefined
 }
 
 export async function buildPageIndex(outDir: string, srcDir: string, pages: readonly string[]): Promise<PageIndexEntry[]> {
-  const entries: PageIndexEntry[] = []
-  for (const relativePath of pages.toSorted()) {
-    if (UNLISTED_PAGES.includes(relativePath)) continue
-    const { route, markdown } = pageLocations(relativePath)
-    const copy = await readFile(join(outDir, markdown), 'utf8').catch(() => null)
-    // get_page fetches this file, so a missing copy is a broken tool, not a skip.
-    if (copy === null) throw new Error(`Page index: ${relativePath} has no Markdown copy at ${markdown}`)
-    const title = markdownTitle(copy)
-      ?? frontmatterTitle(await readFile(join(srcDir, relativePath), 'utf8').catch(() => ''))
-      ?? route
-    entries.push({ title, route, markdown })
-  }
-  return entries
+  return Promise.all(pages.toSorted()
+    .filter((relativePath) => !UNLISTED_PAGES.includes(relativePath))
+    .map(async (relativePath) => {
+      const { route, markdown } = pageLocations(relativePath)
+      const copy = await readFile(join(outDir, markdown), 'utf8').catch(() => null)
+      // get_page fetches this file, so a missing copy is a broken tool, not a skip.
+      if (copy === null) throw new Error(`Page index: ${relativePath} has no Markdown copy at ${markdown}`)
+      const title = markdownTitle(copy)
+        ?? frontmatterTitle(await readFile(join(srcDir, relativePath), 'utf8').catch(() => ''))
+        ?? route
+      return { title, route, markdown }
+    }))
 }
 
 export async function writePageIndex(outDir: string, srcDir: string, pages: readonly string[]): Promise<number> {

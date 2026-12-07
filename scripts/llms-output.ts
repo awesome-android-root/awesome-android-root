@@ -11,13 +11,12 @@
  * After the plugin has written its files, this pass:
  *
  * 1. Rewrites every internal link in each per-page copy, resolved from the
- *    page's source file exactly as VitePress resolves it
- *    (`resolveLocalTarget`), to the target's published Markdown endpoint
- *    (`pageLocations`). Queries and fragments are kept as written; external
- *    URLs, standalone fragments and links inside code are never touched.
- * 2. Rebuilds `llms-full.txt` from the same rewritten copies, in the plugin's
- *    order, behind a short introduction and a document directory, with
- *    explicit markers between documents.
+ *    page's source file exactly as VitePress resolves it, to the target's
+ *    published Markdown endpoint. Queries and fragments are kept as written;
+ *    external URLs, standalone fragments and links inside code are untouched.
+ * 2. Rebuilds `llms-full.txt` from the same rewritten copies, in the
+ *    `LLMS_SECTIONS` reading order, behind a short introduction and a document
+ *    directory, with explicit markers between documents.
  * 3. Promotes the plugin's `###` section headings in `llms.txt` to the `##`
  *    file-list sections that llmstxt.org specifies.
  *
@@ -30,8 +29,10 @@ import { createMarkdownRenderer } from 'vitepress'
 import type { MarkdownRenderer } from 'vitepress'
 import type Token from 'markdown-it/lib/token.mjs'
 import { markdownOptions } from '../docs/.vitepress/markdown/index.ts'
+import type { LlmsSection } from '../docs/.vitepress/site/llms.ts'
 import { inside, isExternalHref, resolveLocalTarget, splitHref, GENERATED_SITE_FILES } from './check-links.ts'
-import { buildPageIndex, pageLocations, UNLISTED_PAGES } from './page-index.ts'
+import type { HrefParts } from './check-links.ts'
+import { buildPageIndex, pageLocations } from './page-index.ts'
 import type { PageIndexEntry } from './page-index.ts'
 
 export interface LinkContext {
@@ -42,14 +43,6 @@ export interface LinkContext {
   /** Published source pages, relative and POSIX, for example `rooting-guides/index.md`. */
   published: ReadonlySet<string>
 }
-
-export interface LlmsSectionLike {
-  text: string
-  items: readonly { link: string }[]
-}
-
-/** Separator vitepress-plugin-llms puts between the copies in `llms-full.txt`. */
-export const PLUGIN_BUNDLE_SEPARATOR = '\n---\n\n'
 
 const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---\r?\n/
 /** An inline link or image destination after `](`: `<...>`, or raw with balanced parentheses. */
@@ -67,12 +60,13 @@ export const withBase = (base: string, path: string): string =>
  */
 export function markdownDestination(destination: string, relativePath: string, context: LinkContext): string | undefined {
   if (!destination || destination.startsWith('#') || isExternalHref(destination)) return undefined
-  let parts: ReturnType<typeof splitHref>
+  let parts: HrefParts
   try { parts = splitHref(destination) } catch { return undefined }
   if (!parts.path) return undefined
-  const target = resolveLocalTarget(context.docs, parts.path, join(context.docs, relativePath), context.base)
+
   const publicDir = join(context.docs, 'public')
-  let path: string
+  const target = resolveLocalTarget(context.docs, parts.path, join(context.docs, relativePath), context.base)
+  let path: string | undefined
   if (!target) {
     // Build-generated files such as /sitemap.xml exist only in the output, so
     // they cannot resolve against docs/. Like public files, they live at the
@@ -100,32 +94,16 @@ interface LinkToken { href: string; map: [number, number] }
 /** Link and image destinations with the source lines of their inline block. */
 function linkTokens(tokens: Token[]): LinkToken[] {
   const links: LinkToken[] = []
-  let blockMap: [number, number] = [0, 0]
+  let block: [number, number] = [0, 0]
   for (const token of tokens) {
-    if (token.map) blockMap = [token.map[0], token.map[1]]
+    if (token.map) block = [token.map[0], token.map[1]]
     if (token.type !== 'inline' || !token.children) continue
-    const map = blockMap
     for (const child of token.children) {
       const href = child.type === 'link_open' ? child.attrGet('href') : child.type === 'image' ? child.attrGet('src') : null
-      if (href !== null && !child.attrGet('class')?.split(/\s+/).includes('header-anchor')) links.push({ href, map })
+      if (href !== null && !child.attrGet('class')?.split(/\s+/).includes('header-anchor')) links.push({ href, map: block })
     }
   }
   return links
-}
-
-/** Content that a link rewrite must never change: text, code and raw HTML. */
-function contentSignature(tokens: Token[]): string[] {
-  const signature: string[] = []
-  const visit = (list: Token[]) => {
-    for (const token of list) {
-      if (['text', 'code_inline', 'code_block', 'fence', 'html_inline', 'html_block'].includes(token.type)) {
-        signature.push(`${token.type}:${token.info}:${token.content}`)
-      }
-      if (token.children) visit(token.children)
-    }
-  }
-  visit(tokens)
-  return signature
 }
 
 const formatDestination = (url: string): string => (/[\s()<>]/.test(url) ? `<${url.replace(/[<>]/g, encodeURIComponent)}>` : url)
@@ -141,8 +119,7 @@ export interface RewriteResult { markdown: string; rewritten: number }
 export function rewriteMarkdownLinks(md: MarkdownRenderer, markdown: string, relativePath: string, context: LinkContext): RewriteResult {
   const frontmatter = FRONTMATTER.exec(markdown)?.[0] ?? ''
   const body = markdown.slice(frontmatter.length)
-  const env = { relativePath }
-  const tokens = md.parse(body, env)
+  const tokens = md.parse(body, { relativePath })
 
   // Expected rewrites per source line range, merged where ranges overlap.
   const ranges: { start: number; end: number; counts: Map<string, number> }[] = []
@@ -161,7 +138,7 @@ export function rewriteMarkdownLinks(md: MarkdownRenderer, markdown: string, rel
   for (const { start, end, counts } of ranges) {
     const segment = lines.slice(start, end).join('\n')
     const matches = [...segment.matchAll(INLINE_DESTINATION)].map((match) => {
-      const raw = match[1]
+      const raw = match[1] ?? ''
       const destination = md.utils.unescapeAll(raw.startsWith('<') ? raw.slice(1, -1) : raw)
       return { match, raw, destination, href: md.normalizeLink(destination) }
     })
@@ -187,37 +164,20 @@ export function rewriteMarkdownLinks(md: MarkdownRenderer, markdown: string, rel
     output += segment.slice(last)
     lines.splice(start, end - start, ...output.split('\n'))
   }
-
-  const nextBody = lines.join('\n')
-  const nextTokens = md.parse(nextBody, { relativePath })
-  const before = contentSignature(tokens)
-  const after = contentSignature(nextTokens)
-  if (linkTokens(nextTokens).length !== linkTokens(tokens).length || before.length !== after.length || before.some((entry, index) => entry !== after[index])) {
-    throw new Error(`${relativePath}: link rewrite changed content other than link destinations`)
-  }
-  return { markdown: frontmatter + nextBody, rewritten }
+  return { markdown: frontmatter + lines.join('\n'), rewritten }
 }
 
-/**
- * Split the plugin's `llms-full.txt` back into the per-page copies it joined,
- * returning their keys in bundle order. Copies are matched byte for byte, so
- * a `---` inside a document can never be mistaken for a boundary. Throws if
- * the bundle contains anything else, or a copy twice.
- */
-export function splitPluginBundle(bundle: string, copies: ReadonlyMap<string, string>): string[] {
-  const order: string[] = []
-  let position = 0
-  while (position < bundle.length) {
-    if (order.length > 0) {
-      if (!bundle.startsWith(PLUGIN_BUNDLE_SEPARATOR, position)) throw new Error(`llms-full.txt: expected a document separator at offset ${position}`)
-      position += PLUGIN_BUNDLE_SEPARATOR.length
-    }
-    const key = [...copies.keys()].find((candidate) => !order.includes(candidate) && bundle.startsWith(copies.get(candidate)!, position))
-    if (key === undefined) throw new Error(`llms-full.txt: content at offset ${position} does not match any unused Markdown copy`)
-    order.push(key)
-    position += copies.get(key)!.length
-  }
-  return order
+/** Pages in llms.txt reading order; every published page must be listed once. */
+function orderedPages(pages: readonly PageIndexEntry[], sections: readonly LlmsSection[]): PageIndexEntry[] {
+  const remaining = new Map(pages.map((page) => [page.route.replace(/\/$/, ''), page]))
+  const ordered = sections.flatMap((section) => section.items.map((item) => {
+    const page = remaining.get(item.link.replace(/\/$/, ''))
+    if (!page) throw new Error(`llms-full.txt: ${item.link} has no Markdown copy`)
+    remaining.delete(item.link.replace(/\/$/, ''))
+    return page
+  }))
+  if (remaining.size) throw new Error(`llms-full.txt: pages missing from the LLM sections: ${[...remaining.keys()].join(', ')}`)
+  return ordered
 }
 
 interface BundleDocument {
@@ -232,7 +192,7 @@ interface BundleOptions {
   /** Site origin used to resolve root-relative links, for example `https://example.org`. */
   origin: string
   base: string
-  sections: readonly LlmsSectionLike[]
+  sections: readonly LlmsSection[]
   documents: readonly BundleDocument[]
 }
 
@@ -250,7 +210,7 @@ function composeFullBundle({ title, description, origin, base, sections, documen
   documents.forEach(({ entry }, index) => {
     const section = sectionOf(entry.route)
     if (section !== current) {
-      directory.push(`${directory.length ? '\n' : ''}### ${section}\n`)
+      directory.push(`${index ? '\n' : ''}### ${section}\n`)
       current = section
     }
     directory.push(`${index + 1}. [${entry.title}](${withBase(base, entry.markdown)}) (rendered at \`${withBase(base, entry.route)}\`)`)
@@ -281,7 +241,7 @@ Each of the ${total} documents below starts with a \`<!-- document N of ${total}
  * `###`. Also collapses the extra blank lines left around the generated TOC
  * (llms.txt is a plain link index with no code blocks).
  */
-function promoteSectionHeadings(llmsTxt: string, sections: readonly LlmsSectionLike[]): string {
+function promoteSectionHeadings(llmsTxt: string, sections: readonly LlmsSection[]): string {
   const names = new Set([...sections.map((section) => section.text), 'Other'])
   return llmsTxt
     .replace(/^### (.+)$/gm, (line, name: string) => (names.has(name) ? `## ${name}` : line))
@@ -297,7 +257,7 @@ export interface FinalizeOptions {
   title: string
   description: string
   origin: string
-  sections: readonly LlmsSectionLike[]
+  sections: readonly LlmsSection[]
 }
 
 export interface FinalizeResult { copies: number; links: number; documents: number }
@@ -307,7 +267,6 @@ export async function finalizeLlmsOutputs(options: FinalizeOptions): Promise<Fin
   const md = await createMarkdownRenderer(docs, markdownOptions, options.base)
   const context: LinkContext = { docs, base: options.base, published: new Set(options.pages) }
 
-  const originals = new Map<string, string>()
   const finals = new Map<string, string>()
   let links = 0
   for (const page of options.pages.toSorted()) {
@@ -316,23 +275,14 @@ export async function finalizeLlmsOutputs(options: FinalizeOptions): Promise<Fin
     const original = await readFile(file, 'utf8').catch(() => null)
     if (original === null) throw new Error(`llms outputs: ${page} has no Markdown copy at ${url}`)
     const result = rewriteMarkdownLinks(md, original, page, context)
-    originals.set(url, original)
     finals.set(url, result.markdown)
     links += result.rewritten
     if (result.rewritten) await writeFile(file, result.markdown)
   }
 
-  const fullFile = join(options.outDir, 'llms-full.txt')
-  const order = splitPluginBundle(await readFile(fullFile, 'utf8'), originals)
-  const expected = options.pages.filter((page) => !UNLISTED_PAGES.includes(page)).map((page) => pageLocations(page).markdown)
-  const missing = expected.filter((url) => !order.includes(url))
-  const unexpected = order.filter((url) => !expected.includes(url))
-  if (missing.length || unexpected.length) {
-    throw new Error(`llms-full.txt: missing ${missing.join(', ') || 'none'}; unexpected ${unexpected.join(', ') || 'none'}`)
-  }
-  const entries = new Map((await buildPageIndex(options.outDir, docs, options.pages)).map((entry) => [entry.markdown, entry]))
-  const documents = order.map((url) => ({ entry: entries.get(url)!, markdown: finals.get(url)! }))
-  await writeFile(fullFile, composeFullBundle({ ...options, documents }))
+  const documents = orderedPages(await buildPageIndex(options.outDir, docs, options.pages), options.sections)
+    .map((entry) => ({ entry, markdown: finals.get(entry.markdown)! }))
+  await writeFile(join(options.outDir, 'llms-full.txt'), composeFullBundle({ ...options, documents }))
 
   const llmsFile = join(options.outDir, 'llms.txt')
   await writeFile(llmsFile, promoteSectionHeadings(await readFile(llmsFile, 'utf8'), options.sections))

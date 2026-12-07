@@ -98,6 +98,9 @@ Commands must be understood and relevant before being added.
 * Do not delete assets, scripts, or configuration without checking references.
 * Preserve custom Markdown plugins and their expected behavior.
 * Do not introduce shared mutable state into Markdown rendering.
+* Prefer build-time rendering for static chrome: `<LandingIcon>` and
+  `<BrandIcon>` become inline SVG through `docs/.vitepress/icons.ts`, and nav
+  icons use the same source. Do not add client components for static icons.
 
 For internal links:
 
