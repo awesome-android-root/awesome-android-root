@@ -118,12 +118,6 @@ html.dark {
   --vp-button-brand-active-bg: var(--vp-c-brand-1);
 }
 
-html.dark {
-  --vp-button-brand-text: var(--brand-contrast);
-  --vp-button-brand-hover-text: var(--brand-contrast);
-  --vp-button-brand-active-text: var(--brand-contrast);
-}
-
 
 @media (min-width: 48rem) {
   .VPNavBarSearchButton {
@@ -168,12 +162,6 @@ html.dark {
  * Component: Home
  * -------------------------------------------------------------------------- */
 
-:root {
-  --vp-home-hero-name-color: var(--text);
-  --vp-home-hero-name-background: none;
-  --vp-home-hero-image-background-image: none;
-}
-
 /**
  * Component: Custom Block
  * -------------------------------------------------------------------------- */
@@ -183,10 +171,6 @@ html.dark {
   --vp-custom-block-tip-text: var(--vp-c-text-1);
   --vp-custom-block-tip-bg: var(--surface);
   --vp-custom-block-tip-code-bg: var(--surface-2);
-}
-
-html.dark {
-  --vp-custom-block-tip-border: var(--accent);
 }
 
 

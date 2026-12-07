@@ -4,13 +4,13 @@ import { withIcons } from '../icons.ts'
 import type { IconName } from '../icons.ts'
 
 type NavLink = { text: string; link: string; icon?: IconName }
-type NavGroup = { text: string; items: MenuItem[]; icon?: IconName }
-type LinkedGroup = NavGroup & { link: string }
-type MenuItem = NavLink | NavGroup
+type MenuGroup = { text: string; items: MenuItem[]; icon?: IconName; collapsed: true }
+type LinkedGroup = MenuGroup & { link: string }
+type MenuItem = NavLink | MenuGroup
 
 const link = (text: string, href: string, icon?: IconName): NavLink => ({ text, link: href, ...(icon ? { icon } : {}) })
-const group = (text: string, items: MenuItem[], icon?: IconName): NavGroup =>
-  ({ text, items, ...(icon ? { icon } : {}) })
+const group = (text: string, items: MenuItem[], icon?: IconName): MenuGroup =>
+  ({ text, items, collapsed: true, ...(icon ? { icon } : {}) })
 const PROJECT_LINKS = [
   link('About', '/about'),
   link('Contributing', '/contributing'),
@@ -156,7 +156,7 @@ const APP_CATEGORIES: LinkedGroup[] = [
   ])
 ]
 
-const sidebarGroups: Record<string, MenuItem[]> = withIcons({
+export const sidebar: DefaultTheme.Sidebar = withIcons<Record<string, MenuItem[]>>({
   '/rooting-guides/': [
     group('Guide Overview', [
       link('Table of Contents', '/rooting-guides/'),
@@ -380,11 +380,3 @@ const sidebarGroups: Record<string, MenuItem[]> = withIcons({
     ], 'book-open')
   ]
 })
-
-// VitePress opens a group containing the active route after mount.
-export const sidebar: DefaultTheme.Sidebar = Object.fromEntries(
-  Object.entries(sidebarGroups).map(([route, groups]) => [
-    route,
-    groups.map((entry) => ({ ...entry, collapsed: true }))
-  ])
-)
