@@ -3,155 +3,66 @@ import type Token from 'markdown-it/lib/token.mjs'
 import type { Store } from '../shared/entries.ts'
 
 /**
- * Markdown-it plugin to transform F-Droid, IzzyOnDroid and Play Store badge links into
- * custom <StoreLink> Vue components.
+ * Turn F-Droid, IzzyOnDroid and Google Play badge links into <StoreLink> Vue
+ * components, and standalone pipe separators into styled spans.
  *
- * Only converts links whose text starts with a store badge emoji (🌱 for
- * F-Droid or IzzyOnDroid, ▶️ for Google Play) and whose host matches that
- * store. Everything else renders normally.
- *
+ * The whole link sequence is replaced by one HTML token in a core rule, so the
+ * renderer needs no reverse lookups and the link text never leaks through.
  */
 
-// Minimal HTML attribute escape - only double-quotes matter here since the
-// href is placed inside a double-quoted HTML attribute.
-const escapeAttr = (s: string) => s.replace(/"/g, '&quot;')
+const STORES: readonly [RegExp, Store][] = [
+  [/^(?:www\.)?f-droid\.org$/, 'fdroid'],
+  [/^(?:www\.)?izzyondroid\.org$|^(?:apt|android)\.izzysoft\.de$/, 'izzy'],
+  [/^play\.google\.com$/, 'playstore']
+]
+const BADGE_ICON: Readonly<Record<Store, string>> = { fdroid: '🌱', izzy: '🌱', playstore: '▶' }
+const escapeAttr = (value: string): string => value.replace(/"/g, '&quot;')
 
-/** Resolve a store from the link host, ignoring query strings and paths. */
-function getStoreForHref(href: string): Store | null {
-  let host
+/** Store of a link target, or undefined for every other host. */
+function storeFor(href: string): Store | undefined {
   try {
-    host = new URL(href).hostname.toLowerCase()
+    const host = new URL(href).hostname.toLowerCase()
+    return STORES.find(([pattern]) => pattern.test(host))?.[1]
   } catch {
-    return null
+    return undefined
   }
-
-  if (host === 'f-droid.org' || host === 'www.f-droid.org') return 'fdroid'
-  if (
-    host === 'apt.izzysoft.de' ||
-    host === 'android.izzysoft.de' ||
-    host === 'izzyondroid.org' ||
-    host === 'www.izzyondroid.org'
-  ) {
-    return 'izzy'
-  }
-  if (host === 'play.google.com') return 'playstore'
-  return null
 }
 
-/**
- * Determine whether the link opened at `openIdx` is a store badge.
- * Returns the store name ('fdroid' | 'izzy' | 'playstore') or null.
- * Looks at the inline text content following the opening token, so nested
- * inline markup (e.g. `[🌱 **F-Droid**](...)`) is handled by reading content
- * from every text token up to the matching link_close.
- */
-function getStoreForLink(tokens: Token[], openIdx: number): { store: Store; href: string } | null {
-  const openToken = tokens[openIdx]
-  if (!openToken || openToken.type !== 'link_open') return null
+/** Replace the link starting at `index` when it is a store badge. */
+function replaceBadge(tokens: Token[], index: number, create: (html: string) => Token): boolean {
+  const open = tokens[index]
+  if (open.type !== 'link_open') return false
+  const href = open.attrGet('href')
+  const store = href ? storeFor(href) : undefined
+  if (!href || !store) return false
 
-  const hrefIndex = openToken.attrIndex('href')
-  if (hrefIndex < 0) return null
-  const href = openToken.attrGet('href') || ''
+  let label = ''
+  let end = index + 1
+  for (; end < tokens.length && tokens[end].type !== 'link_close'; end++) {
+    if (tokens[end].type === 'text' || tokens[end].type === 'code_inline') label += tokens[end].content
+  }
+  if (tokens[end]?.type !== 'link_close' || !label.trim().startsWith(BADGE_ICON[store])) return false
 
-  // Gather the link's text from the text tokens between open and close.
-  let text = ''
-  for (let i = openIdx + 1; i < tokens.length; i++) {
-    const t = tokens[i]
-    if (t.type === 'link_close') break
-    if (t.type === 'text' || t.type === 'code_inline') text += t.content
-  }
-  const label = text.trim()
-  const store = getStoreForHref(href)
-  if (!store) return null
-
-  if ((store === 'fdroid' || store === 'izzy') && label.startsWith('🌱')) {
-    return { store, href }
-  }
-  if (store === 'playstore' && label.startsWith('▶')) {
-    return { store, href }
-  }
-  return null
+  tokens.splice(index, end - index + 1, create(`<StoreLink store="${store}" href="${escapeAttr(href)}"></StoreLink>`))
+  return true
 }
 
-/**
- * If the token at `idx` is wrapped by a store-badge link, find the index of
- * that link_open token; otherwise return -1.
- */
-function findEnclosingStoreLinkOpen(tokens: Token[], idx: number): number {
-  let depth = 0
-  for (let i = idx - 1; i >= 0; i--) {
-    const t = tokens[i]
-    if (t.type === 'link_close') {
-      depth++
-    } else if (t.type === 'link_open') {
-      if (depth === 0) {
-        return getStoreForLink(tokens, i) ? i : -1
+export function storeLinkPlugin(md: MarkdownIt): void {
+  md.core.ruler.push('store-links', (state) => {
+    for (const token of state.tokens) {
+      if (token.type !== 'inline' || !token.children) continue
+      const children = token.children
+      const html = (content: string) => {
+        const replacement = new state.Token('html_inline', '', 0)
+        replacement.content = content
+        return replacement
       }
-      depth--
-    }
-  }
-  return -1
-}
-
-export function storeLinkPlugin(md: MarkdownIt) {
-  const defaultLinkOpenRender =
-    md.renderer.rules.link_open ||
-    function (tokens, idx, options, env, self) {
-      return self.renderToken(tokens, idx, options)
-    }
-
-  const defaultLinkCloseRender =
-    md.renderer.rules.link_close ||
-    function (tokens, idx, options, env, self) {
-      return self.renderToken(tokens, idx, options)
-    }
-
-  const defaultTextRender =
-    md.renderer.rules.text ||
-    function (tokens, idx) {
-      return tokens[idx].content
-    }
-
-  md.renderer.rules.link_open = function (tokens, idx, options, env, self) {
-    const match = getStoreForLink(tokens, idx)
-    if (match) {
-      return `<StoreLink store="${match.store}" href="${escapeAttr(match.href)}">`
-    }
-    return defaultLinkOpenRender(tokens, idx, options, env, self)
-  }
-
-  md.renderer.rules.link_close = function (tokens, idx, options, env, self) {
-    // Find the matching link_open by balancing nested links (none in practice,
-    // but this keeps the lookup robust) and check whether it is a store link.
-    let depth = 0
-    for (let i = idx - 1; i >= 0; i--) {
-      const t = tokens[i]
-      if (t.type === 'link_close') {
-        depth++
-      } else if (t.type === 'link_open') {
-        if (depth === 0) {
-          if (getStoreForLink(tokens, i)) return '</StoreLink>'
-          break
-        }
-        depth--
+      for (let index = 0; index < children.length; index++) {
+        // Wrap standalone pipe separators with a styled span.
+        if (children[index].type === 'text' && children[index].content.trim() === '|') {
+          children[index] = html('<span class="store-separator">|</span>')
+        } else replaceBadge(children, index, html)
       }
     }
-    return defaultLinkCloseRender(tokens, idx, options, env, self)
-  }
-
-  md.renderer.rules.text = function (tokens, idx, options, env, self) {
-    // Suppress the original link text inside a store badge - the StoreLink
-    // component renders its own icon.
-    if (findEnclosingStoreLinkOpen(tokens, idx) !== -1) {
-      return ''
-    }
-
-    // Wrap standalone pipe separators with a styled span.
-    const content = tokens[idx].content
-    if (content.trim() === '|') {
-      return '<span class="store-separator">|</span>'
-    }
-
-    return defaultTextRender(tokens, idx, options, env, self)
-  }
+  })
 }

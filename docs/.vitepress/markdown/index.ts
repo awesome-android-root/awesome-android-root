@@ -1,7 +1,6 @@
 import type { MarkdownOptions } from 'vitepress'
+import { entryPlugin } from './entryPlugin.ts'
 import { storeLinkPlugin } from './storeLinkPlugin.ts'
-import { entrySearchPlugin } from './entrySearchPlugin.ts'
-import { entryListPlugin } from './entryListPlugin.ts'
 
 /** One Markdown/anchor pipeline for VitePress, search records and link checks. */
 export const markdownOptions: MarkdownOptions = {
@@ -10,7 +9,6 @@ export const markdownOptions: MarkdownOptions = {
   image: { lazyLoad: true },
   config(md) {
     md.use(storeLinkPlugin)
-    md.use(entrySearchPlugin)
-    md.use(entryListPlugin)
+    md.use(entryPlugin)
   }
 }

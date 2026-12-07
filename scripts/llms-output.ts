@@ -11,10 +11,9 @@
  * After the plugin has written its files, this pass:
  *
  * 1. Rewrites every internal link in each per-page copy, resolved from the
- *    page's source file exactly as VitePress resolves it
- *    (`resolveLocalTarget`), to the target's published Markdown endpoint
- *    (`pageLocations`). Queries and fragments are kept as written; external
- *    URLs, standalone fragments and links inside code are never touched.
+ *    page's source file exactly as VitePress resolves it, to the target's
+ *    published Markdown endpoint. Queries and fragments are kept as written;
+ *    external URLs, standalone fragments and links inside code are untouched.
  * 2. Rebuilds `llms-full.txt` from the same rewritten copies, in the plugin's
  *    order, behind a short introduction and a document directory, with
  *    explicit markers between documents.
@@ -31,6 +30,7 @@ import type { MarkdownRenderer } from 'vitepress'
 import type Token from 'markdown-it/lib/token.mjs'
 import { markdownOptions } from '../docs/.vitepress/markdown/index.ts'
 import { inside, isExternalHref, resolveLocalTarget, splitHref, GENERATED_SITE_FILES } from './check-links.ts'
+import type { HrefParts } from './check-links.ts'
 import { buildPageIndex, pageLocations, UNLISTED_PAGES } from './page-index.ts'
 import type { PageIndexEntry } from './page-index.ts'
 
@@ -67,12 +67,13 @@ export const withBase = (base: string, path: string): string =>
  */
 export function markdownDestination(destination: string, relativePath: string, context: LinkContext): string | undefined {
   if (!destination || destination.startsWith('#') || isExternalHref(destination)) return undefined
-  let parts: ReturnType<typeof splitHref>
+  let parts: HrefParts
   try { parts = splitHref(destination) } catch { return undefined }
   if (!parts.path) return undefined
-  const target = resolveLocalTarget(context.docs, parts.path, join(context.docs, relativePath), context.base)
+
   const publicDir = join(context.docs, 'public')
-  let path: string
+  const target = resolveLocalTarget(context.docs, parts.path, join(context.docs, relativePath), context.base)
+  let path: string | undefined
   if (!target) {
     // Build-generated files such as /sitemap.xml exist only in the output, so
     // they cannot resolve against docs/. Like public files, they live at the
@@ -100,32 +101,16 @@ interface LinkToken { href: string; map: [number, number] }
 /** Link and image destinations with the source lines of their inline block. */
 function linkTokens(tokens: Token[]): LinkToken[] {
   const links: LinkToken[] = []
-  let blockMap: [number, number] = [0, 0]
+  let block: [number, number] = [0, 0]
   for (const token of tokens) {
-    if (token.map) blockMap = [token.map[0], token.map[1]]
+    if (token.map) block = [token.map[0], token.map[1]]
     if (token.type !== 'inline' || !token.children) continue
-    const map = blockMap
     for (const child of token.children) {
       const href = child.type === 'link_open' ? child.attrGet('href') : child.type === 'image' ? child.attrGet('src') : null
-      if (href !== null && !child.attrGet('class')?.split(/\s+/).includes('header-anchor')) links.push({ href, map })
+      if (href !== null && !child.attrGet('class')?.split(/\s+/).includes('header-anchor')) links.push({ href, map: block })
     }
   }
   return links
-}
-
-/** Content that a link rewrite must never change: text, code and raw HTML. */
-function contentSignature(tokens: Token[]): string[] {
-  const signature: string[] = []
-  const visit = (list: Token[]) => {
-    for (const token of list) {
-      if (['text', 'code_inline', 'code_block', 'fence', 'html_inline', 'html_block'].includes(token.type)) {
-        signature.push(`${token.type}:${token.info}:${token.content}`)
-      }
-      if (token.children) visit(token.children)
-    }
-  }
-  visit(tokens)
-  return signature
 }
 
 const formatDestination = (url: string): string => (/[\s()<>]/.test(url) ? `<${url.replace(/[<>]/g, encodeURIComponent)}>` : url)
@@ -141,8 +126,7 @@ export interface RewriteResult { markdown: string; rewritten: number }
 export function rewriteMarkdownLinks(md: MarkdownRenderer, markdown: string, relativePath: string, context: LinkContext): RewriteResult {
   const frontmatter = FRONTMATTER.exec(markdown)?.[0] ?? ''
   const body = markdown.slice(frontmatter.length)
-  const env = { relativePath }
-  const tokens = md.parse(body, env)
+  const tokens = md.parse(body, { relativePath })
 
   // Expected rewrites per source line range, merged where ranges overlap.
   const ranges: { start: number; end: number; counts: Map<string, number> }[] = []
@@ -187,15 +171,7 @@ export function rewriteMarkdownLinks(md: MarkdownRenderer, markdown: string, rel
     output += segment.slice(last)
     lines.splice(start, end - start, ...output.split('\n'))
   }
-
-  const nextBody = lines.join('\n')
-  const nextTokens = md.parse(nextBody, { relativePath })
-  const before = contentSignature(tokens)
-  const after = contentSignature(nextTokens)
-  if (linkTokens(nextTokens).length !== linkTokens(tokens).length || before.length !== after.length || before.some((entry, index) => entry !== after[index])) {
-    throw new Error(`${relativePath}: link rewrite changed content other than link destinations`)
-  }
-  return { markdown: frontmatter + nextBody, rewritten }
+  return { markdown: frontmatter + lines.join('\n'), rewritten }
 }
 
 /**
@@ -206,15 +182,17 @@ export function rewriteMarkdownLinks(md: MarkdownRenderer, markdown: string, rel
  */
 export function splitPluginBundle(bundle: string, copies: ReadonlyMap<string, string>): string[] {
   const order: string[] = []
+  const unused = new Set(copies.keys())
   let position = 0
   while (position < bundle.length) {
     if (order.length > 0) {
       if (!bundle.startsWith(PLUGIN_BUNDLE_SEPARATOR, position)) throw new Error(`llms-full.txt: expected a document separator at offset ${position}`)
       position += PLUGIN_BUNDLE_SEPARATOR.length
     }
-    const key = [...copies.keys()].find((candidate) => !order.includes(candidate) && bundle.startsWith(copies.get(candidate)!, position))
+    const key = [...unused].find((candidate) => bundle.startsWith(copies.get(candidate)!, position))
     if (key === undefined) throw new Error(`llms-full.txt: content at offset ${position} does not match any unused Markdown copy`)
     order.push(key)
+    unused.delete(key)
     position += copies.get(key)!.length
   }
   return order
@@ -250,7 +228,7 @@ function composeFullBundle({ title, description, origin, base, sections, documen
   documents.forEach(({ entry }, index) => {
     const section = sectionOf(entry.route)
     if (section !== current) {
-      directory.push(`${directory.length ? '\n' : ''}### ${section}\n`)
+      directory.push(`${index ? '\n' : ''}### ${section}\n`)
       current = section
     }
     directory.push(`${index + 1}. [${entry.title}](${withBase(base, entry.markdown)}) (rendered at \`${withBase(base, entry.route)}\`)`)

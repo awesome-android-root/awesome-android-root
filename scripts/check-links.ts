@@ -6,15 +6,27 @@ import type { MarkdownRenderer } from 'vitepress'
 import type Token from 'markdown-it/lib/token.mjs'
 import { markdownOptions } from '../docs/.vitepress/markdown/index.ts'
 
-interface Link { href: string; line: number }
+export interface Link { href: string; line: number }
 export interface MarkdownLinks { anchors: Set<string>; links: Link[] }
 export interface LinkCheckResult { checked: number; errors: string[] }
+
+/** Root-relative files VitePress generates in the build output, not source or public files. */
+export const GENERATED_SITE_FILES: ReadonlySet<string> = new Set(['/sitemap.xml'])
+
+/** External destinations (`https:`, `mailto:`, `tel:`, protocol-relative): never resolved or rewritten. */
+export const isExternalHref = (href: string): boolean => /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href)
+
+export const inside = (root: string, file: string): boolean => {
+  const path = relative(root, file)
+  return path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path)
+}
+const isFile = (file: string): boolean => statSync(file, { throwIfNoEntry: false })?.isFile() === true
 
 /** Use the site's actual token stream: no copied slugifier or link regex. */
 export function analyzeMarkdown(md: MarkdownRenderer, text: string, relativePath: string): MarkdownLinks {
   const anchors = new Set<string>()
   const links: Link[] = []
-  function visit(tokens: Token[], parentLine = 1): void {
+  const visit = (tokens: Token[], parentLine = 1) => {
     for (const token of tokens) {
       const line = token.map ? token.map[0] + 1 : parentLine
       const id = token.attrGet('id')
@@ -24,8 +36,9 @@ export function analyzeMarkdown(md: MarkdownRenderer, text: string, relativePath
       // Static HTML IDs are also valid destinations. Do not inspect code tokens
       // or HTML comments, which can contain examples rather than real anchors.
       if (token.type === 'html_inline' || token.type === 'html_block') {
-        const html = token.content.replace(/<!--[\s\S]*?-->/g, '')
-        for (const match of html.matchAll(/\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/g)) anchors.add(match[1] ?? match[2])
+        for (const match of token.content.replace(/<!--[\s\S]*?-->/g, '').matchAll(/\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/g)) {
+          anchors.add(match[1] ?? match[2])
+        }
       }
       if (token.children) visit(token.children, line)
     }
@@ -33,18 +46,6 @@ export function analyzeMarkdown(md: MarkdownRenderer, text: string, relativePath
   visit(md.parse(text, { relativePath }))
   return { anchors, links }
 }
-
-export const inside = (root: string, file: string): boolean => {
-  const path = relative(root, file)
-  return path !== '..' && !path.startsWith(`..${sep}`) && !isAbsolute(path)
-}
-const isFile = (file: string): boolean => statSync(file, { throwIfNoEntry: false })?.isFile() === true
-
-/** External destinations (`https:`, `mailto:`, `tel:`, protocol-relative): never resolved or rewritten. */
-/** Root-relative files VitePress generates in the build output, not source or public files. */
-export const GENERATED_SITE_FILES: ReadonlySet<string> = new Set(['/sitemap.xml'])
-
-export const isExternalHref = (href: string): boolean => /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href)
 
 export interface HrefParts {
   /** Raw path as written, without query or fragment. */
@@ -62,8 +63,8 @@ export interface HrefParts {
 /** Split a local href; throws URIError on invalid percent-encoding. */
 export function splitHref(href: string): HrefParts {
   const hashIndex = href.indexOf('#')
-  const beforeHash = hashIndex < 0 ? href : href.slice(0, hashIndex)
   const hash = hashIndex < 0 ? '' : href.slice(hashIndex)
+  const beforeHash = hashIndex < 0 ? href : href.slice(0, hashIndex)
   const queryIndex = beforeHash.indexOf('?')
   const rawPath = queryIndex < 0 ? beforeHash : beforeHash.slice(0, queryIndex)
   const query = queryIndex < 0 ? '' : beforeHash.slice(queryIndex)
@@ -82,12 +83,11 @@ export function resolveLocalTarget(docs: string, path: string, source: string, b
   const stem = resolve(absolute ? docs : dirname(source), absolute ? path.slice(1) : path)
   if (!inside(docs, stem)) return undefined
   const clean = stem.replace(/\.html$/, '.md')
-  for (const candidate of [clean, `${clean}.md`, join(clean, 'index.md')]) {
-    if (isFile(candidate)) return candidate
-  }
-  const publicFile = resolve(docs, 'public', path.replace(/^\//, ''))
-  if (inside(join(docs, 'public'), publicFile) && isFile(publicFile)) return publicFile
-  return undefined
+  const page = [clean, `${clean}.md`, join(clean, 'index.md')].find(isFile)
+  if (page) return page
+  const publicDir = join(docs, 'public')
+  const publicFile = resolve(publicDir, path.replace(/^\//, ''))
+  return inside(publicDir, publicFile) && isFile(publicFile) ? publicFile : undefined
 }
 
 export interface ConfigLink { location: string; href: string }
@@ -95,30 +95,23 @@ export interface ConfigLink { location: string; href: string }
 /** Extract link entries from VitePress nav and sidebar trees for link/anchor validation. */
 export function navigationLinks(navItems: unknown, sidebarConfig: unknown, base = '/'): ConfigLink[] {
   const out: ConfigLink[] = []
-  const prefixBase = (href: string) => (base !== '/' && href.startsWith('/') && !href.startsWith(base) ? base.replace(/\/$/, '') + href : href)
+  const withBase = (href: string) => base !== '/' && href.startsWith('/') && !href.startsWith(base)
+    ? base.replace(/\/$/, '') + href
+    : href
   const walk = (node: unknown, trail: string) => {
-    if (!node) return
-    if (Array.isArray(node)) {
-      for (const item of node) walk(item, trail)
-      return
-    }
-    if (typeof node === 'object') {
-      const rec = node as Record<string, unknown>
-      const label = typeof rec.text === 'string' && rec.text ? `${trail}/${rec.text}` : trail
-      if (typeof rec.link === 'string' && rec.link) {
-        out.push({ location: `sidebar.ts:${label}`, href: prefixBase(rec.link) })
-      }
-      if (rec.items) walk(rec.items, label)
-    }
+    if (Array.isArray(node)) return node.forEach((item) => walk(item, trail))
+    if (!node || typeof node !== 'object') return
+    const { text, link, items } = node as Record<string, unknown>
+    const label = typeof text === 'string' && text ? `${trail}/${text}` : trail
+    if (typeof link === 'string' && link) out.push({ location: `sidebar.ts:${label}`, href: withBase(link) })
+    walk(items, label)
   }
   walk(navItems, 'nav')
   if (sidebarConfig && typeof sidebarConfig === 'object' && !Array.isArray(sidebarConfig)) {
-    for (const [key, group] of Object.entries(sidebarConfig as Record<string, unknown>)) {
+    for (const [key, group] of Object.entries(sidebarConfig)) {
       walk(group, `sidebar/${key.replace(/^\/|\/$/g, '') || 'root'}`)
     }
-  } else {
-    walk(sidebarConfig, 'sidebar')
-  }
+  } else walk(sidebarConfig, 'sidebar')
   return out
 }
 
@@ -127,7 +120,7 @@ export async function checkLinks(docs: string, base = '/', extraLinks: readonly 
   docs = resolve(docs)
   const md = await createMarkdownRenderer(docs, markdownOptions, base)
   const analyses = new Map<string, MarkdownLinks>()
-  const analyzeFile = (file: string) => {
+  const analyze = (file: string): MarkdownLinks => {
     let analysis = analyses.get(file)
     if (!analysis) {
       analysis = analyzeMarkdown(md, readFileSync(file, 'utf8'), relative(docs, file).split(sep).join('/'))
@@ -135,46 +128,42 @@ export async function checkLinks(docs: string, base = '/', extraLinks: readonly 
     }
     return analysis
   }
-  const findTarget = (path: string, source: string) => resolveLocalTarget(docs, path, source, base)
 
   const files = readdirSync(docs, { recursive: true, encoding: 'utf8' })
     .filter((file) => file.endsWith('.md') && !file.split(sep).some((part) => part.startsWith('.') || part === 'public' || part === 'node_modules'))
     .toSorted()
   const errors: string[] = []
   let checked = 0
-  const verifyHref = (location: string, href: string, source: string) => {
+
+  const verify = (location: string, href: string, source: string) => {
     if (isExternalHref(href)) return
     checked++
-    let path: string
-    let anchor: string
+    let parts: HrefParts
     try {
-      ({ path, anchor } = splitHref(href))
+      parts = splitHref(href)
     } catch {
       errors.push(`${location}: invalid URL encoding in "${href}"`)
       return
     }
     // Generated by VitePress, not a source/public file. No blanket allowance
     // for /images/: typos and missing assets must fail like other local links.
-    const sitePath = base !== '/' && path.startsWith(base) ? '/' + path.slice(base.length) : path
-    if (GENERATED_SITE_FILES.has(sitePath) && !anchor) return
-    const target = path ? findTarget(path, source) : source
-    if (!target) {
-      errors.push(`${location}: broken link "${href}"`)
-    } else if (anchor && extname(target) === '.md' && !analyzeFile(target).anchors.has(anchor)) {
-      errors.push(`${location}: missing anchor #${anchor} on ${relative(docs, target).split(sep).join('/')}`)
+    const sitePath = base !== '/' && parts.path.startsWith(base) ? '/' + parts.path.slice(base.length) : parts.path
+    if (GENERATED_SITE_FILES.has(sitePath) && !parts.anchor) return
+    const target = parts.path ? resolveLocalTarget(docs, parts.path, source, base) : source
+    if (!target) errors.push(`${location}: broken link "${href}"`)
+    else if (parts.anchor && extname(target) === '.md' && !analyze(target).anchors.has(parts.anchor)) {
+      errors.push(`${location}: missing anchor #${parts.anchor} on ${relative(docs, target).split(sep).join('/')}`)
     }
   }
+
   for (const name of files) {
     const source = join(docs, name)
-    const current = analyzeFile(source)
-    for (const { href, line } of current.links) {
-      verifyHref(`${name.split(sep).join('/')}:${line}`, href, source)
+    for (const { href, line } of analyze(source).links) {
+      verify(`${name.split(sep).join('/')}:${line}`, href, source)
     }
   }
   const rootSource = join(docs, 'index.md')
-  for (const { location, href } of extraLinks) {
-    verifyHref(location, href, rootSource)
-  }
+  for (const { location, href } of extraLinks) verify(location, href, rootSource)
   return { checked, errors }
 }
 
