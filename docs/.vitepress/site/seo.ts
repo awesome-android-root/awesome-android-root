@@ -1,120 +1,150 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { HeadConfig, TransformContext, UserConfig } from 'vitepress'
-import {
-  DEFAULT_OG_IMAGE,
-  FOLDER_LABELS,
-  ORGANIZATION_ID,
-  ORGANIZATION_NODE,
-  SITE,
-  SITE_NAME,
-  TWITTER_SITE,
-  WEBSITE_ID,
-  WEBSITE_NODE
-} from './constants.ts'
-import type { SchemaNode } from './constants.ts'
 import { firstPublishedDate } from './git-dates.ts'
 
-export function routeFromRelativePath(relativePath = 'index.md') {
-  if (relativePath === 'index.md') return '/'
-  return `/${relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')}`
+/** Site identity. */
+export const SITE = 'https://awesome-android-root.xyz'
+export const SITE_NAME = 'Awesome Android Root'
+const TWITTER_SITE = '@awsm_and_root'
+const DEFAULT_OG_IMAGE = '/images/og.png'
+
+export const FOLDER_LABELS: Record<string, string> = {
+  'rooting-guides': 'Rooting Guides',
+  'apps-and-modules': 'Apps & Modules',
+  'general-guides': 'Tutorials'
 }
+
+const ORGANIZATION_ID = `${SITE}/#organization`
+const WEBSITE_ID = `${SITE}/#website`
+const reference = (id: string) => ({ '@id': id })
+
+/** A structured-data node: a JSON-LD object with a stable identity. */
+export type SchemaNode = { '@type': string; '@id': string; [key: string]: unknown }
+
+const ORGANIZATION_NODE: SchemaNode = {
+  '@type': 'Organization',
+  '@id': ORGANIZATION_ID,
+  name: SITE_NAME,
+  description: 'A community-curated resource for Android rooting guides, troubleshooting, and root apps and modules.',
+  url: `${SITE}/`,
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      contactType: 'general support',
+      url: 'https://github.com/awesome-android-root/awesome-android-root/issues/new'
+    },
+    {
+      '@type': 'ContactPoint',
+      contactType: 'security reports',
+      email: 'security@awesome-android-root.xyz',
+      url: 'https://github.com/awesome-android-root/awesome-android-root/security/advisories/new'
+    }
+  ],
+  logo: { '@type': 'ImageObject', url: `${SITE}/images/logo.png`, width: 330, height: 330 },
+  sameAs: ['https://github.com/awesome-android-root', 'https://x.com/awsm_and_root']
+}
+
+const WEBSITE_NODE: SchemaNode = {
+  '@type': 'WebSite',
+  '@id': WEBSITE_ID,
+  name: SITE_NAME,
+  url: `${SITE}/`,
+  inLanguage: 'en-US',
+  publisher: reference(ORGANIZATION_ID)
+}
+
+export function routeFromRelativePath(relativePath = 'index.md'): string {
+  return relativePath === 'index.md'
+    ? '/'
+    : `/${relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')}`
+}
+
+const titleCase = (value: string): string =>
+  value.split('-').map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+
+/** Segment view of a route: `['apps-and-modules', 'system']`. */
+const routeSegments = (route: string): string[] => route.split('/').filter(Boolean)
 
 /** CollectionPage for category hubs, WebPage for every other page. */
-function pageTypeFor(route: string) {
-  const segments = route.split('/').filter(Boolean)
-  const isSectionIndex = segments.length === 1 && Boolean(FOLDER_LABELS[segments[0]])
-  if (segments[0] === 'apps-and-modules') return 'CollectionPage'
-  if (isSectionIndex) return 'CollectionPage'
-  return 'WebPage'
+const isCollection = (route: string): boolean => {
+  const [first, ...rest] = routeSegments(route)
+  return first === 'apps-and-modules' || (rest.length === 0 && first !== undefined && Object.hasOwn(FOLDER_LABELS, first))
 }
-
-/** Published routes that must not be indexed, listed or advertised. */
-export const UNLISTED_ROUTES = new Set(['/count'])
 
 /** Pages whose content is an article and therefore need an Article schema item. */
 const ARTICLE_SECTIONS = new Set(['rooting-guides', 'general-guides', 'apps-and-modules'])
-const ARTICLE_ROUTES = new Set([
-  '/non-root-alternatives',
-  '/resources',
-  '/contributing',
-  '/troubleshooting'
-])
-function isArticleRoute(route: string) {
-  const [section] = route.split('/').filter(Boolean)
-  return ARTICLE_SECTIONS.has(section) || ARTICLE_ROUTES.has(route)
-}
+const ARTICLE_ROUTES = new Set(['/non-root-alternatives', '/resources', '/contributing', '/troubleshooting'])
+const isArticle = (route: string): boolean =>
+  ARTICLE_SECTIONS.has(routeSegments(route)[0] ?? '') || ARTICLE_ROUTES.has(route)
+
+/** Published routes that must not be indexed, listed or advertised. */
+const UNLISTED_ROUTES = new Set(['/count'])
 
 /** Read a page's raw markdown so structured data can be derived from it at build time. */
 const markdownCache = new Map<string, string>()
-function readMarkdown(relativePath: string) {
-  if (markdownCache.has(relativePath)) return markdownCache.get(relativePath)!
-  let markdown = ''
-  try {
-    markdown = readFileSync(fileURLToPath(new URL(`../../${relativePath}`, import.meta.url)), 'utf-8')
-  } catch {
-    markdown = ''
+function readMarkdown(relativePath: string): string {
+  let markdown = markdownCache.get(relativePath)
+  if (markdown === undefined) {
+    try {
+      markdown = readFileSync(fileURLToPath(new URL(`../../${relativePath}`, import.meta.url)), 'utf-8')
+    } catch {
+      markdown = ''
+    }
+    markdownCache.set(relativePath, markdown)
   }
-  markdownCache.set(relativePath, markdown)
   return markdown
 }
 
-/** Build FAQPage mainEntity from question headings and their answer paragraphs. */
+const FENCE_RE = /^\s*```/
+const THEMATIC_BREAK_RE = /^\s*\|?[\s:|-]*-{3,}[\s:|-]*\|?\s*$/
+const TABLE_ROW_RE = /^\s*\|.*\|\s*$/
+const QUESTION_RE = /^(how|what|why|when|where|which|who|can|is|are|does|do|will|should|if)\b.*\?\s*$/i
+
+/** Drop fenced code blocks; their example headings are not FAQ content. */
+function withoutFences(markdown: string): string {
+  let inFence = false
+  return markdown.split('\n').filter((line) => {
+    if (FENCE_RE.test(line)) {
+      inFence = !inFence
+      return ''
+    }
+    return !inFence
+  }).join('\n')
+}
+
+/** Plain text of a Markdown answer. */
+function plainAnswer(markdown: string): string {
+  return markdown
+    .split('\n')
+    .filter((line) => !THEMATIC_BREAK_RE.test(line))
+    .map((line) => TABLE_ROW_RE.test(line)
+      ? line.trim().slice(1, -1).split('|').map((cell) => cell.trim()).filter(Boolean).join(' ')
+      : line)
+    .join('\n')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/^\s*[-*]\s+/gm, '')
+    .replace(/[`*_>#]/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+/** FAQPage mainEntity from question headings and their answer paragraphs. */
 export function faqFromMarkdown(markdown: string) {
   if (!markdown) return []
-  const body = markdown.replace(/^---[\s\S]*?\n---\n/, '')
-  const lines = body.split('\n')
-  const questions: { question: string; lines: string[] }[] = []
-  let current: { question: string; lines: string[] } | null = null
-  let inFence = false
-
-  for (const line of lines) {
-    if (/^\s*```/.test(line)) {
-      inFence = !inFence
-      if (current) current.lines.push('')
-      continue
-    }
-    if (inFence) continue
-    // Thematic breaks separate FAQ sections; they are not answer content.
-    if (/^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line)) continue
-
-    const heading = /^(#{2,4})\s+(.+?)\s*$/.exec(line)
-    if (heading) {
-      if (current) questions.push(current)
-      const text = heading[2].trim()
-      current = /^(how|what|why|when|where|which|who|can|is|are|does|do|will|should|if)\b.*\?\s*$/i.test(text)
-        ? { question: text, lines: [] }
-        : null
-      continue
-    }
-    if (current) current.lines.push(line)
-  }
-  if (current) questions.push(current)
-
-  return questions
-    .map(({ question, lines }) => {
-      const answer = lines
-        .filter((line) => !/^\s*\|?[\s:|-]*-{3,}[\s:|-]*\|?\s*$/.test(line))
-        .map((line) => (/^\s*\|.*\|\s*$/.test(line)
-          ? line.trim().slice(1, -1).split('|').map((cell) => cell.trim()).filter(Boolean).join(' ')
-          : line))
-        .join('\n')
-        .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-        .replace(/<[^>]+>/g, '')
-        .replace(/^\s*[-*]\s+/gm, '')
-        .replace(/[`*_>#]/g, '')
-        .replace(/\n{3,}/g, '\n\n')
-        .trim()
-      return answer.length >= 40
-        ? {
-            '@type': 'Question',
-            name: question,
-            acceptedAnswer: { '@type': 'Answer', text: answer }
-          }
-        : null
-    })
-    .filter(Boolean)
+  const body = withoutFences(markdown.replace(/^---[\s\S]*?\n---\n/, ''))
+  const headings = [...body.matchAll(/^(#{2,4})\s+(.+?)\s*$/gm)]
+  return headings.flatMap((heading, index) => {
+    const question = heading[2].trim()
+    if (!QUESTION_RE.test(question)) return []
+    const start = (heading.index ?? 0) + heading[0].length
+    const answer = plainAnswer(body.slice(start, headings[index + 1]?.index ?? body.length))
+    return answer.length >= 40
+      ? [{ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } }]
+      : []
+  })
 }
 
 export const sitemap: UserConfig['sitemap'] = {
@@ -127,105 +157,86 @@ export const sitemap: UserConfig['sitemap'] = {
 
 /** Canonical, social and JSON-LD tags generated for every page. */
 export function transformHead({ pageData }: TransformContext): HeadConfig[] {
-  const site = SITE
   const relativePath = pageData.relativePath || 'index.md'
   const route = routeFromRelativePath(relativePath)
-  const pageUrl = `${site}${route}`
+  const pageUrl = `${SITE}${route}`
+  const segments = routeSegments(route)
 
   const title = pageData.title || pageData.frontmatter?.title || SITE_NAME
   const description = pageData.description || pageData.frontmatter?.description || ''
   const socialTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`
+  const dateModified = pageData.lastUpdated ? new Date(pageData.lastUpdated).toISOString() : undefined
 
-  const dateModified = pageData.lastUpdated
-    ? new Date(pageData.lastUpdated).toISOString()
-    : undefined
-  const published = !isArticleRoute(route)
-    ? null
-    : pageData.frontmatter?.date
-      ? new Date(pageData.frontmatter.date)
-      : firstPublishedDate(relativePath)
+  const article = isArticle(route)
+  const published = article
+    ? pageData.frontmatter?.date ? new Date(pageData.frontmatter.date) : firstPublishedDate(relativePath)
+    : null
   // Omit rather than invent a date when git history is unavailable.
-  const datePublished = published && !Number.isNaN(published.getTime())
-    ? published.toISOString()
-    : undefined
+  const datePublished = published && !Number.isNaN(published.getTime()) ? published.toISOString() : undefined
 
-  const segments = route.split('/').filter(Boolean)
   const breadcrumbItems = [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` }
-  ]
-  segments.forEach((segment, index) => {
-    const itemRoute = `/${segments.slice(0, index + 1).join('/')}`
-    const isLast = index === segments.length - 1
-    breadcrumbItems.push({
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+    ...segments.map((segment, index) => ({
       '@type': 'ListItem',
       position: index + 2,
-      name: isLast
-        ? title
-        : (FOLDER_LABELS[segment] ??
-          segment.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')),
-      item: `${site}${itemRoute}`
-    })
-  })
+      name: index === segments.length - 1 ? title : FOLDER_LABELS[segment] ?? titleCase(segment),
+      item: `${SITE}/${segments.slice(0, index + 1).join('/')}`
+    }))
+  ]
 
   const frontmatterHead: HeadConfig[] = pageData.frontmatter?.head ?? []
-  const frontmatterTagKeys = new Set()
+  const frontmatterTagKeys = new Set<string>()
   for (const entry of frontmatterHead) {
-    if (!Array.isArray(entry) || entry.length < 2) continue
-    const [tagName, attrs] = entry
-    const key = attrs && (attrs.property || attrs.name || attrs.rel)
-    if (tagName === 'meta' && attrs?.property) frontmatterTagKeys.add(attrs.property)
-    else if (tagName === 'meta' && attrs?.name) frontmatterTagKeys.add(attrs.name)
-    else if (tagName === 'link' && attrs?.rel === 'canonical') frontmatterTagKeys.add('link:canonical')
+    if (!Array.isArray(entry)) continue
+    const [tag, attrs] = entry
+    if (!attrs) continue
+    if (tag === 'meta' && attrs.property) frontmatterTagKeys.add(attrs.property)
+    else if (tag === 'meta' && attrs.name) frontmatterTagKeys.add(attrs.name)
+    else if (tag === 'link' && attrs.rel === 'canonical') frontmatterTagKeys.add('link:canonical')
   }
 
-  const ogImage = `${site}${DEFAULT_OG_IMAGE}`
-  const frontmatterOgImage = frontmatterHead.find(
+  const ogImage = `${SITE}${DEFAULT_OG_IMAGE}`
+  const articleImage = frontmatterHead.find(
     (entry) => Array.isArray(entry) && entry[0] === 'meta' && entry[1]?.property === 'og:image'
-  )?.[1]?.content
-  const articleImage = frontmatterOgImage || ogImage
-
-  const pageNode: SchemaNode = {
-    '@type': pageTypeFor(route),
-    '@id': `${pageUrl}#webpage`,
-    name: title,
-    headline: title,
-    description,
-    url: pageUrl,
-    inLanguage: 'en-US',
-    isPartOf: { '@id': WEBSITE_ID },
-    author: { '@id': ORGANIZATION_ID },
-    publisher: { '@id': ORGANIZATION_ID }
-  }
-  if (dateModified) pageNode.dateModified = dateModified
+  )?.[1]?.content ?? ogImage
 
   const graph: SchemaNode[] = [ORGANIZATION_NODE, WEBSITE_NODE]
-
   if (route !== '/') {
-    graph.push(pageNode)
+    graph.push({
+      ...(isCollection(route) ? { '@type': 'CollectionPage' } : { '@type': 'WebPage' }),
+      '@id': `${pageUrl}#webpage`,
+      name: title,
+      headline: title,
+      description,
+      url: pageUrl,
+      inLanguage: 'en-US',
+      isPartOf: reference(WEBSITE_ID),
+      author: reference(ORGANIZATION_ID),
+      publisher: reference(ORGANIZATION_ID),
+      ...(dateModified ? { dateModified } : {})
+    })
     graph.push({
       '@type': 'BreadcrumbList',
       '@id': `${pageUrl}#breadcrumb`,
       itemListElement: breadcrumbItems
     })
-    if (isArticleRoute(route)) {
-      const articleNode: SchemaNode = {
+    if (article) {
+      graph.push({
         '@type': 'Article',
         '@id': `${pageUrl}#article`,
         headline: title,
         name: title,
         description,
         url: pageUrl,
-        mainEntityOfPage: { '@id': `${pageUrl}#webpage` },
+        mainEntityOfPage: reference(`${pageUrl}#webpage`),
         inLanguage: 'en-US',
-        isPartOf: { '@id': WEBSITE_ID },
-        author: { '@id': ORGANIZATION_ID },
-        publisher: { '@id': ORGANIZATION_ID },
-        image: articleImage
-      }
-      if (datePublished) articleNode.datePublished = datePublished
-      const modified = dateModified ?? datePublished
-      if (modified) articleNode.dateModified = modified
-      graph.push(articleNode)
+        isPartOf: reference(WEBSITE_ID),
+        author: reference(ORGANIZATION_ID),
+        publisher: reference(ORGANIZATION_ID),
+        image: articleImage,
+        ...(datePublished ? { datePublished } : {}),
+        ...((dateModified ?? datePublished) ? { dateModified: dateModified ?? datePublished } : {})
+      })
     }
     if (route === '/faqs') {
       const mainEntity = faqFromMarkdown(readMarkdown(relativePath))
@@ -237,7 +248,7 @@ export function transformHead({ pageData }: TransformContext): HeadConfig[] {
           description,
           url: pageUrl,
           inLanguage: 'en-US',
-          isPartOf: { '@id': WEBSITE_ID },
+          isPartOf: reference(WEBSITE_ID),
           mainEntity
         })
       }
@@ -245,22 +256,14 @@ export function transformHead({ pageData }: TransformContext): HeadConfig[] {
   }
 
   const tags: HeadConfig[] = []
-
   // /count stays published for maintainers but is kept out of search engines.
   // mergeHead replaces the global robots meta because both share name="robots".
   if (UNLISTED_ROUTES.has(route)) tags.push(['meta', { name: 'robots', content: 'noindex, follow' }])
-
   if (pageData.lastUpdated) {
-    tags.push([
-      'meta',
-      { property: 'article:modified_time', content: new Date(pageData.lastUpdated).toISOString() }
-    ])
+    tags.push(['meta', { property: 'article:modified_time', content: new Date(pageData.lastUpdated).toISOString() }])
   }
-  if (isArticleRoute(route) && datePublished) {
-    tags.push([
-      'meta',
-      { property: 'article:published_time', content: datePublished }
-    ])
+  if (article && datePublished) {
+    tags.push(['meta', { property: 'article:published_time', content: datePublished }])
   }
 
   const socialTags: [string, Record<string, string>, string][] = [
@@ -280,8 +283,7 @@ export function transformHead({ pageData }: TransformContext): HeadConfig[] {
     ['meta', { name: 'twitter:site', content: TWITTER_SITE }, 'twitter:site']
   ]
   for (const [tagName, attrs, key] of socialTags) {
-    if (frontmatterTagKeys.has(key)) continue
-    tags.push([tagName, attrs])
+    if (!frontmatterTagKeys.has(key)) tags.push([tagName, attrs])
   }
 
   tags.push([
@@ -289,18 +291,15 @@ export function transformHead({ pageData }: TransformContext): HeadConfig[] {
     { type: 'application/ld+json' },
     JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
   ])
-
   return tags
 }
 
 export const head: HeadConfig[] = [
-
-  // Favicons and Touch Icons
+  // Favicons and touch icons
   ['link', { rel: 'icon', type: 'image/png', href: '/favicon-96x96.png', sizes: '96x96' }],
   ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
   ['link', { rel: 'shortcut icon', href: '/favicon.ico' }],
   ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/images/apple-touch-icon.png' }],
-
 
   ['meta', { media: '(prefers-color-scheme: light)', name: 'theme-color', content: '#fafafa' }],
   ['meta', { media: '(prefers-color-scheme: dark)', name: 'theme-color', content: '#0b0b0c' }],
@@ -311,18 +310,18 @@ export const head: HeadConfig[] = [
   ['meta', { name: 'mobile-web-app-capable', content: 'yes' }],
   ['meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' }],
 
-  // Sitemap & robots.txt
+  // Sitemap and robots.txt
   ['link', { rel: 'robots', type: 'text/plain', href: '/robots.txt' }],
   ['link', { rel: 'sitemap', type: 'application/xml', href: '/sitemap.xml' }],
 
-  // web manifest
+  // Web manifest
   ['link', { rel: 'manifest', href: '/manifest.json' }],
 
-  // --- SEO Meta Tags ---
+  // --- SEO meta tags ---
   // Titles, descriptions, canonicals and social tags are generated centrally
   // in transformHead, so only page-level directives live here.
   ['meta', { name: 'robots', content: 'index, follow, max-image-preview:large' }],
 
-  // --- Verification Tags ---
+  // --- Verification tags ---
   ['meta', { name: 'google-site-verification', content: 'LZTsUH49HHfaPFDezfkN4dE0JmLUbOrY3NJKLr1ZPrE' }]
 ]

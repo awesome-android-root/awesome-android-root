@@ -1,46 +1,42 @@
 /** Top navigation and per-section sidebars. `icon` keys become inline SVG via withIcons. */
+import type { DefaultTheme } from 'vitepress'
 import { withIcons } from '../icons.ts'
 
-/** Shared sidebar for standalone pages such as policies, contact, and project info. */
-const STANDALONE_PAGE_SIDEBAR = [
-  {
-    text: 'Project', icon: 'file-text',
-    items: [
-      { text: 'About', link: '/about' },
-      { text: 'Contributing', link: '/contributing' },
-      { text: 'Contact', link: '/contact' },
-      { text: 'Privacy', link: '/privacy' },
-      { text: 'Legal Disclaimer', link: '/legal-disclaimer' }
-    ]
-  },
-  {
-    text: 'Help', icon: 'circle-question-mark',
-    items: [
-      { text: 'FAQ', link: '/faqs' },
-      { text: 'Troubleshooting', link: '/troubleshooting' },
-      { text: 'Resources', link: '/resources' },
-      { text: 'Non-Root Alternatives', link: '/non-root-alternatives' }
-    ]
-  }
-]
+type NavLink = { text: string; link: string; icon?: string }
+type NavGroup = { text: string; items: MenuItem[]; icon?: string }
+type LinkedGroup = NavGroup & { link: string }
+type MenuItem = NavLink | NavGroup
+
+const link = (text: string, href: string, icon?: string): NavLink => ({ text, link: href, ...(icon ? { icon } : {}) })
+const group = (text: string, items: MenuItem[], icon?: string): NavGroup =>
+  ({ text, items, ...(icon ? { icon } : {}) })
+const linkedGroup = (text: string, items: MenuItem[], icon: string, href: string): LinkedGroup =>
+  ({ ...group(text, items, icon), link: href })
+const external = (text: string, href: string): NavLink => link(text, href)
+/** A category page: its group links to the page, its items to the page sections. */
+const category = (text: string, page: string, icon: string, sections: [string, string][]): LinkedGroup =>
+  linkedGroup(text, sections.map(([label, anchor]) => link(label, `/apps-and-modules/${page}#${anchor}`)), icon, `/apps-and-modules/${page}`)
+
+const PROJECT_GROUP = group('Project', [
+  link('About', '/about'),
+  link('Contributing', '/contributing'),
+  link('Contact', '/contact'),
+  link('Privacy', '/privacy'),
+  link('Legal Disclaimer', '/legal-disclaimer')
+], 'file-text')
+
+const HELP_GROUP = group('Help', [
+  link('FAQ', '/faqs'),
+  link('Troubleshooting', '/troubleshooting'),
+  link('Resources', '/resources'),
+  link('Non-Root Alternatives', '/non-root-alternatives')
+], 'circle-question-mark')
 
 export const nav = withIcons([
   { text: 'Home', link: '/' },
-  {
-    text: 'Apps & Modules',
-    link: '/apps-and-modules/',
-    activeMatch: '^/apps-and-modules/'
-  },
-  {
-    text: 'Rooting Guides',
-    link: '/rooting-guides/',
-    activeMatch: '^/rooting-guides/'
-  },
-  {
-    text: 'Tutorials',
-    link: '/general-guides/',
-    activeMatch: '^/general-guides/'
-  },
+  { text: 'Apps & Modules', link: '/apps-and-modules/', activeMatch: '^/apps-and-modules/' },
+  { text: 'Rooting Guides', link: '/rooting-guides/', activeMatch: '^/rooting-guides/' },
+  { text: 'Tutorials', link: '/general-guides/', activeMatch: '^/general-guides/' },
   {
     text: 'Help',
     items: [
@@ -63,532 +59,349 @@ export const nav = withIcons([
           { text: 'Legal Disclaimer', link: '/legal-disclaimer' }
         ]
       }
-    ],
-  },
+    ]
+  }
 ])
 
-const sidebarGroups = withIcons({
-  // Rooting Guides Sidebar
+const APP_CATEGORIES: LinkedGroup[] = [
+  category('Root Management', 'root-management', 'wrench', [
+    ['Root Managers', 'root-managers'],
+    ['Temporary Root (Locked Bootloader)', 'temporary-root-locked-bootloader'],
+    ['Module Managers', 'module-managers'],
+    ['Metamodules', 'metamodules'],
+    ['LSPosed & Xposed', 'lsposed-xposed'],
+    ['Zygisk', 'zygisk'],
+    ['Root Hiding & Play Integrity', 'root-hiding-play-integrity'],
+    ['Susfs', 'susfs'],
+    ['Bootloop Protection', 'bootloop-protection'],
+    ['Root Detection & Testing', 'root-detection-testing']
+  ]),
+  category('System', 'system', 'settings', [
+    ['System Tweaks', 'system-tweaks'],
+    ['VBMeta Mods', 'vbmeta-mods'],
+    ['System UI & Framework', 'system-ui-framework'],
+    ['AOSP (Android Open Source Project)', 'aosp-android-open-source-project'],
+    ['ColorOS (Oppo)', 'coloros-oppo'],
+    ['Flyme (Meizu)', 'flyme-meizu'],
+    ['HyperOS (Xiaomi)', 'hyperos-xiaomi'],
+    ['NothingOS', 'nothingos'],
+    ['One UI (Samsung)', 'one-ui-samsung'],
+    ['Onyx', 'onyx'],
+    ['Oxygen OS (OnePlus)', 'oxygen-os-oneplus'],
+    ['ZUI', 'zui'],
+    ['Boot & Startup', 'boot-startup'],
+    ['App & Package Management', 'app-package-management'],
+    ['Permissions & AppOps', 'permissions-appops'],
+    ['System Information & Diagnostics', 'system-information-diagnostics']
+  ]),
+  category('Performance & Battery', 'performance', 'zap', [
+    ['Performance Optimization', 'performance-optimization'],
+    ['Kernel Management', 'kernel-management'],
+    ['Memory & RAM', 'memory-ram'],
+    ['Battery Optimization', 'battery-optimization'],
+    ['Charging & Power', 'charging-power'],
+    ['Task & Process Management', 'task-process-management']
+  ]),
+  category('Privacy', 'privacy', 'eye-off', [
+    ['Privacy Tools', 'privacy-tools'],
+    ['Device ID & Spoofing', 'device-id-spoofing'],
+    ['App Isolation', 'app-isolation'],
+    ['Location & GPS', 'location-gps']
+  ]),
+  category('Security', 'security', 'lock-keyhole', [
+    ['Security Tools', 'security-tools'],
+    ['Firewalls & Filtering', 'firewalls-filtering']
+  ]),
+  category('Ad Blocking', 'ad-blocking', 'shield-off', [
+    ['Ad & Tracker Blocking', 'ad-tracker-blocking'],
+    ['DNS & Network Filtering', 'dns-network-filtering']
+  ]),
+  category('App Modifications', 'app-modifications', 'puzzle', [
+    ['App Patchers', 'app-patchers'],
+    ['App Mods', 'app-mods'],
+    ['Social Media Mods', 'social-media-mods'],
+    ['Browser Mods', 'browser-mods'],
+    ['Media & Camera Mods', 'media-camera-mods'],
+    ['Signature & Verification', 'signature-verification']
+  ]),
+  category('Debloating', 'debloating', 'eraser', [['Debloating Apps & Modules', 'debloating-apps-modules']]),
+  category('File Management', 'file-management', 'folder-tree', [
+    ['File Managers', 'file-managers'],
+    ['Cleaning', 'cleaning'],
+    ['File & Partition Tools', 'file-partition-tools']
+  ]),
+  category('Backup & Restore', 'backup', 'database-backup', [['Backup & Restore', 'backup-restore']]),
+  category('Customization', 'customization', 'palette', [
+    ['Themes & Visual Mods', 'themes-visual-mods'],
+    ['Launchers & Home Screen', 'launchers-home-screen'],
+    ['Status Bar & Navigation', 'status-bar-navigation'],
+    ['Gestures & Controls', 'gestures-controls'],
+    ['Fonts & Emojis', 'fonts-emojis'],
+    ['Notifications', 'notifications'],
+    ['Lockscreen & AOD', 'lockscreen-aod'],
+    ['Screen & Display', 'screen-display']
+  ]),
+  category('Audio', 'audio', 'audio-lines', [
+    ['Audio Enhancement', 'audio-enhancement'],
+    ['Audio Control', 'audio-control'],
+    ['Audio Effects', 'audio-effects']
+  ]),
+  category('Networking', 'networking', 'globe', [
+    ['VPN & Proxy', 'vpn-proxy'],
+    ['Network Tools', 'network-tools'],
+    ['Wi-Fi & Mobile Data', 'wi-fi-mobile-data'],
+    ['Bluetooth & NFC', 'bluetooth-nfc']
+  ]),
+  category('Gaming', 'gaming', 'gamepad-2', [
+    ['Gaming Optimization', 'gaming-optimization'],
+    ['Game Modifications & Tools', 'game-modifications-tools']
+  ]),
+  category('Development & Automation', 'development', 'square-terminal', [
+    ['Terminal & Shell', 'terminal-shell'],
+    ['ADB & Debugging', 'adb-debugging'],
+    ['Developer Tools', 'developer-tools'],
+    ['Linux Environments', 'linux-environments'],
+    ['Automation', 'automation'],
+    ['Hardware & Sensors', 'hardware-sensors']
+  ]),
+  category('General Utilities', 'utilities', 'box', [
+    ['Sync & File Transfer', 'sync-file-transfer'],
+    ['Reboot & Power', 'reboot-power'],
+    ['Sharing & Intent Tools', 'sharing-intent-tools'],
+    ['Communication & Messaging', 'communication-messaging'],
+    ['General Toolboxes', 'general-toolboxes']
+  ])
+]
+
+const sidebarGroups: Record<string, MenuItem[]> = withIcons({
   '/rooting-guides/': [
-    {
-      text: 'Guide Overview', icon: 'book-open',
-      collapsed: false,
-      items: [
-        { text: 'Table of Contents', link: '/rooting-guides/' },
-        { text: 'Understanding Root', link: '/rooting-guides/#understanding-root-access' },
-        { text: 'Benefits vs Risks', link: '/rooting-guides/#benefits-vs-risks' },
-        { text: 'Safety First', link: '/rooting-guides/#prerequisites-and-safety' }
-      ]
-    },
-    {
-      text: 'Root Methods',
-      items: [
-        { text: 'Compare Methods', link: '/rooting-guides/root-framework-comparison' },
-        { text: 'Magisk (Recommended)', link: '/rooting-guides/magisk-guide' },
-        { text: 'KernelSU', link: '/rooting-guides/kernelsu-guide' },
-        { text: 'SUSFS Root Hiding', link: '/rooting-guides/susfs-guide' },
-        { text: 'APatch', link: '/rooting-guides/apatch-guide' },
-        { text: 'Temporary Root, No Unlock', link: '/rooting-guides/root-without-unlocking-bootloader' }
-      ]
-    },
-    {
-      text: 'Locked-Bootloader Options', icon: 'lock',
-      collapsed: true,
-      items: [
-        { text: 'DirtyFrag & GhostLock', link: '/rooting-guides/root-without-unlocking-bootloader' },
-        { text: 'Bootloader Mods & Temp Root', link: '/rooting-guides/temporary-root-solutions' }
-      ]
-    },
-    {
-      text: 'Step-by-Step Process', icon: 'wrench',
-      collapsed: false,
-      items: [
-        { text: '1️⃣ Unlock Bootloader', link: '/rooting-guides/how-to-unlock-bootloader' },
-        { text: '2️⃣ Install Custom Recovery', link: '/rooting-guides/how-to-install-custom-recovery' },
-        { text: '3️⃣ Root Your Device', link: '/rooting-guides/#universal-rooting-process' },
-        { text: '4️⃣ Install LSPosed Framework', link: '/rooting-guides/lsposed-guide' },
-        { text: '5️⃣ Install Custom ROM (Optional)', link: '/rooting-guides/custom-rom-installation' }
-      ]
-    },
-    {
-      text: 'Device-Specific Guides', icon: 'smartphone',
-      collapsed: true,
-      items: [
-        { text: 'All Supported Devices', icon: 'clipboard-list', link: '/rooting-guides/#device-specific-guides' },
-        {
-          text: 'Popular Brands', icon: 'trophy',
-          items: [
-            { text: 'Google Pixel Phones', link: '/rooting-guides/how-to-root-pixel-phone' },
-            { text: 'Samsung Galaxy Devices', link: '/rooting-guides/how-to-root-samsung-phone' },
-            { text: 'Xiaomi/Redmi/POCO', link: '/rooting-guides/how-to-root-xiaomi-phone' },
-            { text: 'OnePlus Smartphones', link: '/rooting-guides/how-to-root-oneplus-phone' },
-            { text: 'Motorola Phones', link: '/rooting-guides/how-to-root-motorola-phone' },
-            { text: 'Nothing Phone Series', link: '/rooting-guides/how-to-root-nothing-phone' }
-          ]
-        }
-      ]
-    },
-    {
-      text: 'Help & Support',
-      collapsed: true,
-      items: [
-        { text: 'Troubleshooting Guide', link: '/troubleshooting' },
-        { text: 'Frequently Asked Questions', link: '/faqs' },
-        { text: 'General Tutorials', link: '/general-guides/' },
-        { text: 'Non-Root Alternatives', link: '/non-root-alternatives' },
-        { text: 'Community Help & Resources', link: '/rooting-guides/#community-and-support' },
-        { text: 'Rooting Glossary', link: '/apps-and-modules/#glossary' }
-      ]
-    }
+    group('Guide Overview', [
+      link('Table of Contents', '/rooting-guides/'),
+      link('Understanding Root', '/rooting-guides/#understanding-root-access'),
+      link('Benefits vs Risks', '/rooting-guides/#benefits-vs-risks'),
+      link('Safety First', '/rooting-guides/#prerequisites-and-safety')
+    ], 'book-open'),
+    group('Root Methods', [
+      link('Compare Methods', '/rooting-guides/root-framework-comparison'),
+      link('Magisk (Recommended)', '/rooting-guides/magisk-guide'),
+      link('KernelSU', '/rooting-guides/kernelsu-guide'),
+      link('SUSFS Root Hiding', '/rooting-guides/susfs-guide'),
+      link('APatch', '/rooting-guides/apatch-guide'),
+      link('Temporary Root, No Unlock', '/rooting-guides/root-without-unlocking-bootloader')
+    ]),
+    group('Locked-Bootloader Options', [
+      link('DirtyFrag & GhostLock', '/rooting-guides/root-without-unlocking-bootloader'),
+      link('Bootloader Mods & Temp Root', '/rooting-guides/temporary-root-solutions')
+    ], 'lock'),
+    group('Step-by-Step Process', [
+      link('1️⃣ Unlock Bootloader', '/rooting-guides/how-to-unlock-bootloader'),
+      link('2️⃣ Install Custom Recovery', '/rooting-guides/how-to-install-custom-recovery'),
+      link('3️⃣ Root Your Device', '/rooting-guides/#universal-rooting-process'),
+      link('4️⃣ Install LSPosed Framework', '/rooting-guides/lsposed-guide'),
+      link('5️⃣ Install Custom ROM (Optional)', '/rooting-guides/custom-rom-installation')
+    ], 'wrench'),
+    group('Device-Specific Guides', [
+      link('All Supported Devices', '/rooting-guides/#device-specific-guides', 'clipboard-list'),
+      group('Popular Brands', [
+        link('Google Pixel Phones', '/rooting-guides/how-to-root-pixel-phone'),
+        link('Samsung Galaxy Devices', '/rooting-guides/how-to-root-samsung-phone'),
+        link('Xiaomi/Redmi/POCO', '/rooting-guides/how-to-root-xiaomi-phone'),
+        link('OnePlus Smartphones', '/rooting-guides/how-to-root-oneplus-phone'),
+        link('Motorola Phones', '/rooting-guides/how-to-root-motorola-phone'),
+        link('Nothing Phone Series', '/rooting-guides/how-to-root-nothing-phone')
+      ], 'trophy')
+    ], 'smartphone'),
+    group('Help & Support', [
+      link('Troubleshooting Guide', '/troubleshooting'),
+      link('Frequently Asked Questions', '/faqs'),
+      link('General Tutorials', '/general-guides/'),
+      link('Non-Root Alternatives', '/non-root-alternatives'),
+      link('Community Help & Resources', '/rooting-guides/#community-and-support'),
+      link('Rooting Glossary', '/apps-and-modules/#glossary')
+    ])
   ],
 
-  // Apps and Modules Sidebar
   '/apps-and-modules/': [
-    {
-      text: 'Quick Access', icon: 'star',
-      collapsed: false,
-      items: [
-        { text: 'Category Overview', link: '/apps-and-modules/' },
-        { text: 'Must-Have Apps', icon: 'star', link: '/apps-and-modules/#starter-kit-must-have-apps' },
-        { text: 'Glossary & Badges', icon: 'book', link: '/apps-and-modules/#glossary' },
-        { text: 'Safety Checklist', icon: 'shield', link: '/apps-and-modules/#safety-legal' }
-      ]
-    },
-    {
-      text: 'Root Management', icon: 'wrench',
-      link: '/apps-and-modules/root-management',
-      collapsed: true,
-      items: [
-        { text: 'Root Managers', link: '/apps-and-modules/root-management#root-managers' },
-        { text: 'Temporary Root (Locked Bootloader)', link: '/apps-and-modules/root-management#temporary-root-locked-bootloader' },
-        { text: 'Module Managers', link: '/apps-and-modules/root-management#module-managers' },
-        { text: 'Metamodules', link: '/apps-and-modules/root-management#metamodules' },
-        { text: 'LSPosed & Xposed', link: '/apps-and-modules/root-management#lsposed-xposed' },
-        { text: 'Zygisk', link: '/apps-and-modules/root-management#zygisk' },
-        { text: 'Root Hiding & Play Integrity', link: '/apps-and-modules/root-management#root-hiding-play-integrity' },
-        { text: 'Susfs', link: '/apps-and-modules/root-management#susfs' },
-        { text: 'Bootloop Protection', link: '/apps-and-modules/root-management#bootloop-protection' },
-        { text: 'Root Detection & Testing', link: '/apps-and-modules/root-management#root-detection-testing' },
-      ]
-    },
-    {
-      text: 'System', icon: 'settings',
-      link: '/apps-and-modules/system',
-      collapsed: true,
-      items: [
-        { text: 'System Tweaks', link: '/apps-and-modules/system#system-tweaks' },
-        { text: 'VBMeta Mods', link: '/apps-and-modules/system#vbmeta-mods' },
-        { text: 'System UI & Framework', link: '/apps-and-modules/system#system-ui-framework' },
-        { text: 'AOSP (Android Open Source Project)', link: '/apps-and-modules/system#aosp-android-open-source-project' },
-        { text: 'ColorOS (Oppo)', link: '/apps-and-modules/system#coloros-oppo' },
-        { text: 'Flyme (Meizu)', link: '/apps-and-modules/system#flyme-meizu' },
-        { text: 'HyperOS (Xiaomi)', link: '/apps-and-modules/system#hyperos-xiaomi' },
-        { text: 'NothingOS', link: '/apps-and-modules/system#nothingos' },
-        { text: 'One UI (Samsung)', link: '/apps-and-modules/system#one-ui-samsung' },
-        { text: 'Onyx', link: '/apps-and-modules/system#onyx' },
-        { text: 'Oxygen OS (OnePlus)', link: '/apps-and-modules/system#oxygen-os-oneplus' },
-        { text: 'ZUI', link: '/apps-and-modules/system#zui' },
-        { text: 'Boot & Startup', link: '/apps-and-modules/system#boot-startup' },
-        { text: 'App & Package Management', link: '/apps-and-modules/system#app-package-management' },
-        { text: 'Permissions & AppOps', link: '/apps-and-modules/system#permissions-appops' },
-        { text: 'System Information & Diagnostics', link: '/apps-and-modules/system#system-information-diagnostics' },
-      ]
-    },
-    {
-      text: 'Performance & Battery', icon: 'zap',
-      link: '/apps-and-modules/performance',
-      collapsed: true,
-      items: [
-        { text: 'Performance Optimization', link: '/apps-and-modules/performance#performance-optimization' },
-        { text: 'Kernel Management', link: '/apps-and-modules/performance#kernel-management' },
-        { text: 'Memory & RAM', link: '/apps-and-modules/performance#memory-ram' },
-        { text: 'Battery Optimization', link: '/apps-and-modules/performance#battery-optimization' },
-        { text: 'Charging & Power', link: '/apps-and-modules/performance#charging-power' },
-        { text: 'Task & Process Management', link: '/apps-and-modules/performance#task-process-management' },
-      ]
-    },
-    {
-      text: 'Privacy', icon: 'eye-off',
-      link: '/apps-and-modules/privacy',
-      collapsed: true,
-      items: [
-        { text: 'Privacy Tools', link: '/apps-and-modules/privacy#privacy-tools' },
-        { text: 'Device ID & Spoofing', link: '/apps-and-modules/privacy#device-id-spoofing' },
-        { text: 'App Isolation', link: '/apps-and-modules/privacy#app-isolation' },
-        { text: 'Location & GPS', link: '/apps-and-modules/privacy#location-gps' },
-      ]
-    },
-    {
-      text: 'Security', icon: 'lock-keyhole',
-      link: '/apps-and-modules/security',
-      collapsed: true,
-      items: [
-        { text: 'Security Tools', link: '/apps-and-modules/security#security-tools' },
-        { text: 'Firewalls & Filtering', link: '/apps-and-modules/security#firewalls-filtering' },
-      ]
-    },
-    {
-      text: 'Ad Blocking', icon: 'shield-off',
-      link: '/apps-and-modules/ad-blocking',
-      collapsed: true,
-      items: [
-        { text: 'Ad & Tracker Blocking', link: '/apps-and-modules/ad-blocking#ad-tracker-blocking' },
-        { text: 'DNS & Network Filtering', link: '/apps-and-modules/ad-blocking#dns-network-filtering' },
-      ]
-    },
-    {
-      text: 'App Modifications', icon: 'puzzle',
-      link: '/apps-and-modules/app-modifications',
-      collapsed: true,
-      items: [
-        { text: 'App Patchers', link: '/apps-and-modules/app-modifications#app-patchers' },
-        { text: 'App Mods', link: '/apps-and-modules/app-modifications#app-mods' },
-        { text: 'Social Media Mods', link: '/apps-and-modules/app-modifications#social-media-mods' },
-        { text: 'Browser Mods', link: '/apps-and-modules/app-modifications#browser-mods' },
-        { text: 'Media & Camera Mods', link: '/apps-and-modules/app-modifications#media-camera-mods' },
-        { text: 'Signature & Verification', link: '/apps-and-modules/app-modifications#signature-verification' },
-      ]
-    },
-    {
-      text: 'Debloating', icon: 'eraser',
-      link: '/apps-and-modules/debloating',
-      collapsed: true,
-      items: [
-        { text: 'Debloating Apps & Modules', link: '/apps-and-modules/debloating#debloating-apps-modules' },
-      ]
-    },
-    {
-      text: 'File Management', icon: 'folder-tree',
-      link: '/apps-and-modules/file-management',
-      collapsed: true,
-      items: [
-        { text: 'File Managers', link: '/apps-and-modules/file-management#file-managers' },
-        { text: 'Cleaning', link: '/apps-and-modules/file-management#cleaning' },
-        { text: 'File & Partition Tools', link: '/apps-and-modules/file-management#file-partition-tools' },
-      ]
-    },
-    {
-      text: 'Backup & Restore', icon: 'database-backup',
-      link: '/apps-and-modules/backup',
-      collapsed: true,
-      items: [
-        { text: 'Backup & Restore', link: '/apps-and-modules/backup#backup-restore' },
-      ]
-    },
-    {
-      text: 'Customization', icon: 'palette',
-      link: '/apps-and-modules/customization',
-      collapsed: true,
-      items: [
-        { text: 'Themes & Visual Mods', link: '/apps-and-modules/customization#themes-visual-mods' },
-        { text: 'Launchers & Home Screen', link: '/apps-and-modules/customization#launchers-home-screen' },
-        { text: 'Status Bar & Navigation', link: '/apps-and-modules/customization#status-bar-navigation' },
-        { text: 'Gestures & Controls', link: '/apps-and-modules/customization#gestures-controls' },
-        { text: 'Fonts & Emojis', link: '/apps-and-modules/customization#fonts-emojis' },
-        { text: 'Notifications', link: '/apps-and-modules/customization#notifications' },
-        { text: 'Lockscreen & AOD', link: '/apps-and-modules/customization#lockscreen-aod' },
-        { text: 'Screen & Display', link: '/apps-and-modules/customization#screen-display' },
-      ]
-    },
-    {
-      text: 'Audio', icon: 'audio-lines',
-      link: '/apps-and-modules/audio',
-      collapsed: true,
-      items: [
-        { text: 'Audio Enhancement', link: '/apps-and-modules/audio#audio-enhancement' },
-        { text: 'Audio Control', link: '/apps-and-modules/audio#audio-control' },
-        { text: 'Audio Effects', link: '/apps-and-modules/audio#audio-effects' },
-      ]
-    },
-    {
-      text: 'Networking', icon: 'globe',
-      link: '/apps-and-modules/networking',
-      collapsed: true,
-      items: [
-        { text: 'VPN & Proxy', link: '/apps-and-modules/networking#vpn-proxy' },
-        { text: 'Network Tools', link: '/apps-and-modules/networking#network-tools' },
-        { text: 'Wi-Fi & Mobile Data', link: '/apps-and-modules/networking#wi-fi-mobile-data' },
-        { text: 'Bluetooth & NFC', link: '/apps-and-modules/networking#bluetooth-nfc' },
-      ]
-    },
-    {
-      text: 'Gaming', icon: 'gamepad-2',
-      link: '/apps-and-modules/gaming',
-      collapsed: true,
-      items: [
-        { text: 'Gaming Optimization', link: '/apps-and-modules/gaming#gaming-optimization' },
-        { text: 'Game Modifications & Tools', link: '/apps-and-modules/gaming#game-modifications-tools' },
-      ]
-    },
-    {
-      text: 'Development & Automation', icon: 'square-terminal',
-      link: '/apps-and-modules/development',
-      collapsed: true,
-      items: [
-        { text: 'Terminal & Shell', link: '/apps-and-modules/development#terminal-shell' },
-        { text: 'ADB & Debugging', link: '/apps-and-modules/development#adb-debugging' },
-        { text: 'Developer Tools', link: '/apps-and-modules/development#developer-tools' },
-        { text: 'Linux Environments', link: '/apps-and-modules/development#linux-environments' },
-        { text: 'Automation', link: '/apps-and-modules/development#automation' },
-        { text: 'Hardware & Sensors', link: '/apps-and-modules/development#hardware-sensors' },
-      ]
-    },
-    {
-      text: 'General Utilities', icon: 'box',
-      link: '/apps-and-modules/utilities',
-      collapsed: true,
-      items: [
-        { text: 'Sync & File Transfer', link: '/apps-and-modules/utilities#sync-file-transfer' },
-        { text: 'Reboot & Power', link: '/apps-and-modules/utilities#reboot-power' },
-        { text: 'Sharing & Intent Tools', link: '/apps-and-modules/utilities#sharing-intent-tools' },
-        { text: 'Communication & Messaging', link: '/apps-and-modules/utilities#communication-messaging' },
-        { text: 'General Toolboxes', link: '/apps-and-modules/utilities#general-toolboxes' },
-      ]
-    },
-    {
-      text: 'More Resources', icon: 'book-open',
-      collapsed: true,
-      items: [
-        { text: 'Rooting Guides', link: '/rooting-guides/' },
-        { text: 'General Guides', link: '/general-guides/' },
-        { text: 'Troubleshooting', link: '/troubleshooting' },
-        { text: 'FAQs', link: '/faqs' },
-        { text: 'Community Resources', link: '/resources' }
-      ]
-    }
+    group('Quick Access', [
+      link('Category Overview', '/apps-and-modules/'),
+      link('Must-Have Apps', '/apps-and-modules/#starter-kit-must-have-apps', 'star'),
+      link('Glossary & Badges', '/apps-and-modules/#glossary', 'book'),
+      link('Safety Checklist', '/apps-and-modules/#safety-legal', 'shield')
+    ], 'star'),
+    ...APP_CATEGORIES,
+    group('More Resources', [
+      link('Rooting Guides', '/rooting-guides/'),
+      link('General Guides', '/general-guides/'),
+      link('Troubleshooting', '/troubleshooting'),
+      link('FAQs', '/faqs'),
+      link('Community Resources', '/resources')
+    ], 'book-open')
   ],
 
-  // General Guides Sidebar
   '/general-guides/': [
-    {
-      text: 'General Guides', icon: 'book-open',
-      collapsed: false,
-      items: [
-        { text: 'Overview', link: '/general-guides/' },
-        { text: 'Privacy & Ad Blocking', link: '/general-guides/#privacy-ad-blocking' },
-        { text: 'App Management', link: '/general-guides/#app-management' },
-        { text: 'Related Documentation', link: '/general-guides/#related-documentation' }
-      ]
-    },
-    {
-      text: 'Privacy & Ad Blocking', icon: 'shield',
-      collapsed: false,
-      items: [
-        { text: 'Android Ad Blocking', link: '/general-guides/android-adblocking' }
-      ]
-    },
-    {
-      text: 'App Management', icon: 'box',
-      collapsed: false,
-      items: [
-        { text: 'Safely Debloat Android Apps', link: '/general-guides/android-apps-debloating' },
-        { text: 'Stop Play Store Auto-Updates', link: '/general-guides/stop-android-app-auto-updates-play-store' }
-      ]
-    },
-    {
-      text: 'More Documentation',
-      collapsed: true,
-      items: [
-        { text: 'Non-root Alternatives', link: '/non-root-alternatives' },
-        { text: 'Rooting Guides', link: '/rooting-guides/' },
-        { text: 'Troubleshooting', link: '/troubleshooting' },
-        { text: 'FAQs', link: '/faqs' },
-        { text: 'Apps & Modules', link: '/apps-and-modules/' }
-      ]
-    }
+    group('General Guides', [
+      link('Overview', '/general-guides/'),
+      link('Privacy & Ad Blocking', '/general-guides/#privacy-ad-blocking'),
+      link('App Management', '/general-guides/#app-management'),
+      link('Related Documentation', '/general-guides/#related-documentation')
+    ], 'book-open'),
+    group('Privacy & Ad Blocking', [
+      link('Android Ad Blocking', '/general-guides/android-adblocking')
+    ], 'shield'),
+    group('App Management', [
+      link('Safely Debloat Android Apps', '/general-guides/android-apps-debloating'),
+      link('Stop Play Store Auto-Updates', '/general-guides/stop-android-app-auto-updates-play-store')
+    ], 'box'),
+    group('More Documentation', [
+      link('Non-root Alternatives', '/non-root-alternatives'),
+      link('Rooting Guides', '/rooting-guides/'),
+      link('Troubleshooting', '/troubleshooting'),
+      link('FAQs', '/faqs'),
+      link('Apps & Modules', '/apps-and-modules/')
+    ])
   ],
 
-  // Standalone pages sidebars
   '/troubleshooting': [
-    {
-      text: 'Troubleshooting',
-      items: [
-        { text: 'Emergency Recovery', link: '/troubleshooting#emergency-recovery' },
-        { text: 'Magisk Troubleshooting', link: '/troubleshooting#magisk-troubleshooting' },
-        { text: 'KernelSU Troubleshooting', link: '/troubleshooting#kernelsu-troubleshooting' },
-        { text: 'APatch Troubleshooting', link: '/troubleshooting#apatch-troubleshooting' },
-        { text: 'Bootloader & Fastboot', link: '/troubleshooting#bootloader-and-fastboot-issues' },
-        { text: 'Play Integrity', link: '/troubleshooting#play-integrity-and-banking-apps' }
-      ]
-    },
-    {
-      text: 'Related',
-      items: [
-        { text: 'Back to Guides', link: '/rooting-guides/' },
-        { text: 'FAQ', link: '/faqs' },
-        { text: 'Community Help', link: '/resources' }
-      ]
-    }
+    group('Troubleshooting', [
+      link('Emergency Recovery', '/troubleshooting#emergency-recovery'),
+      link('Magisk Troubleshooting', '/troubleshooting#magisk-troubleshooting'),
+      link('KernelSU Troubleshooting', '/troubleshooting#kernelsu-troubleshooting'),
+      link('APatch Troubleshooting', '/troubleshooting#apatch-troubleshooting'),
+      link('Bootloader & Fastboot', '/troubleshooting#bootloader-and-fastboot-issues'),
+      link('Play Integrity', '/troubleshooting#play-integrity-and-banking-apps')
+    ]),
+    group('Related', [
+      link('Back to Guides', '/rooting-guides/'),
+      link('FAQ', '/faqs'),
+      link('Community Help', '/resources')
+    ])
   ],
 
   '/faqs': [
-    {
-      text: 'FAQ',
-      items: [
-        { text: 'Getting Started', link: '/faqs#getting-started' },
-        { text: 'Technical Questions', link: '/faqs#technical-questions' },
-        { text: 'Compatibility', link: '/faqs#compatibility' },
-        { text: 'After Rooting', link: '/faqs#after-rooting' },
-        { text: 'Community and Support', link: '/faqs#community-and-support' }
-      ]
-    },
-    {
-      text: 'Related',
-      items: [
-        { text: 'Back to Guides', link: '/rooting-guides/' },
-        { text: 'Troubleshooting', link: '/troubleshooting' },
-        { text: 'Resources', link: '/resources' }
-      ]
-    }
+    group('FAQ', [
+      link('Getting Started', '/faqs#getting-started'),
+      link('Technical Questions', '/faqs#technical-questions'),
+      link('Compatibility', '/faqs#compatibility'),
+      link('After Rooting', '/faqs#after-rooting'),
+      link('Community and Support', '/faqs#community-and-support')
+    ]),
+    group('Related', [
+      link('Back to Guides', '/rooting-guides/'),
+      link('Troubleshooting', '/troubleshooting'),
+      link('Resources', '/resources')
+    ])
   ],
 
   '/resources': [
-    {
-      text: 'Resources',
-      items: [
-        { text: 'Core Tooling', link: '/resources#core-tooling' },
-        { text: 'Learning and Reference', link: '/resources#learning-and-reference' },
-        { text: 'Communities and Support', link: '/resources#communities-and-support' },
-        { text: 'Firmware and Device Data', link: '/resources#firmware-and-device-data' },
-        { text: 'Emergency and Recovery', link: '/resources#emergency-and-recovery' },
-        { text: 'Advanced Engineering', link: '/resources#advanced-engineering' }
-      ]
-    },
-    {
-      text: 'Quick Links',
-      items: [
-        { text: 'Rooting Guides', link: '/rooting-guides/' },
-        { text: 'Browse Apps', link: '/apps-and-modules/' },
-        { text: 'FAQ', link: '/faqs' }
-      ]
-    }
+    group('Resources', [
+      link('Core Tooling', '/resources#core-tooling'),
+      link('Learning and Reference', '/resources#learning-and-reference'),
+      link('Communities and Support', '/resources#communities-and-support'),
+      link('Firmware and Device Data', '/resources#firmware-and-device-data'),
+      link('Emergency and Recovery', '/resources#emergency-and-recovery'),
+      link('Advanced Engineering', '/resources#advanced-engineering')
+    ]),
+    group('Quick Links', [
+      link('Rooting Guides', '/rooting-guides/'),
+      link('Browse Apps', '/apps-and-modules/'),
+      link('FAQ', '/faqs')
+    ])
   ],
 
   '/about': [
-    {
-      text: 'About',
-      items: [
-        { text: 'Overview', link: '/about' },
-        { text: 'What the Project Covers', link: '/about#what-the-project-covers' },
-        { text: 'Getting Started', link: '/about#getting-started' },
-        { text: 'Community & Contributions', link: '/about#community-and-contributions' }
-      ]
-    },
-    {
-      text: 'Get Involved',
-      items: [
-        { text: 'Contribute', link: '/contributing' },
-        { text: 'GitHub', link: 'https://github.com/awesome-android-root/awesome-android-root' }
-      ]
-    }
+    group('About', [
+      link('Overview', '/about'),
+      link('What the Project Covers', '/about#what-the-project-covers'),
+      link('Getting Started', '/about#getting-started'),
+      link('Community & Contributions', '/about#community-and-contributions')
+    ]),
+    group('Get Involved', [
+      link('Contribute', '/contributing'),
+      external('GitHub', 'https://github.com/awesome-android-root/awesome-android-root')
+    ])
   ],
 
   '/contributing': [
-    {
-      text: 'Contributing',
-      items: [
-        { text: 'Add an App or Module', link: '/contributing#add-an-app-or-module' },
-        { text: 'Entry Format', link: '/contributing#entry-format' },
-        { text: 'Badges', link: '/contributing#badges' },
-        { text: 'Quality Checklist', link: '/contributing#quality-checklist' },
-        { text: 'Before Opening a PR', link: '/contributing#before-opening-a-pr' },
-        { text: 'Other Contributions', link: '/contributing#other-contributions' }
-      ]
-    },
-    {
-      text: 'Resources',
-      items: [
-        { text: 'GitHub Issues', link: 'https://github.com/awesome-android-root/awesome-android-root/issues' },
-        { text: 'Discussions', link: 'https://github.com/awesome-android-root/awesome-android-root/discussions' },
-        { text: 'Project Home', link: '/' }
-      ]
-    }
+    group('Contributing', [
+      link('Add an App or Module', '/contributing#add-an-app-or-module'),
+      link('Entry Format', '/contributing#entry-format'),
+      link('Badges', '/contributing#badges'),
+      link('Quality Checklist', '/contributing#quality-checklist'),
+      link('Before Opening a PR', '/contributing#before-opening-a-pr'),
+      link('Other Contributions', '/contributing#other-contributions')
+    ]),
+    group('Resources', [
+      external('GitHub Issues', 'https://github.com/awesome-android-root/awesome-android-root/issues'),
+      external('Discussions', 'https://github.com/awesome-android-root/awesome-android-root/discussions'),
+      link('Project Home', '/')
+    ])
   ],
 
   '/non-root-alternatives': [
-    {
-      text: 'Non-Root Alternatives',
-      items: [
-        { text: 'Overview', link: '/non-root-alternatives' },
-        { text: 'Quick Assessment', link: '/non-root-alternatives#quick-assessment' },
-        { text: 'Foundation Technologies', link: '/non-root-alternatives#foundation-technologies' },
-        { text: 'Solutions by Need', link: '/non-root-alternatives#solutions-by-need' },
-        { text: 'Non-Root Toolkit', link: '/non-root-alternatives#non-root-toolkit' },
-        { text: 'Key ADB Commands', link: '/non-root-alternatives#key-adb-commands' },
-        { text: 'Limitations', link: '/non-root-alternatives#limitations' },
-        { text: 'Decision Guide', link: '/non-root-alternatives#decision-guide' },
-        { text: 'Quick Start Guide', link: '/non-root-alternatives#quick-start-guide' },
-        { text: 'Resources', link: '/non-root-alternatives#resources' }
-      ]
-    },
-    {
-      text: 'Related',
-      items: [
-        { text: 'Benefits vs Risks', link: '/rooting-guides/#benefits-vs-risks' },
-        { text: 'Root Apps', link: '/apps-and-modules/' },
-        { text: 'Home', link: '/' }
-      ]
-    }
+    group('Non-Root Alternatives', [
+      link('Overview', '/non-root-alternatives'),
+      link('Quick Assessment', '/non-root-alternatives#quick-assessment'),
+      link('Foundation Technologies', '/non-root-alternatives#foundation-technologies'),
+      link('Solutions by Need', '/non-root-alternatives#solutions-by-need'),
+      link('Non-Root Toolkit', '/non-root-alternatives#non-root-toolkit'),
+      link('Key ADB Commands', '/non-root-alternatives#key-adb-commands'),
+      link('Limitations', '/non-root-alternatives#limitations'),
+      link('Decision Guide', '/non-root-alternatives#decision-guide'),
+      link('Quick Start Guide', '/non-root-alternatives#quick-start-guide'),
+      link('Resources', '/non-root-alternatives#resources')
+    ]),
+    group('Related', [
+      link('Benefits vs Risks', '/rooting-guides/#benefits-vs-risks'),
+      link('Root Apps', '/apps-and-modules/'),
+      link('Home', '/')
+    ])
   ],
 
-  '/contact': STANDALONE_PAGE_SIDEBAR,
-  '/privacy': STANDALONE_PAGE_SIDEBAR,
-  '/legal-disclaimer': STANDALONE_PAGE_SIDEBAR,
+  '/contact': [PROJECT_GROUP, HELP_GROUP],
+  '/privacy': [PROJECT_GROUP, HELP_GROUP],
+  '/legal-disclaimer': [PROJECT_GROUP, HELP_GROUP],
 
   // Fallback sidebar for routes without a dedicated entry.
   // Keep this key last: VitePress keeps config order when route prefixes
   // match equally, so the standalone page entries above must be checked first.
   '/': [
-    {
-      text: 'Quick Start', icon: 'rocket',
-      collapsed: false,
-      items: [
-        { text: 'What is Android Root?', link: '/rooting-guides/#understanding-root-access' },
-        { text: 'Complete Rooting Guide', link: '/rooting-guides/' },
-        { text: 'Browse All Apps & Modules', link: '/apps-and-modules/' },
-        { text: 'Essential Must-Have Apps', link: '/apps-and-modules/#starter-kit-must-have-apps' }
-      ]
-    },
-    {
-      text: 'Root Methods', icon: 'trophy',
-      collapsed: false,
-      items: [
-        { text: 'Compare Root Methods', icon: 'scale', link: '/rooting-guides/root-framework-comparison' },
-        { text: 'Magisk (Recommended)', icon: 'medal', link: '/rooting-guides/magisk-guide' },
-        { text: 'KernelSU', icon: 'zap', link: '/rooting-guides/kernelsu-guide' },
-        { text: 'APatch', icon: 'bot', link: '/rooting-guides/apatch-guide' },
-        { text: 'LSPosed Framework', icon: 'settings', link: '/rooting-guides/lsposed-guide' },
-        { text: 'Temporary Root (No Unlock)', icon: 'ghost', link: '/rooting-guides/root-without-unlocking-bootloader' }
-      ]
-    },
-    {
-      text: 'Device Guides', icon: 'smartphone',
-      collapsed: true,
-      items: [
-        { text: 'Google Pixel', icon: 'smartphone', link: '/rooting-guides/how-to-root-pixel-phone' },
-        { text: 'Samsung Galaxy', icon: 'smartphone', link: '/rooting-guides/how-to-root-samsung-phone' },
-        { text: 'Xiaomi/Redmi/POCO', icon: 'smartphone', link: '/rooting-guides/how-to-root-xiaomi-phone' },
-        { text: 'OnePlus', icon: 'smartphone', link: '/rooting-guides/how-to-root-oneplus-phone' },
-        { text: 'Nothing Phone', icon: 'smartphone', link: '/rooting-guides/how-to-root-nothing-phone' },
-        { text: 'Motorola', icon: 'smartphone', link: '/rooting-guides/how-to-root-motorola-phone' },
-        { text: 'View All Devices', icon: 'clipboard-list', link: '/rooting-guides/#device-specific-guides' }
-      ]
-    },
-    {
-      text: 'Help & Resources', icon: 'book-open',
-      collapsed: true,
-      items: [
-        { text: 'Frequently Asked Questions', icon: 'circle-question-mark', link: '/faqs' },
-        { text: 'Troubleshooting Guide', icon: 'wrench', link: '/troubleshooting' },
-        { text: 'Rooting Glossary', icon: 'book-open', link: '/apps-and-modules/#glossary' },
-        { text: 'Community Resources', icon: 'globe', link: '/resources' },
-        { text: 'Non-Root Alternatives', icon: 'shuffle', link: '/non-root-alternatives' }
-      ]
-    }
+    group('Quick Start', [
+      link('What is Android Root?', '/rooting-guides/#understanding-root-access'),
+      link('Complete Rooting Guide', '/rooting-guides/'),
+      link('Browse All Apps & Modules', '/apps-and-modules/'),
+      link('Essential Must-Have Apps', '/apps-and-modules/#starter-kit-must-have-apps')
+    ], 'rocket'),
+    group('Root Methods', [
+      link('Compare Root Methods', '/rooting-guides/root-framework-comparison', 'scale'),
+      link('Magisk (Recommended)', '/rooting-guides/magisk-guide', 'medal'),
+      link('KernelSU', '/rooting-guides/kernelsu-guide', 'zap'),
+      link('APatch', '/rooting-guides/apatch-guide', 'bot'),
+      link('LSPosed Framework', '/rooting-guides/lsposed-guide', 'settings'),
+      link('Temporary Root (No Unlock)', '/rooting-guides/root-without-unlocking-bootloader', 'ghost')
+    ], 'trophy'),
+    group('Device Guides', [
+      link('Google Pixel', '/rooting-guides/how-to-root-pixel-phone', 'smartphone'),
+      link('Samsung Galaxy', '/rooting-guides/how-to-root-samsung-phone', 'smartphone'),
+      link('Xiaomi/Redmi/POCO', '/rooting-guides/how-to-root-xiaomi-phone', 'smartphone'),
+      link('OnePlus', '/rooting-guides/how-to-root-oneplus-phone', 'smartphone'),
+      link('Nothing Phone', '/rooting-guides/how-to-root-nothing-phone', 'smartphone'),
+      link('Motorola', '/rooting-guides/how-to-root-motorola-phone', 'smartphone'),
+      link('View All Devices', '/rooting-guides/#device-specific-guides', 'clipboard-list')
+    ], 'smartphone'),
+    group('Help & Resources', [
+      link('Frequently Asked Questions', '/faqs', 'circle-question-mark'),
+      link('Troubleshooting Guide', '/troubleshooting', 'wrench'),
+      link('Rooting Glossary', '/apps-and-modules/#glossary', 'book-open'),
+      link('Community Resources', '/resources', 'globe'),
+      link('Non-Root Alternatives', '/non-root-alternatives', 'shuffle')
+    ], 'book-open')
   ]
 })
 
 // VitePress opens a group containing the active route after mount.
-export const sidebar = Object.fromEntries(Object.entries(sidebarGroups).map(([route, groups]) => [
-  route, groups.map((group) => ({ ...group, collapsed: true }))
-]))
+export const sidebar: DefaultTheme.Sidebar = Object.fromEntries(
+  Object.entries(sidebarGroups).map(([route, groups]) => [
+    route,
+    groups.map((entry) => ({ ...entry, collapsed: true }))
+  ])
+)
