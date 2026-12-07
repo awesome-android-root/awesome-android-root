@@ -14,9 +14,9 @@
  *    page's source file exactly as VitePress resolves it, to the target's
  *    published Markdown endpoint. Queries and fragments are kept as written;
  *    external URLs, standalone fragments and links inside code are untouched.
- * 2. Rebuilds `llms-full.txt` from the same rewritten copies, in the plugin's
- *    order, behind a short introduction and a document directory, with
- *    explicit markers between documents.
+ * 2. Rebuilds `llms-full.txt` from the same rewritten copies, in the
+ *    `LLMS_SECTIONS` reading order, behind a short introduction and a document
+ *    directory, with explicit markers between documents.
  * 3. Promotes the plugin's `###` section headings in `llms.txt` to the `##`
  *    file-list sections that llmstxt.org specifies.
  *
