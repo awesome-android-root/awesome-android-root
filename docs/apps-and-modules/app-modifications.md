@@ -118,6 +118,7 @@ This category covers app patchers (including YouTube), social and browser mods, 
 
 - **[Chat Head Enabler](https://github.com/NeonOrbit/ChatHeadEnabler)** - Lets you choose between chat head and bubble in Facebook Messenger. `FOSS` `[LSP]`
 - **[Facebook App Ads Remover](https://github.com/Xposed-Modules-Repo/tn.loukious.facebookappadsremover)** - Removes ads from Facebook app. `FOSS` `[LSP]`
+- **[MSGhost](https://github.com/KabilDja/MSGhost)** - Hides Messenger seen and typing indicators and story views, and logs unsent messages. `FOSS` `[LSP]`
 
 ### Line
 
@@ -188,6 +189,7 @@ This category covers app patchers (including YouTube), social and browser mods, 
 - **[WaEnhancer X](https://github.com/WaEnhancerX/WaEnhancerX)** - Adds privacy, anti-delete, media and interface controls to WhatsApp and WhatsApp Business. `FOSS` `[LSP]`
 - **[WAPlus](https://github.com/RevealedSoulEven/WAPlusXposed)** - Unlocks selected themes, icons and other customization features in WhatsApp and WhatsApp Business. `FOSS` `[LSP]`
 - **[WaThemer](https://github.com/ayane-04/wathemer)** - Themes WhatsApp with custom colors, chat bubble shapes, wallpapers, fonts, icons, system bars and a Liquid Glass mode. Requires Android 12+. `FOSS` `[LSP]`
+- **[WhatsPosed](https://github.com/cq61tech/WhatsPosed)** - Adds privacy controls, anti-delete, media and theme options to WhatsApp and WhatsApp Business. `FOSS` `[LSP]`
 
 ### X/Twitter
 

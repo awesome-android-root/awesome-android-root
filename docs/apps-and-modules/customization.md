@@ -118,6 +118,7 @@ Magisk/KernelSU/LSPosed modules.
 - **[Lyricon](https://github.com/tomakino/lyricon)** - Displays customizable, time-synced lyrics in the status bar using separate lyric providers. `FOSS` `[LSP]`
 - **[LyricProvider](https://github.com/tomakino/LyricProvider/tree/master)** - Provides lyrics to Lyricon. `FOSS` `[LSP]`
 - **[MiNavBarImmerse](https://github.com/Ianzb/MiNavBarImmerse)** - Optimizes the Xiaomi NavBar immersion by replacing the NavBar configuration file of third-party applications built into Xiaomi HyperOS 2.2. `FOSS` `[LSP]`
+- **[MyColourfulGesture](https://github.com/Xposed-Modules-Repo/io.github.cq61tech.mycolourfulgesture)** - Restyles the gesture pill with custom colors, gradients, shapes and animations on Pixel, AOSP-based ROMs and One UI. `FOSS` `[LSP]`
 - **[NavTweaks](https://github.com/Magisk-Modules-Alt-Repo/HideNavBar)** - Fullscreen/Immersive Gesture Tweaks for Android 10-14. `FOSS` `[M]` `[A]`
 - **[QS Boundless Tiles](https://github.com/hxreborn/qs-boundless-tiles)** - Keeps third-party Quick Settings tiles responsive on Android 13+. `FOSS` `[LSP]`
 - **[Quick-Tile Settings](https://github.com/RBN-Apps/Quick-Tile-Settings)** - Provides customizable Quick Settings tiles for managing Private DNS and USB Debugging. `FOSS` | [🌱](https://f-droid.org/packages/com.rbn.qtsettings) 
