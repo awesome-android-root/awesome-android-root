@@ -12,8 +12,8 @@ Security reports are primarily accepted for the latest version of the project.
 
 | Version | Supported |
 | ------- | --------- |
-| 6.x     | Yes       |
-| < 6.0    | No        |
+| 7.x     | Yes       |
+| < 7.0    | No       |
 
 ## Reporting a Vulnerability
 
