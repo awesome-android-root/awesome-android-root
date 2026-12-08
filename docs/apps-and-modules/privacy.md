@@ -28,6 +28,7 @@ tracking, spoofing your device identity or location, and isolating apps from you
 ## App Isolation
 
 - **[App Clone](https://github.com/doccstat/appclone)** - Runs more copies of an app than Android's built-in app cloning allows, and lists, opens, freezes or removes each copy. Android 13+. `FOSS` `[LSP]`
+- **[HFW](https://github.com/everyoneexe/HFW)** - Renames apps, changes their icons and hides them from the launcher, share sheet and notifications per profile. Does not hide apps from other apps. `FOSS` `[LSP]`
 - **[Insular](https://gitlab.com/secure-system/Insular)** - Isolates apps in a work profile using an Island fork. `FOSS` | [🌱](https://f-droid.org/packages/com.oasisfeng.island.fdroid)
 - **[Shelter](https://gitea.angry.im/PeterCxy/Shelter)** - Isolate and clone apps in a work profile. `FOSS` | [🌱](https://f-droid.org/app/net.typeblog.shelter)
 - **[TargetedHide](https://github.com/VisionR1/TargetedHide)** - Hides selected files, folders and packages from specific apps. `FOSS` `[LSP]`

@@ -190,6 +190,7 @@ Browser-based flashers use WebUSB/Web Serial in Chrome or Edge. No desktop insta
 | **QDL** | Qualcomm's open-source EDL flasher; needs a matching flash loader | Windows/macOS/Linux | [GitHub](https://github.com/qualcomm/qdl) |
 | **LineageOS Recovery** | Official LineageOS recovery builds | Device-specific | [LineageOS Wiki](https://wiki.lineageos.org/devices/) |
 | **PixelFlasher** | Desktop firmware, boot-image patching and flashing workflow | Windows/macOS/Linux; check supported devices | [GitHub](https://github.com/badabing2005/PixelFlasher) |
+| **LeafFlasher-PC** | Guided flashing of full ROMs, `payload.bin` OTAs, `.img` partitions and recovery ADB sideload, with bundled Platform Tools and log capture | Windows/Linux | [GitHub](https://github.com/devvsid/LeafFlasher-PC) |
 | **EDL** | Qualcomm Sahara/Firehose research and recovery tooling | Python; compatible loader/device required | [GitHub](https://github.com/bkerler/edl) |
 
 > [!WARNING]

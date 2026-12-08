@@ -92,6 +92,7 @@ Exploits such as **DirtyFrag (CVE-2026-43284)** and **GhostLock (CVE-2026-43499)
 > LSPosed allows you to use Xposed modules, that can modify or extend the functionality of your Android system and apps.
 
 - **[⭐ Vector](https://github.com/JingMatrix/Vector)** - Provides an LSPosed-based hooking framework with dynamic module loading. `FOSS` `[M]`
+- **[Cofflon](https://github.com/LyraVoid/Cofflon)** - Provides an Xposed hooking framework as a Zygisk module for Magisk or KernelSU. `FOSS` `[M]` `[K]`
 - **[LSPosed](https://lsposed.zip)** - Actively maintained closed-source ART hooking framework supporting libxposed and legacy Xposed modules through Zygisk on Android 8.1 to 17. `Proprietary`
 - **[Vector-SR](https://github.com/byemaxx/Vector-SR)** - Improves soft-restart recovery for Vector's ART hooking framework under Magisk or KernelSU with Zygisk. Android 8.1 to 17. `FOSS` `[M]` `[K]`
 
@@ -119,6 +120,7 @@ Exploits such as **DirtyFrag (CVE-2026-43284)** and **GhostLock (CVE-2026-43499)
 - **[Magisk Manager for Recovery Mode](https://github.com/Rikj000/Magisk-Manager-for-Recovery-Mode)** - Manages Magisk modules from a custom recovery terminal. `FOSS` `[M]`
 - **[Modules Manager](https://github.com/rushiranpise/lsposed-modules-manager)** - Finds, installs and updates Xposed/LSPosed modules. Declares itself as a self-scoped module for updates but does not hook apps. `FOSS` `[LSP]`
 - **[ScopeView](https://github.com/Xposed-Modules-Repo/io.github.zhongjitianqianguai.scopeview)** - Shows which LSPosed modules target an app and updates installed modules individually or in batch. `Proprietary` `[LSP]`
+- **[STingerLab-SN](https://github.com/dnascorpionofficial/STingerLab-SN)** - Manages Magisk, KernelSU and APatch modules with a store, installer and built-in WebUI host. `FOSS` `[M]` `[K]` `[A]`
 - **[WebUI X Portable](https://github.com/MMRLApp/WebUI-X-Portable)** - Runs module WebUIs outside a module manager, with a DOM inspector, network monitor, file editor and plugin support across KernelSU, Magisk, APatch and ADB setups. `FOSS`
 
 ## Root Detection & Testing

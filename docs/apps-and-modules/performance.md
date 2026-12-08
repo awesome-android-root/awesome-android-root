@@ -47,6 +47,7 @@ optimization**, charging control and task & process management.
 - **[SaverTuner](https://codeberg.org/s1m/savertuner)** - Configures Android Battery Saver profiles; it [does not work on Xiaomi](https://codeberg.org/s1m/savertuner/issues/98#issuecomment-5777054). `FOSS` | [🌱](https://f-droid.org/packages/s1m.savertuner/)
 - **[TSBattery](https://github.com/fankes/TSBattery)** - Lowers the battery use of QQ, TIM and WeChat. `FOSS` `[LSP]`
 - **[Universal GMS Doze Fork](https://github.com/MarsPatrick/universal-gms-doze)** - Enables battery optimization for Google Play services. **Warning:** its installer and the [Plus fork](https://github.com/LeanxModulostk/universal-gms-doze) delete files with gms in their names across /data/data, including other apps; Plus also disables Find My Device's admin receiver at boot. See [issue #167](https://github.com/awesome-android-root/awesome-android-root/issues/167). `FOSS` `[M]` `[K]` `[A]`
+- **[WattWatch](https://github.com/fluxism/wattwatch)** - Shows live battery draw, wakelocks and per-process CPU and RAM use, and can quarantine battery-draining apps. Requires Shizuku. `FOSS`
 
 > [!TIP]
 > For privacy benefits of reducing Google Services activity, also see [privacy tools](privacy.md#privacy-tools).
