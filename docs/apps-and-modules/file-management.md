@@ -51,6 +51,7 @@ Magisk/KernelSU modules, and file & partition tools for power users.
 - **[MP Manager](https://github.com/AbdurazaaqMohammed/MP-Manager)** - Dual pane Android file manager with focus on APKs. `FOSS`
 - **[MT Manager](https://mt2.cn/)** - Manages files and provides reverse-engineering tools on Android. `Proprietary`
 - **[NoStorageRestrict](https://github.com/Xposed-Modules-Repo/com.github.dan.nostoragerestrict)** - Removes the restriction when selecting folders (Sdcard, Download, data and obb) through the file manager on Android 11 and higher. `FOSS`
+- **[Ordo](https://github.com/BEKO2210/ordo)** - Manages files with optional root and Shizuku access, and adds music and video players, an encrypted vault and on-device AI file commands. `FOSS` | [▶️](https://play.google.com/store/apps/details?id=com.beko2210.ordo)
 - **[Remember My Sort](https://github.com/hxreborn/remember-my-sort)** - Forces the native Android file picker to remember your sorting preferences. `FOSS` `[LSP]` | [🌱](https://apt.izzysoft.de/packages/eu.hxreborn.remembermysort)
 - **[Root Explorer](https://play.google.com/store/apps/details?id=com.speedsoftware.rootexplorer)** - File manager with root access. `Proprietary`
 - **[RS File Manager File Explorer](https://play.google.com/store/apps/details?id=com.rs.explorer.filemanager)** - Browses and manages files on Android. `Proprietary`
