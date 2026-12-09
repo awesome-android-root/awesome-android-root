@@ -1,20 +1,20 @@
 # Accessibility
 
-This page covers accessibility for the Awesome Android Root website ([awesome-android-root.xyz](https://awesome-android-root.xyz)) and the Markdown documentation in this repository.
+This covers the Awesome Android Root website ([awesome-android-root.xyz](https://awesome-android-root.xyz)) and the Markdown documentation in this repository.
 
-## Site features
+## Site
 
-- Keyboard navigation, a skip-to-content link, and `:focus-visible` outlines on interactive controls.
-- Light and dark themes via the header appearance switch, plus `prefers-reduced-motion` and `prefers-contrast` styles.
-- Accessible labels on custom controls, store badges, local search, and polite live-region status updates.
-- Plain-text access: pages can be copied or downloaded as Markdown, or read directly under [`docs/`](docs/) on GitHub.
+- Keyboard operation with a skip link, visible `:focus-visible` outlines.
+- Light and dark themes, plus `prefers-reduced-motion` and `prefers-contrast` styles.
+- Accessible names on custom controls, store badges, search, and live status updates.
+- Every page is published as plain Markdown at the same URL with a `.md` suffix, and the source lives under [`docs/`](docs/).
 
 ## Contributing
 
-- Keep headings in order, write descriptive link text, and add `alt` text to meaningful images.
-- Keep UI controls keyboard-operable with visible focus styles, accessible names, readable contrast, and reduced-motion support.
+- Keep heading levels in order, write descriptive link text, and add `alt` text to meaningful images.
+- Keep controls keyboard-operable with visible focus styles, accessible names, readable contrast, and reduced-motion support.
 - Follow [`CONTRIBUTING.md`](CONTRIBUTING.md) when submitting changes.
 
-## Reporting an issue
+## Reporting a barrier
 
-To report an accessibility barrier on the site or in the documentation, [open a GitHub issue](https://github.com/awesome-android-root/awesome-android-root/issues/new?template=bug-report.md) with the page URL or file path and what happened. Browser, assistive technology, and screenshot details are optional.
+[Open a bug report](https://github.com/awesome-android-root/awesome-android-root/issues/new?template=bug-report.md) with the page URL or file path, what you expected, and what happened. Browser, assistive technology, and screenshot details help but are optional.

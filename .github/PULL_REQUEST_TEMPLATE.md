@@ -1,80 +1,41 @@
-# Pull Request Template
+# Pull request
 
-## Description
+## What does this change?
 
-**What does this PR do?**
-(Clear description of changes)
+<!-- One or two sentences. Link the source for new entries. -->
 
-**Link to added project:**
-(Required for new app/module additions: paste the project's URL here)
+Fixes #
 
-**Type of change:**
-- [ ] New app/module addition
-- [ ] Documentation update
-- [ ] Bug fix
-- [ ] Guide improvement
-- [ ] Link update/correction
-- [ ] Other (describe)
+## Type of change
 
-## Related Issue
+- [ ] New app or module
+- [ ] Documentation or guide update
+- [ ] Link fix
+- [ ] Site, theme, or tooling
+- [ ] Other
 
-Fixes #(issue number)
+## For app or module entries
 
-## Changes Made
+- [ ] Placed in the correct category, in the existing order (recommended first, then alphabetical)
+- [ ] Entry format, description, and badge tags match [`docs/contributing.md`](https://github.com/awesome-android-root/awesome-android-root/blob/main/docs/contributing.md)
+- [ ] Link is the authoritative source (GitHub, F-Droid, official site, then Play Store)
+- [ ] Description states what the project does, without marketing claims
+- [ ] Upstream project is maintained and the link works
 
-**Detailed list of changes:**
-- 
-- 
-- 
+## For documentation and guides
+
+- [ ] Technical claims are verified against an authoritative source
+- [ ] Device-specific steps name the exact model, Android version, and image or partition details
+- [ ] Warnings about backups, data loss, and boot failures are kept
+- [ ] Internal links resolve (`bun run lint`)
 
 ## Checklist
 
-### For App/Module Additions:
-
-- [ ] App/module is actively maintained (updated in last 6 months)
-- [ ] Added to correct category
-- [ ] Included proper badges (FOSS, M, K, LSP, etc.)
-- [ ] Link points to source code (for FOSS) or official page
-- [ ] Added F-Droid/Play Store links where applicable
-- [ ] Description is clear and concise
-- [ ] Follows existing format and style
-
-### For Documentation Changes:
-
-- [ ] Content is accurate and up-to-date
-- [ ] Spelling and grammar checked
-- [ ] Links are working
-- [ ] Follows markdown formatting standards
-- [ ] Tested on actual devices (if technical guide)
-
-### For All PRs:
-
-- [ ] My changes don't break existing content
-- [ ] I've previewed the changes locally (if possible)
-- [ ] Commit messages are clear
-- [ ] No merge conflicts
+- [ ] Ran `bun run lint`, or `bun run check` for code changes
+- [ ] Diff contains only related changes
+- [ ] Read [`CONTRIBUTING.md`](https://github.com/awesome-android-root/awesome-android-root/blob/main/CONTRIBUTING.md) and [`docs/contributing.md`](https://github.com/awesome-android-root/awesome-android-root/blob/main/docs/contributing.md)
+- [ ] I can license this under the project's MIT license, or the source is attributed
 
 ## Testing
 
-**How have you tested this?**
-(Describe your testing process)
-
-**Test environment:**
-- Device: 
-- Android version: 
-- Root method (if applicable): 
-
-## Screenshots (if applicable)
-
-(Add screenshots showing your changes)
-
-## Additional Notes
-
-(Any additional information reviewers should know)
-
----
-
-**By submitting this PR, I confirm:**
-- [ ] My contribution is my own work or properly attributed
-- [ ] I agree to license my contribution under the project's MIT license
-- [ ] I've read and followed the [Contributing Guidelines](https://github.com/awesome-android-root/awesome-android-root/blob/main/docs/contributing.md)
+<!-- What did you check, and on which device, Android version, and root method if relevant? -->

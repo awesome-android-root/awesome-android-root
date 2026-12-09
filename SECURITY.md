@@ -1,76 +1,48 @@
 # Security Policy
 
-## Overview
+Awesome Android Root is a documentation project: a VitePress website plus the Markdown and build scripts in this repository. Reports about the site, its build, dependencies, or automation are in scope.
 
-Awesome Android Root is a community-curated open-source resource covering Android rooting, system customization, root applications, modules, and related technical guides.
+## Reporting a vulnerability
 
-We take security issues seriously and appreciate responsible disclosure from the community.
-
-## Supported Versions
-
-Security reports are primarily accepted for the latest version of the project.
-
-| Version | Supported |
-| ------- | --------- |
-| 7.x     | Yes       |
-| < 7.0    | No       |
-
-## Reporting a Vulnerability
-
-Please **do not report security vulnerabilities through public GitHub issues**.
-
-If you discover a security vulnerability affecting this repository, its website, build/deployment configuration, or project infrastructure, please use GitHub's private vulnerability reporting mechanism:
-
-**GitHub Security Advisories:**
+Do not report security problems in a public issue. Use GitHub private vulnerability reporting:
 
 https://github.com/awesome-android-root/awesome-android-root/security/advisories/new
 
-When reporting a vulnerability, please include:
+Include:
 
-- A clear description of the vulnerability
-- The affected file, component, or URL
-- Steps required to reproduce the issue
-- The potential security impact
-- Any proof-of-concept or supporting material
-- Suggested remediation, if available
+- the affected file, URL, workflow, or dependency
+- steps to reproduce the issue
+- the impact you believe it has
+- any proof of concept, logs, or suggested fix
 
-Please provide enough information for the maintainers to reproduce and verify the issue.
+## Disclosure
 
-## Responsible Disclosure
+Keep details private until a fix is available or a disclosure date is agreed with the maintainers.
 
-Please allow the maintainers reasonable time to investigate and address a reported vulnerability before publicly disclosing technical details.
+Please do not:
 
-We ask security researchers to avoid:
-
-- Publicly posting exploit details before remediation
-- Accessing, modifying, or deleting data that does not belong to you
-- Disrupting project infrastructure or services
-- Performing denial-of-service attacks
-- Social engineering project contributors or users
+- Access, modify, or delete data that does not belong to you
+- Disrupt the site, CI, or other project infrastructure
+- Run denial-of-service tests
+- Contact contributors outside the advisory
 
 ## Scope
 
-Security reports may include issues involving:
+In scope:
 
-- The GitHub repository and its configuration
-- GitHub Actions and CI/CD workflows
-- The project's documentation website
-- Malicious or compromised dependencies
-- Supply-chain security issues
-- Credential or secret exposure
-- Unsafe repository automation
-- Security-sensitive instructions introduced into project documentation
+- This repository and its GitHub configuration
+- GitHub Actions and other CI/CD workflows
+- the documentation website and its build output
+- Dependencies and supply-chain issues
+- Exposed secrets or credentials
+- Unsafe instructions added to the documentation
 
-Reports concerning third-party Android applications, modules, kernels, ROMs, or external websites should normally be reported to their respective maintainers.
+Out of scope: vulnerabilities in third-party apps, modules, kernels, ROMs, or websites listed here. Report those to their maintainers.
 
-## Security Considerations for Android Rooting
+## Rooting risks
 
-Rooting and system-level Android modification can introduce significant security and stability risks.
+Rooting and system modification can weaken device security and cause data loss or boot failure. Listings are links and descriptions, not audits. Verify software, compatibility, and recovery steps before installing anything.
 
-Awesome Android Root aims to provide accurate information and link to reputable sources, but users should independently verify software before installing it on their devices.
+## security.txt
 
-The project does not guarantee the safety, integrity, compatibility, or security of third-party applications, modules, kernels, ROMs, or other resources listed in the repository.
-
-## Acknowledgements
-
-We appreciate responsible security researchers and community members who help improve the security and reliability of Awesome Android Root.
+Machine-readable contact details are published at https://awesome-android-root.xyz/.well-known/security.txt in the format defined by RFC 9116.
