@@ -16,8 +16,7 @@ head:
 
 # Security Apps & Firewalls for Root
 
-**Security** tools for rooted Android devices - root apps, Magisk modules, KernelSU modules, LSPosed modules and
-firewalls for hardening your device, controlling which apps can reach the network, and auditing what runs on it.
+Find Android security tools, including firewalls, access controls and system monitors. Root can also weaken security; review each tool's permissions and requirements.
 
 > [!TIP]
 > Related: [Privacy](/apps-and-modules/privacy.md) covers data-access control and spoofing;

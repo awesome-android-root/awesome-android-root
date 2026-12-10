@@ -13,9 +13,7 @@ head:
 
 # Audio Mods for Rooted Android
 
-**Audio** apps and modules for rooted Android devices - system-wide **audio enhancement** (Viper-style
-processing, Dolby and more), audio control tools and audio effects. All entries below are listed together
-regardless of whether they are apps, Magisk modules, KernelSU modules or LSPosed modules.
+Browse Android audio apps and modules for system-wide processing, audio controls and effects. Entries include Magisk, KernelSU and LSPosed modules.
 
 
 ## Audio Control

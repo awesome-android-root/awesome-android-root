@@ -16,11 +16,7 @@ head:
 
 # Root Managers, Zygisk & Root Hiding
 
-**Root management** covers everything you need to install, run and maintain root on your Android device:
-root managers for **Magisk, KernelSU and APatch**, temporary root solutions for locked-bootloader devices,
-module managers and metamodules, the **LSPosed/Xposed and Zygisk** frameworks, and the tools that keep root
-hidden from apps (**Play Integrity, SUSFS**). Apps and modules live together here because they solve the same
-problem - controlling root access.
+Browse managers for Magisk, KernelSU and APatch, temporary-root tools, module managers, metamodules, LSPosed/Xposed and Zygisk, and root-detection and Play Integrity tools, including SUSFS. Compatibility depends on your device and setup.
 
 > [!TIP]
 > New to rooting? Read the [Complete Rooting Guide](/rooting-guides/) first, then come back for the tools.

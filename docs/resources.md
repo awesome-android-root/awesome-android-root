@@ -1,17 +1,17 @@
 ---
 layout: doc
 title: Android Rooting Resources & Tools
-description: "Complete collection of Android rooting resources, tools, communities, guides, and expert materials for safe rooting, custom ROMs, and device customization."
+description: "Browse Android rooting tools, guides, firmware sources and communities. Check upstream requirements and verify compatibility with your exact device."
 head:
   - - meta
     - property: og:type
       content: website
   - - meta
     - property: og:title
-      content: Android Rooting Resources - Complete Guide & Tools Collection
+      content: Android Rooting Resources and Tools
   - - meta
     - property: og:description
-      content: Curated reference of Android rooting resources including firmware archives, flashing tools, communities, and official documentation.
+      content: Browse Android rooting tools, guides, firmware sources and communities. Check upstream requirements and verify compatibility with your exact device.
   - - meta
     - property: og:image
       content: https://awesome-android-root.xyz/images/og/resources.png
@@ -20,7 +20,7 @@ head:
       content: https://awesome-android-root.xyz/images/og/resources.png
   - - meta
     - property: og:image:alt
-      content: Android Rooting Resources - Complete Guide & Tools Collection
+      content: Android Rooting Resources and Tools
   - - meta
     - property: og:image:width
       content: '1200'
@@ -35,10 +35,10 @@ head:
       content: "@awsm_and_root"
   - - meta
     - name: twitter:title
-      content: Android Rooting Resources - Complete Collection
+      content: Android Rooting Resources and Tools
   - - meta
     - name: twitter:description
-      content: Everything you need for Android rooting - tools, communities, guides, and expert resources in one comprehensive collection.
+      content: Browse Android rooting tools, guides, firmware sources and communities. Check upstream requirements and verify compatibility with your exact device.
   - - meta
     - name: twitter:image:alt
       content: Android Rooting Resources - Tools, Communities & Guides
@@ -258,11 +258,11 @@ Community kernels are not manufacturer firmware. Verify Android kernel branch, K
 
 ## Learning and Reference
 
-### Comprehensive guides
+### Guides
 
 | Guide Category | Description | Link |
 |:---------------|:------------|:-----|
-| **Master Rooting Guide** | Complete rooting workflow | [Index](./rooting-guides/index.md) |
+| **Rooting Guides** | Rooting overview and preparation | [Index](./rooting-guides/index.md) |
 | **Device-Specific Guides** | Brand-specific procedures | [Device Guides](./rooting-guides/index.md#device-specific-guides) |
 | **Method Comparisons** | Choose the right root method | [Comparison](./rooting-guides/root-framework-comparison.md) |
 | **SUSFS Root Hiding** | Kernel-level hiding: requirements, installation, verification | [SUSFS Guide](./rooting-guides/susfs-guide.md) |

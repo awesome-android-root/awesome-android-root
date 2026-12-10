@@ -1,14 +1,14 @@
 ---
 layout: doc
 title: Custom Recovery Installation Guide
-description: "Master guide to install custom recovery - TWRP, OrangeFox, SKYHAWK. Gateway to rooting, custom ROMs, and advanced Android modifications."
+description: "Install a supported Android custom recovery with guidance for TWRP, OrangeFox and SKYHAWK. Check device compatibility before flashing."
 head:
   - - meta
     - property: og:title
       content: Custom Recovery Installation Guide - TWRP & More
   - - meta
     - property: og:description
-      content: Install custom recovery with our comprehensive guide covering TWRP, OrangeFox, and SKYHAWK for Android rooting and ROM installation.
+      content: Install TWRP, OrangeFox or SKYHAWK when supported by your device. Check compatibility and requirements before flashing.
   - - meta
     - property: og:image
       content: https://awesome-android-root.xyz/images/og/custom-recovery.png
@@ -17,7 +17,7 @@ head:
       content: Custom Recovery Installation Guide
   - - meta
     - name: twitter:description
-      content: Install TWRP, OrangeFox, and SKYHAWK custom recovery for Android rooting and customization.
+      content: Install TWRP, OrangeFox or SKYHAWK when supported by your device. Check compatibility before flashing.
   - - meta
     - name: twitter:creator
       content: "@awsm_and_root"
@@ -53,7 +53,7 @@ head:
 
 # Custom Recovery Installation Guide
 
-Install custom recovery to unlock advanced Android modifications including rooting, custom ROMs, and comprehensive system backups.
+Install a custom recovery to flash supported ROMs and packages, manage partitions or troubleshoot a device that will not boot.
 
 ## Quick Navigation
 

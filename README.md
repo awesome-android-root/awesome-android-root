@@ -65,7 +65,7 @@ New to rooting? Follow this order:
 
 ## Website
 
-The site is the easiest way to browse. It adds instant search across every app, module, and guide, per-category navigation, and installs as a PWA.
+Search apps, modules, and guides on the site, browse by category, or install it as a PWA.
 
 **[Open awesome-android-root.xyz ↗](https://awesome-android-root.xyz)**
 

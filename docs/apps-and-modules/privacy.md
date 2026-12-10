@@ -16,9 +16,7 @@ head:
 
 # Privacy Apps for Rooted Android
 
-**Privacy** tools for rooted Android devices - root apps, Magisk modules, KernelSU modules, LSPosed modules and
-other tools for improving privacy and controlling data access: hiding private files and apps, preventing
-tracking, spoofing your device identity or location, and isolating apps from your data.
+Find Android privacy tools for access control, tracking protection, app isolation, and device or location spoofing. Some require root or a specific framework.
 
 > [!TIP]
 > Related: [Security](/apps-and-modules/security.md) tools and [Ad Blocking](/apps-and-modules/ad-blocking.md)

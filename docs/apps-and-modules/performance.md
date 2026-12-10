@@ -16,9 +16,7 @@ head:
 
 # Performance & Battery Mods for Root
 
-**Performance & Battery** collects apps and modules that make a rooted Android faster and last longer:
-CPU/GPU and general **performance optimization**, **kernel management**, **memory & RAM** tuning, **battery
-optimization**, charging control and task & process management.
+Browse tools for CPU and GPU tuning, kernels, memory, battery, charging and process management. Results depend on the device and workload; check each project's requirements.
 
 
 > [!TIP]

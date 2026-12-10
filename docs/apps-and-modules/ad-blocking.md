@@ -16,8 +16,7 @@ head:
 
 # Best Ad Blockers for Rooted Android
 
-**Ad blocking** for rooted Android devices - root apps, Magisk modules, KernelSU modules, LSPosed modules and
-hosts/DNS-based tools that block ads, trackers and malware system-wide, in every app and browser.
+Find Android ad blockers, DNS filters and hosts-file tools, including apps and root modules. Check each entry for device and framework requirements.
 
 > [!TIP]
 > Use the [complete Android ad-blocking tutorial](/general-guides/android-adblocking.md) for setup and
