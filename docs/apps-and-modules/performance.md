@@ -92,6 +92,7 @@ optimization**, charging control and task & process management.
 - **[IA Optimizer](https://github.com/TeyZen18/IA_Optimizer)** - Adaptive performance and battery optimizer with a std-only Rust daemon and a Kotlin companion app. Eco/Balanced/Performance profiles, live telemetry, an in-game panel and charging controls; kernel writes are verified by read-back with automatic rollback. `FOSS` `[M]` `[K]` `[A]`
 - **[MaxManager](https://github.com/nader295/MaxManager)** - Monitors and adjusts CPU, GPU, RAM, zRAM and thermal settings. `Proprietary` `[M]` `[K]`
 - **[PerfCat](https://github.com/system32crowdstrikewin11/PerfCat-OSS)** - Monitors FPS and hardware stats and tunes CPU, GPU, memory and charging via ADB, Shizuku or root. `FOSS`
+- **[Ruby Ultra Tune](https://github.com/official-Arvind/ruby-ultra-tune)** - Zero-daemon 120Hz scheduler, PowerHAL, VM/F2FS, and thermal tuning module with a WebUI for Xiaomi Redmi Note 12 Pro 5G (MT6877). `FOSS` `[M]` `[K]` `[A]`
 - **[Scene](https://omarea.com/#/)** - Tunes CPU and GPU behavior and monitors performance, battery and apps from a root system toolkit. ROOT mode needs a paid license after a 15-day trial. `Proprietary`
 - **[SpeedCool](https://github.com/Llucs/SpeedCool-Magisk-Module)** - Adjusts performance and thermal settings. `Proprietary` `[M]`
 - **[Stellar Tweaks](https://github.com/kanaodnd/Stellar-Tweaks)** - Adjusts scheduling to balance device performance and efficiency. `Proprietary` `[M]` `[K]` `[A]`
