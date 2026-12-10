@@ -58,7 +58,7 @@ Browse tools for CPU and GPU tuning, kernels, memory, battery, charging and proc
 ## Kernel Management
 
 - **[EX Kernel Manager](https://play.google.com/store/apps/details?id=flar2.exkernelmanager)** - Root tool for backup and flashing kernels, tweaking color, sound, gestures and other kernel settings. `Proprietary`
-- **[Franco Kernel Manager](https://play.google.com/store/apps/details?id=com.franco.kernel)** - A complete toolbox for all devices with a rich interface that combines everything you need to manage, tweak and empower your device. `Proprietary`
+- **[Franco Kernel Manager](https://play.google.com/store/apps/details?id=com.franco.kernel)** - Manages supported kernel settings and device performance. `Proprietary`
 - **[GKI KernelSU SUSFS (Bernstein94)](https://github.com/Bernstein94/AnyKernel3_FinaSu_SUSFS)** - Builds Android GKI kernels with selectable KernelSU variants and SUSFS. `FOSS`
 - **[Kernel Enhancer](https://github.com/RAAJK20Pro/KernelEnhancer)** - Adjusts kernel parameters for performance and memory management. `Proprietary` `[M]`
 - **[Kernel Flasher](https://github.com/fatalcoder524/KernelFlasher)** - Flashes AK3 files and backs up and restores kernels. `FOSS`
@@ -73,7 +73,7 @@ Browse tools for CPU and GPU tuning, kernels, memory, battery, charging and proc
 ## Memory & RAM
 
 - **[Magisk Swapspace](https://github.com/chkndrp/magisk-swapspace)** - Creates persistent swap space on Android. `FOSS` `[M]`
-- **[SkyScene Add-on](https://github.com/WeirdMidas/SkySceneAddon)** - Optimizations for most memory management subsystems, as well as integrated intelligent memory expansion, a way to expand memory that mimics OEMs like Ram Plus. `FOSS` `[M]` `[K]`
+- **[SkyScene Add-on](https://github.com/WeirdMidas/SkySceneAddon)** - Applies memory-management tweaks and adds virtual-memory expansion similar to OEM features such as RAM Plus. `FOSS` `[M]` `[K]`
 - **[Swap Disabler](https://github.com/rompelhd/Swap-Disabler)** - Disables swap at system startup. `FOSS` `[M]`
 - **[SwapBoost Pro](https://github.com/yadavnikhil03/SwapBoost-Pro)** - Configures zRAM, swap files and virtual-memory settings. `FOSS` `[M]`
 - **[ZRAM Module](https://github.com/FurLC/ZRAM-Module)** - Provides ZRAM compression algorithm support for Android devices. `FOSS` `[M]` `[K]`

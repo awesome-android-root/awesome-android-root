@@ -194,7 +194,7 @@ Many customizations don't require root anymore:
 - **Work Profile:** Separate work/personal apps with Shelter
 
 **Alternatives Without Root:**
-- [Non-Root Alternatives Guide](./non-root-alternatives.md) - Comprehensive options
+- [Non-Root Alternatives Guide](./non-root-alternatives.md) - Options for common root-dependent tasks
 - [Android Ad Blocking](./general-guides/android-adblocking.md) - Including DNS-based methods
 - [App Debloating Guide](./general-guides/android-apps-debloating.md) - ADB-based debloating
 

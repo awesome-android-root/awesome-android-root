@@ -16,7 +16,7 @@ head:
 
 # Root Managers, Zygisk & Root Hiding
 
-Browse managers for Magisk, KernelSU and APatch, temporary-root tools, module managers, metamodules, LSPosed/Xposed and Zygisk, and root-detection and Play Integrity tools, including SUSFS. Compatibility depends on your device and setup.
+Browse managers for Magisk, KernelSU and APatch, temporary-root tools, module managers, metamodules, LSPosed/Xposed and Zygisk, plus root-detection, Play Integrity and SUSFS tools. Compatibility depends on your device and setup.
 
 > [!TIP]
 > New to rooting? Read the [Complete Rooting Guide](/rooting-guides/) first, then come back for the tools.

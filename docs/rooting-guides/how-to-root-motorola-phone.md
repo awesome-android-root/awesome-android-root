@@ -437,7 +437,7 @@ Use the shared [post-root checklist](./index.md#step-4-post-root-configuration) 
 
 **Developer Community:**
 - [XDA Motorola Forums](https://xdaforums.com/c/motorola.11990/) - Development & guides
-- [XDA Bootloader Unlock Guide](https://xdaforums.com/t/guide-un-locking-motorola-bootloader.4079111/) - Comprehensive unlock reference
+- [XDA Bootloader Unlock Guide](https://xdaforums.com/t/guide-un-locking-motorola-bootloader.4079111/) - Bootloader unlock instructions
 - [Reddit r/MotoG](https://www.reddit.com/r/MotoG/) - Moto G community
 - [Reddit r/Motorola](https://www.reddit.com/r/Motorola/) - General Motorola
 
