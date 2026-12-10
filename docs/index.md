@@ -239,11 +239,6 @@ hero:
     <strong>SUSFS Root Hiding</strong>
     <span>Kernel-level hiding setup</span>
   </a>
-  <a href="/non-root-alternatives" class="community-card">
-    <span class="icon"><LandingIcon name="shield-half" /></span>
-    <strong>Non-Root Alternatives</strong>
-    <span>Customize without rooting</span>
-  </a>
   <a href="/troubleshooting" class="community-card">
     <span class="icon"><LandingIcon name="wrench" /></span>
     <strong>Troubleshooting Guide</strong>
