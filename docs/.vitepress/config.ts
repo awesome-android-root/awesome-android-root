@@ -59,13 +59,13 @@ export default withPwa(defineConfig<DefaultTheme.Config>({
 
     footer: {
       message: `
-        <div class="vp-footer-links">
+        <span class="vp-footer-links">
           <a href="/contributing">Contribute</a>
           <span class="vp-footer-sep" aria-hidden="true">•</span>
           <a href="/legal-disclaimer">Legal</a>
           <span class="vp-footer-sep" aria-hidden="true">•</span>
           <a href="https://github.com/awesome-android-root/awesome-android-root">GitHub</a>
-        </div>
+        </span>
       `,
       copyright: `Copyright © ${new Date().getFullYear()} Awesome Android Root Project`
     },

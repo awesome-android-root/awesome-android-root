@@ -21,10 +21,10 @@ export default defineComponent(() => {
 
   return () => (
     <div class={['pwa-toast', { 'pwa-toast--offline': isOffline.value, 'pwa-toast--hidden': !isOffline.value }]} role="status" aria-live="polite" aria-atomic="true">
-      {isOffline.value && <div class="pwa-toast__content">
+      {isOffline.value ? <div class="pwa-toast__content">
         <svg class="pwa-toast__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9 9V5h2v4H9zm0 4v-2h2v2H9z" fill="currentColor" /></svg>
         <span class="pwa-toast__message">You're offline. Pages need a connection; cached images may still load.</span>
-      </div>}
+      </div> : null}
     </div>
   )
 })
