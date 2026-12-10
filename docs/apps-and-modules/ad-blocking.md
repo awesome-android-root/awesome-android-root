@@ -39,6 +39,7 @@ hosts/DNS-based tools that block ads, trackers and malware system-wide, in every
 - **[Cubic-AdBlock](https://github.com/Vaz15k/Cubic-AdBlock)** - Blocks ads using a hosts file. `FOSS` `[M]`
 - **[Discover Ads Filter](https://github.com/hxreborn/discover-ads-filter)** - Hides sponsored cards and ads from the Google Discover feed in the Pixel Launcher -1 screen and inside the Google app itself. `FOSS` `[LSP]`
 - **[F*ck AD](https://github.com/hujiayucc/Fuck-AD)** - Blocks ads in supported Android apps. `FOSS` `[LSP]`
+- **[IHateAds](https://github.com/ash-iir/ihateads)** - Blocks ads system-wide with DNS and HTTPS filtering, per-app firewall and WireGuard proxy. `FOSS` `[M]` `[K]` `[A]`
 - **[Magical Protection](https://github.com/programminghoch10/MagicalProtection)** - Blocks ads using a systemless hosts file. `FOSS` `[M]`
 - **[Magisk Ad Blocking Module](https://github.com/pantsufan/Magisk-Ad-Blocking-Module)** - Blocks ads using a systemless hosts file. `FOSS` `[M]`
 - **[Marketing Notification Blocker](https://github.com/lm060719/io.mo.mnblocker)** - Blocks marketing and spam push notifications. `FOSS` `[LSP]`

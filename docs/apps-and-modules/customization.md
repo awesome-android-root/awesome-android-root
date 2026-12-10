@@ -80,6 +80,7 @@ Magisk/KernelSU/LSPosed modules.
 - **[HyperGlow](https://github.com/amarinne/hyperglow)** - Animated lock screen and always-on display lyrics for HyperOS 3. `FOSS` `[LSP]`
 - **[HyperLyric](https://github.com/limczhh/HyperLyric)** - Shows system lyrics in the status bar or HyperOS super island and restyles media cards. Android 13 to 16; lyrics need a separate source module. Upstream of HyperLyrics Enhanced. `FOSS` `[LSP]`
 - **[HyperLyrics Enhanced](https://github.com/juren233/HyperLyrics-Enhanced)** - Shows HyperIsland and always-on display lyrics on HyperOS, with Apple Music enhancements and bundled Lyricon providers. `FOSS` `[LSP]`
+- **[HyperMusicCover-Enhanced](https://github.com/Lewewe/HyperMusicCover-Enhanced)** - Enhances HyperOS 4 lock screen media with cover art, lyrics, visualizer and player styling. `FOSS` `[LSP]`
 - **[Now Bar Color](https://github.com/TAVATAAN/OneUI-Now-Bar-Color)** - Customizes Lock Screen and AOD Now Bar capsule backgrounds on Samsung One UI 8.0+. `FOSS` `[LSP]`
 - **[Pixel AOD for OPlus](https://github.com/nonlog/pixel-aod-xposed)** - Adds a Pixel-style always-on display, lock screen clock and At a Glance info to ColorOS and OxygenOS. `Proprietary` `[LSP]`
 - **[XMorph Clock](https://github.com/Mahmud0808/XMorphClock)** - Replaces the stock lock screen clock with animated morphing faces, weather, widgets and user-placed elements with separate layouts for the large clock, small clock and always-on display. Android 12 to 17 on Pixel firmware and Pixel-based ROMs; manufacturer skins are not supported. `FOSS` `[LSP]`
