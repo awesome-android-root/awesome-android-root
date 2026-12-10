@@ -16,9 +16,7 @@ head:
 
 # Customization Mods for Root
 
-**Customization** tools for rooted Android devices - themes and visual mods, launchers, status bar &
-navigation tweaks, gestures, fonts & emojis, notifications, lockscreen/AOD and screen & display apps and
-Magisk/KernelSU/LSPosed modules.
+Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, notifications, lock screens and display tools. Some entries require root or a specific framework.
 
 
 > [!TIP]

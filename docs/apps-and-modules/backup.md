@@ -13,9 +13,7 @@ head:
 
 # Backup Apps for Rooted Android
 
-**Backup & Restore** apps for rooted Android - full app + data backups (the kind only root can do), cloud and
-local backup solutions, partition images and data recovery tools. Back up before flashing, debloating or
-unlocking - always.
+Find Android backup and recovery tools for apps, data, files and partitions. Back up important data before unlocking or flashing; check what each tool can restore.
 
 
 ## Backup Apps & Tools {#backup-restore}

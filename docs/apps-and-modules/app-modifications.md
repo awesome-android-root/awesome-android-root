@@ -16,7 +16,7 @@ head:
 
 # App Patchers & Mods for Root
 
-This category covers app patchers (including YouTube), social and browser mods, media and camera tools, signature and verification changes, and LSPosed modules. Most entries require root or LSPosed.
+Browse app patchers, social and browser mods, media and camera tools, and LSPosed modules. Requirements vary by entry.
 
 > [!NOTE]
 > Clicking an entry opens its **Source Code** page (GitHub/GitLab etc.) for `FOSS` apps, otherwise the

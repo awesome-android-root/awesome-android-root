@@ -13,9 +13,7 @@ head:
 
 # Best Android Debloat Tools & Modules
 
-**Debloating** removes preinstalled bloatware and system apps you never asked for. These debloating apps and
-Magisk/KernelSU modules work on rooted devices to uninstall, freeze or hide unwanted packages - improving
-privacy, battery life and performance.
+Find tools to uninstall, disable or freeze preinstalled Android apps. Some require root or a specific framework; check package requirements before removing system apps.
 
 
 ## Debloating Apps & Modules

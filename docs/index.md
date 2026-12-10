@@ -149,43 +149,43 @@ hero:
   </a>
 </div>
 
-## Start Your Rooting Journey
+## Rooting Guides
 
 <div class="custom-journey-selector">
   <div class="journey-card">
     <span class="icon"><LandingIcon name="sprout" :size="24" /></span>
-    <h3>Complete Beginner</h3>
-    <p>Never rooted before? We'll guide you step-by-step</p>
+    <h3>New to Rooting?</h3>
+    <p>Understand the risks and prepare your device.</p>
     <ul>
-      <li>Safety first approach</li>
-      <li>Backup strategies</li>
-      <li>Risk assessment</li>
+      <li>Root methods</li>
+      <li>Backups and safety</li>
+      <li>Device eligibility</li>
     </ul>
-    <a href="/rooting-guides/" class="journey-btn">Start Learning</a>
+    <a href="/rooting-guides/" class="journey-btn">Read the Guide</a>
   </div>
 
   <div class="journey-card">
     <span class="icon"><LandingIcon name="rocket" :size="24" /></span>
     <h3>Ready to Root</h3>
-    <p>Know the basics? Let's root your device</p>
+    <p>Find the right instructions for your device.</p>
     <ul>
-      <li>Device-specific guides</li>
-      <li>Tool selection</li>
-      <li>Troubleshooting</li>
+      <li>Device-specific steps</li>
+      <li>Firmware requirements</li>
+      <li>Recovery options</li>
     </ul>
-    <a href="/rooting-guides/#device-specific-guides" class="journey-btn">Find Your Device</a>
+    <a href="/rooting-guides/#device-specific-guides" class="journey-btn">Choose Your Device</a>
   </div>
 
   <div class="journey-card">
     <span class="icon"><LandingIcon name="trophy" :size="24" /></span>
-    <h3>Already Rooted</h3>
-    <p>Maximize your rooted device's potential</p>
+    <h3>Already Rooted?</h3>
+    <p>Find tools and instructions for your setup.</p>
     <ul>
-      <li>850+ apps and modules</li>
-      <li>Advanced modules</li>
-      <li>Custom ROMs</li>
+      <li>Apps and modules</li>
+      <li>Customization and privacy</li>
+      <li>Updates and recovery</li>
     </ul>
-    <a href="/apps-and-modules/" class="journey-btn">Explore Apps</a>
+    <a href="/apps-and-modules/" class="journey-btn">Browse Apps and Modules</a>
   </div>
 </div>
 

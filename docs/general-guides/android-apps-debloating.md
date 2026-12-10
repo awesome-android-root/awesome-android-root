@@ -58,7 +58,7 @@ Bloatware refers to pre-installed applications that:
 
 ## Method 1: App Manager Debloater
 
-App Manager includes a built-in debloater that uses the comprehensive [Android Debloat List](https://github.com/MuntashirAkon/android-debloat-list) project for intelligent recommendations. Find it in our [app management collection](../apps-and-modules/system#app-package-management).
+App Manager includes a built-in debloater that uses the [Android Debloat List](https://github.com/MuntashirAkon/android-debloat-list) to suggest packages to remove. Find it in our [app management collection](../apps-and-modules/system#app-package-management).
 
 ### Requirements
 

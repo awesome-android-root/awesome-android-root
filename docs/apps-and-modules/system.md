@@ -16,10 +16,7 @@ head:
 
 # System Tweaks for Rooted Android
 
-**System** tools let you modify how Android itself works: system tweaks and **VBMeta** modules, System UI and
-OEM framework mods (**AOSP, ColorOS, Flyme, Hisense, HyperOS, NothingOS, One UI, Onyx, OxygenOS, ZUI**), boot & startup
-customization, **app & package management**, permissions (**AppOps**) and system diagnostics. Both apps and
-Magisk/KernelSU/LSPosed modules are listed together per topic.
+Browse Android system tools for System UI and OEM software, boot and startup, package management, permissions, diagnostics and system tweaks. Apps and modules are grouped by task; check device and framework requirements.
 
 
 ## App & Package Management

@@ -16,9 +16,7 @@ head:
 
 # Terminal & ADB Tools for Root
 
-**Development & Automation** tools for rooted Android devices - terminal & shell environments (**Termux**),
-**ADB & debugging** helpers, developer tools (**Shizuku** and friends), full **Linux environments**,
-automation apps (**Tasker, MacroDroid, Automate**) and hardware/sensor utilities.
+Browse Android terminals, ADB and debugging tools, developer utilities, Linux environments, automation apps and hardware tools. Some entries use root, Shizuku or other elevated access.
 
 
 ## ADB & Debugging

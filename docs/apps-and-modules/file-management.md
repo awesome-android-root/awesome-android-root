@@ -16,8 +16,7 @@ head:
 
 # Root File Managers for Android
 
-**File management** for rooted Android devices - file managers with full root access, storage cleaning apps and
-Magisk/KernelSU modules, and file & partition tools for power users.
+Find Android file managers, storage tools and partition utilities, including options that can access root files.
 
 > [!TIP]
 > Related: [Backup & Restore](/apps-and-modules/backup.md) protects your files and app data before you clean or flash anything.

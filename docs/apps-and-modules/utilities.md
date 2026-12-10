@@ -16,8 +16,7 @@ head:
 
 # General Root Utilities for Android
 
-**General utilities** for rooted Android that don't fit one narrow job: file sync & transfer, reboot & power
-tools, sharing & intent tweaks, communication helpers and all-in-one power-user toolboxes.
+Browse Android utilities for file transfer, power controls, sharing, communication and general device management.
 
 
 ## Communication & Messaging

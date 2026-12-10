@@ -13,8 +13,7 @@ head:
 
 # Gaming Mods for Rooted Android
 
-**Gaming** apps and modules for rooted Android - performance tweaks, FPS unlockers, resolution changers and
-game-specific tools, mixing root apps, Magisk/KernelSU modules and LSPosed modules.
+Browse Android gaming tools for performance, frame-rate and resolution settings, plus game-specific modifications. Requirements vary by device and framework.
 
 
 > [!TIP]

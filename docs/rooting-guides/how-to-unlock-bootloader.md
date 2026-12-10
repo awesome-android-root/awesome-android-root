@@ -755,5 +755,3 @@ Only proceed after backing up all data off-device and confirming the exact resto
 **When ready:** Proceed to [Custom Recovery Installation](./how-to-install-custom-recovery.md) or [Root Installation](./index.md#choosing-a-root-method)
 
 ----
-
-:sparkles: Good luck with your Android customization journey.

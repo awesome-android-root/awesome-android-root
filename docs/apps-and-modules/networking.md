@@ -16,8 +16,7 @@ head:
 
 # VPN, Proxy & Network Mods for Root
 
-**Networking** tools for rooted Android devices - VPN & transparent proxy modules (Clash, sing-box, v2ray and
-more), network diagnostics, Wi-Fi & mobile data utilities and Bluetooth & NFC apps and modules.
+Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data tools, and Bluetooth and NFC utilities.
 
 > [!TIP]
 > Related: [Ad Blocking](/apps-and-modules/ad-blocking.md) covers DNS-level filtering;
