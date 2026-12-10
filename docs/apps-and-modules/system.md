@@ -200,6 +200,7 @@ Magisk/KernelSU/LSPosed modules are listed together per topic.
 - **[OneUI Settings Hook](https://github.com/HeheJuice/OneUI-Settings-Hook)** - Customizes One UI Settings with a redesigned software-info page, privacy masking and app clone options. Closed source, APK only; One UI 7 to 9. `Proprietary` `[LSP]`
 - **[S23 Enhancer](https://github.com/FoxxoOwO/s23-ultimate)** - Unlocks gated camera, display and call-recording features and adds System UI tweaks on the Galaxy S23 Ultra (One UI 9). `FOSS` `[LSP]`
 - **[Samsung Dex Standalone Mode](https://github.com/supermarsx/magisk-samsung-dex-standalone-mode)** - Systemlessly enable Samsung DeX standalone mode. `FOSS` `[M]`
+- **[Veilo](https://github.com/AurelioMo/veilo)** - Applies glass-style surfaces to the One UI 9 control centre, notifications, volume panel and Dynamic Island. `Proprietary` `[LSP]`
 
 ### Onyx
 
