@@ -44,7 +44,7 @@ Find Android security tools, including firewalls, access controls and system mon
 - **[⭐ Flag Secure Patcher](https://github.com/j-hc/FlagSecurePatcher)** - Patches services jars on-device to disable screenshot restrictions and listeners. `FOSS` `[M]`
 - **[⭐ Move Certificate](https://github.com/ys1231/MoveCertificate)** - Moves user certificates into the system trust store on Android 7 to 16. `FOSS` `[M]` `[K]` `[A]`
 - **[⭐ SSL Killer](https://github.com/Xposed-Modules-Repo/com.simo.ssl.killer)** - Bypasses SSL certificate pinning in supported apps. `Proprietary` `[LSP]`
-- **[AlternativeUnlockXposed](https://github.com/leohearts/AlternativeUnlockXposed)** - Unlock your Android phone with an alternative PIN. `FOSS` `[LSP]`
+- **[AlternativeUnlockXposed](https://github.com/leohearts/AlternativeUnlockXposed)** - Unlocks your Android phone with an alternative PIN. `FOSS` `[LSP]`
 - **[Always Trust User Certificates](https://github.com/NVISOsecurity/AlwaysTrustUserCerts)** - Copies installed user CA certificates into the system trust store so all apps trust them. Changes device-wide trust; Android 7 to 16. `Proprietary` `[M]` `[K]`
 - **[Android-FlagSecure-Disabler](https://github.com/BlassGO/Android-FlagSecure-Disabler)** - Disables secure-window and screenshot-observer restrictions, with a DRM compatibility workaround. `FOSS` `[M]` `[K]`
 - **[Anti SafetyCore](https://github.com/Astoritin/AntiSafetyCore)** - Blocks Google from quietly installing Android System SafetyCore and Android System Key Verifier by holding the package names with differently signed placeholder apps. `FOSS` `[M]` `[K]` `[A]`
@@ -58,9 +58,9 @@ Find Android security tools, including firewalls, access controls and system mon
 - **[FLAG_SECURE-next](https://github.com/Dev97633/FLAG_SECURE-next)** - Disables FLAG_SECURE globally, allowing secure windows to be screenshotted and recorded. `Proprietary` `[LSP]`
 - **[FreeUnlock](https://github.com/TheWhiteDog9487/FreeUnlock)** - Disables Android's 72-hour requirement to unlock with a password. Weakens screen-lock security; state resets on reboot. `FOSS` `[LSP]`
 - **[ih8SecureLock](https://github.com/j-hc/ih8SecureLock)** - Prevents apps from blocking or detecting screenshots using Zygisk. `FOSS` `[M]` `[K]`
-- **[Just Trust Me Pro](https://github.com/hang666/JustTrustMePro)** - Disables SSL certificate checking for the purposes of auditing an app with cert pinning. `FOSS` `[M]`
+- **[Just Trust Me Pro](https://github.com/hang666/JustTrustMePro)** - Disables SSL certificate checking for the purposes of auditing an app with cert pinning. `FOSS` `[LSP]`
 - **[NoShot Zygisk](https://github.com/LyraVoid/NoShot)** - Removes FLAG_SECURE capture restrictions for selected apps using Zygisk. `FOSS` `[M]` `[K]` `[A]`
-- **[OneShot Extended](https://github.com/chickendrop89/OneShot-Extended)** - Performs various WPS attacks without the requirement of monitor mode. `FOSS` `[M]` `[K]`
+- **[OneShot Extended](https://github.com/chickendrop89/OneShot-Extended)** - Performs various WPS attacks without the requirement of monitor mode. `FOSS`
 - **[PinGuard](https://github.com/khiqwq/PinGuard/blob/main/README_EN.md)** - Requires a fingerprint or password to unpin screen-pinned apps. `FOSS` `[LSP]`
 - **[SafetyCore Placeholder](https://github.com/daboynb/Safetycore-placeholder)** - Placeholder APK that keeps Google SafetyCore from being installed or updated again, thanks to a signature mismatch. `FOSS`
 - **[Smali Patcher Reborn](https://github.com/saadnahid7/SmaliPatcherReborn)** - Patches services.jar on the device to hide the mock-location flag, allow screenshots in secure windows and more on Android 10-17. `FOSS` `[M]` `[K]` `[A]`

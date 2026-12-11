@@ -157,7 +157,7 @@ Banking, payment, and some streaming/game apps detect root and refuse to run. Hi
 Since Google's mid-2025 changes, `DEVICE_INTEGRITY` requires a **locked bootloader on Android 13+**, and `STRONG_INTEGRITY` needs an **unrevoked hardware keybox** (increasingly scarce). For most rooted users, passing `BASIC` + `DEVICE` integrity (via PIF + TrickyStore) is the practical ceiling - chasing `STRONG` is a deep, often futile rabbit hole.
 </details>
 
-- **[⭐ HMA-OSS](https://github.com/frknkrc44/HMA-OSS)** - FOSS rewrite of Hide My Applist; hides your app list, settings, and package installers. `FOSS` `[LSP]`
+- **[⭐ HMA-OSS](https://github.com/frknkrc44/HMA-OSS)** - FOSS rewrite of Hide My Applist; hides your app list, settings, and package installers. `FOSS` `[M]`
 - **[⭐ Shamiko](https://github.com/LSPosed/LSPosed.github.io/releases)** - Hides Magisk root from detection. `Proprietary` `[M]`
 - **[⭐ TEESimulator](https://github.com/JingMatrix/TEESimulator)** - Provides a software KeyMint for selected apps and signs attestations using a user-supplied keybox. `FOSS` `[M]` `[K]` `[A]`
 - **[Always Strong](https://gitlab.com/Evokerr/AlwaysStrong)** - Bundles TEESimulator-RS and PlayIntegrityFork into a single module for strong integrity on rooted devices. `FOSS` `[M]` `[K]` `[A]`
@@ -169,7 +169,7 @@ Since Google's mid-2025 changes, `DEVICE_INTEGRITY` requires a **locked bootload
 - **[Integrity-Box](https://github.com/MeowDump/Integrity-Box)** - Combines Play Integrity fixes with keybox and target management, property spoofing and system environment cleanup in one module with a WebUI. `FOSS` `[M]` `[K]`
 - **[IsolPolicy](https://github.com/MhmRdd/Isolation-Policy)** - Blocks `useAppZygote` service spawns for selected apps in `system_server` to prevent `app_zygote` SELinux probing; archived. `FOSS` `[LSP]`
 - **[KernelNoSu](https://github.com/fatalcoder524/kernelnosu)** - Replaces KernelSU's kprobe-based su compatibility with a stealth su binary. Needs a kernel carrying the KernelNoSU core_hook patch. `FOSS` `[K]`
-- **[Komodo Build Props](https://github.com/Elcapitanoe/Komodo-Build-Prop#komodo-build-props)** - Spoofs your device as a Pixel 9 Pro XL (komodo). `FOSS` `[M]` `[A]`
+- **[Komodo Build Props](https://github.com/Elcapitanoe/Komodo-Build-Prop#komodo-build-props)** - Spoofs your device as a Pixel 9 Pro XL (komodo). `FOSS` `[M]` `[K]` `[A]`
 - **[OhMyKeymint](https://github.com/qwq233/OhMyKeymint)** - Custom keystore implementation for Android Keystore Spoofer. `FOSS` `[M]` `[K]`
 - **[Play Integrity Fix (inject)](https://github.com/KOWX712/PlayIntegrityFix)** - Actively maintained fork using injected GMS/Play Store spoofing with a WebUI. `FOSS` `[M]`
 - **[Play Integrity Fork (PIF)](https://github.com/osm0sis/PlayIntegrityFork)** - Spoofs device properties to help obtain a Play Integrity device verdict; results depend on Google and the configured fingerprint. `FOSS` `[M]` `[A]`
@@ -180,14 +180,14 @@ Since Google's mid-2025 changes, `DEVICE_INTEGRITY` requires a **locked bootload
 - **[Specter](https://github.com/dpejoh/specter)** - Unified Play Integrity and root hiding stack for Android. Successor of Yurikey. `FOSS` `[M]` `[K]` `[A]`
 - **[TEESimulator-RS](https://github.com/Enginex0/TEESimulator-RS)** - Fork of TEESimulator with native Rust certificate generation, key persistence, and AOSP-compliant attestation behavior. `FOSS` `[M]` `[K]` `[A]`
 - **[Tricky Addon – Update Target List](https://github.com/KOWX712/Tricky-Addon-Update-Target-List)** - KSU WebUI to configure TrickyStore's `target.txt`. `FOSS` `[K]` `[A]`
-- **[TrickyStore](https://github.com/5ec1cff/TrickyStore)** - Modifies the certificate chain for Android key attestation (keybox-based). The original/reference module. `Proprietary` `[M]` `[K]`
-- **[TrickyStore OSS](https://github.com/beakthoven/TrickyStoreOSS)** - Modifies Android key attestations using an optional keybox and configurable target apps. `FOSS` `[M]` `[K]`
+- **[TrickyStore](https://github.com/5ec1cff/TrickyStore)** - Modifies the Android key attestation certificate chain using a keybox. `Proprietary` `[M]` `[K]`
+- **[TrickyStore OSS](https://github.com/beakthoven/TrickyStoreOSS)** - Modifies Android key attestations using an optional keybox and configurable target apps. `FOSS` `[M]`
 - **[UID Filter](https://github.com/longze777/UID-)** - Filters getpriority UID checks for selected apps using Zygisk on arm64 Android 13+. `FOSS`
 - **[YuriKey](https://github.com/dpejoh/yurikey)** - Configures keybox-based attestation with Tricky Store or TEESimulator for Play Integrity. `FOSS` `[M]` `[K]` `[A]`
-- **[Zygisk Assistant](https://github.com/snake-4/Zygisk-Assistant)** - Hides root on KernelSU, Magisk and APatch using Zygisk. `FOSS` `[M]` `[A]`
+- **[Zygisk Assistant](https://github.com/snake-4/Zygisk-Assistant)** - Hides root on KernelSU, Magisk and APatch using Zygisk. `FOSS` `[M]` `[K]` `[A]`
 
 > [!TIP]
-> Combine these with a proper [Zygisk implementation](#zygisk) for best results.
+> Combine these with a [Zygisk implementation](#zygisk).
 
 > [!NOTE]
 > KernelSU hides earlier: unpermitted apps cannot see `su`, and SUSFS hides paths and mounts in the kernel. That is why the SUSFS tools below list `[K]` only.
@@ -231,20 +231,20 @@ A feature that lets modules inject code into Android's Zygote process for system
 - **[NyaZygisk](https://github.com/HSSkyBoy/NyaZygisk)** - Loads Magisk Zygisk and Zygisk Next API modules in one ptrace-based implementation, with HyperOS runtime support and a WebUI. `FOSS` `[M]` `[K]` `[A]`
 - **[OnyxZygisk](https://github.com/OnyxZygisk/OnyxZygisk/)** - Loads Zygisk modules using ptrace, with a WebUI, hot-swappable FN modules and a denylist. `FOSS` `[M]` `[K]` `[A]`
 - **[ReZygisk](https://github.com/PerformanC/ReZygisk)** - Provides a standalone Zygisk implementation with custom linkers and a status WebUI. `FOSS` `[M]` `[K]` `[A]`
-- **[VexZygisk](https://github.com/LxyaoX/VexZygisk/)** - Standalone implementation of Zygisk for KernelSU and APatch. `FOSS` `[M]` `[K]` `[A]`
-- **[YukiZygisk](https://github.com/Rouyashiki/YukiZygisk)** - Runs Zygisk and ZN native modules using a kernel-based implementation with a status and settings WebUI. `FOSS` `[M]` `[K]` `[A]`
+- **[VexZygisk](https://github.com/LxyaoX/VexZygisk/)** - Standalone Zygisk implementation for KernelSU, APatch and Magisk. `FOSS` `[M]` `[K]` `[A]`
+- **[YukiZygisk](https://github.com/Rouyashiki/YukiZygisk)** - Runs Zygisk and ZN native modules using a kernel-based implementation with a status and settings WebUI. KernelSU, YukiSU and APatch only; Magisk is not supported. `FOSS` `[K]` `[A]`
 - **[ZNNext](https://github.com/VeryBaaad/ZNNext)** - Loads Zygisk Next API modules on Android 5 and newer through Magisk, KernelSU or APatch. Not a Zygisk implementation itself. `FOSS` `[M]` `[K]` `[A]`
 
 <details><summary><strong>Comparison table</strong></summary><br>
 
-| | **Magisk Built-in** | **Zygisk Next** | **NeoZygisk** | **ReZygisk** |
+| | **Magisk built-in** | **Zygisk Next** | **NeoZygisk** | **ReZygisk** |
 | :--- | :--- | :--- | :--- | :--- |
-| **Key Advantage** | Official &amp; simple | Detection evasion | Stealth / cleaning | Speed / open source |
-| **License** | GPL-3.0 | Proprietary | GPL-3.0 | GPL-3.0 / AGPL-3.0 |
-| **Root Support** | Magisk only | Magisk, KSU, APatch | Magisk, KSU, KSU Next, APatch | Magisk, KSU, APatch |
-| **Hiding Approach** | Basic DenyList | ZN Linker + anon memory + Shamiko | Ptrace injection + unmounting | Custom linker + maps hiding |
-| **Strengths** | ✅ Stable, well-documented<br>✅ Widest arch (incl. x86) | ✅ Most feature-rich<br>✅ Largest community | ✅ Hard to trace in memory<br>✅ Minimal &amp; open | ✅ **Fastest (native C)**<br>✅ Fully open &amp; auditable |
-| **Trade-offs** | ❌ Magisk-only<br>❌ Easily detected | ❌ Closed source<br>❌ ZN Linker experimental | ❌ 64-bit only<br>❌ Smaller community | ❌ RC phase<br>❌ Some compat issues |
+| **License** | GPL-3.0 | Proprietary | GPL-3.0 | AGPL-3.0 |
+| **Root support** | Magisk | Magisk, KernelSU | Magisk, KernelSU, APatch | Magisk, KernelSU, APatch |
+| **Implementation** | Built into Magisk | Standalone prebuilt module | ptrace injection | Standalone module written in C |
+| **Hiding** | DenyList unmounts module mounts in denied processes | Custom linker and anonymous memory maps; works with Shamiko | Unmounts module mounts for denied apps and cleans traces | Custom linker and maps hiding |
+| **Strengths** | Official; broad architecture support | Zygisk Next API and HyperOS runtime callbacks | Open source; trace cleaning | Open source; avoids the system linker |
+| **Trade-offs** | Magisk only; mount traces can be detected | Closed source; prebuilt only | Ptrace-based; smaller ecosystem | Newer project; smaller ecosystem |
 
 <br>
 </details>

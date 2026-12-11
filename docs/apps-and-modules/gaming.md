@@ -22,7 +22,7 @@ Browse Android gaming tools for performance, frame-rate and resolution settings,
 ## Game Modifications & Tools
 
 - **[Bannerlator](https://github.com/The412Banner/Bannerlator)** - Runs Windows games and apps on Android through Wine and Box64/Box86, with optional root-only performance extras. A personal build tuned for the author's devices. `FOSS`
-- **[CatSmoker](https://github.com/catsmoker/catsmoker-app)** - Combines device spoofing to unlock higher graphics settings and FPS, resolution and DPI changes, etc. `Proprietary` `[LSP]`
+- **[CatSmoker](https://github.com/catsmoker/catsmoker-app)** - Gaming toolkit with device spoofing, FPS and resolution controls, overlays and performance telemetry. `Proprietary` `[LSP]`
 - **[CheatDroid](https://android-cheats.com/)** - Edits the data games keep on the device (shared preferences, Unity PlayerPrefs, SQLite databases, raw files) and searches, edits and freezes values in a running game's memory. Requires root. `Proprietary`
 - **[iUnlocker GLTool](https://github.com/i-Taylo/iUnlockerGL)** - Spoofs GPU information for game graphics unlocking and testing. `FOSS` `[M]`
 - **[JoyCon Droid](https://joycondroid.gitbook.io/joycondroid)** - Uses an Android device as a Nintendo Switch controller. `FOSS`
