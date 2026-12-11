@@ -114,7 +114,7 @@ Apps and modules are grouped by **what you want to accomplish**, not by whether 
 | :---: | :--- |
 | **[Magisk](https://github.com/topjohnwu/Magisk)** <br><small> [Root Management](root-management.md) </small> | If you chose Magisk, this is your manager. |
 | **[App Manager](https://github.com/MuntashirAkon/AppManager)** <br><small> [System → App & Package Management](system.md#app-package-management) </small> | Inspect and manage apps with root privileges. |
-| **[MiXplorer](https://mixplorer.com/)** <br><small> [File Management](file-management.md) </small> | A powerful file manager with full root access. |
+| **[MiXplorer](https://mixplorer.com/)** <br><small> [File Management](file-management.md) </small> | A file manager with full root access. |
 | **[AdAway](https://adaway.org/)** <br><small> [Ad Blocking](ad-blocking.md) </small> | Open-source system-wide ad blocker. |
 | **[Droid-ify](https://f-droid.org/packages/com.looker.droidify)** <br><small> [System → App & Package Management](system.md#app-package-management) </small> | A modern F-Droid client for installing open-source apps. |
 

@@ -33,13 +33,13 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 - **[JetBrains Font](https://github.com/Mars-Wave/jetbrains-font-magisk-module)** - Installs the JetBrains Mono font systemlessly. `FOSS` `[M]`
 - **[KernelSU-iOS-Emoji](https://github.com/n4bi10p/Ios-emoji)** - Systemlessly replaces emoji font with iOS Emoji. `FOSS` `[K]`
 - **[Magisk-iOS-Emoji](https://github.com/Keinta15/Magisk-iOS-Emoji)** - Systemlessly replaces the emoji font with iOS Emoji. `FOSS` `[M]`
-- **[MakeFontsGreatAgain](https://github.com/Numbersf/MakeFontsGreatAgain)** - Replaces system fonts with configurable Unicode ranges and Google Play Services masking. `FOSS` `[M]` `[K]`
+- **[MakeFontsGreatAgain](https://github.com/Numbersf/MakeFontsGreatAgain)** - Replaces system fonts with configurable Unicode ranges and Google Play Services masking. `FOSS` `[M]` `[K]` `[LSP]`
 - **[MFFMv14](https://github.com/mistu01/MFFMv14)** - Builds flashable font modules from user-supplied fonts, with automatic fixes for lockscreen clock colons, digit-width jitter and OEM quirks. Android 15+, built from a PC or Termux. `FOSS` `[M]` `[K]` `[A]`
 - **[Nastaliq Urdu Font](https://xdaforums.com/t/module-font-nastaliq-urdu-font.4645787/)** - Adds a Nastaliq font for Urdu. `FOSS` `[M]`
 - **[Noto Unicode Fallback](https://github.com/anemia004/noto-unicode-fallback-magisk)** - Adds Noto Sans Math and Symbols 2 as fallback fonts for missing Unicode symbols. `FOSS` `[M]`
 - **[Oh My Font](https://gitlab.com/nongthaihoang/oh_my_font)** - A collection of typefaces for Android. `FOSS` `[M]`
 - **[OneUI Emoji Pack](https://github.com/aloozchips/OneUIEmojiPack)** - Systemlessly replaces the AOSP emoji pack with the OneUI emoji pack. `FOSS` `[M]` `[K]` `[A]`
-- **[Twemoji-Remastered](https://codeberg.org/Snowy/Twemoji-Remastered)** - Systemlessly replaces your phone emojis with Twemoji (Twitter Emoji). `FOSS` `[M]`
+- **[Twemoji-Remastered](https://codeberg.org/Snowy/Twemoji-Remastered)** - Replaces system emojis with Twemoji. `FOSS` `[M]`
 - **[Unicode Font Set](https://github.com/Losketch/UnicodeFontSet-magisk-module/blob/main/README.en.md)** - Installs Unicode fonts and their system configuration files. `FOSS` `[M]` `[A]`
 - **[zFont 3](https://play.google.com/store/apps/details?id=com.htetznaing.zfont2&hl=en)** - Changes fonts on supported Samsung, Xiaomi, OPPO and other Android devices. `Proprietary`
 
@@ -47,7 +47,7 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 
 - **[Hide App from Recent](https://github.com/Young-Lord/hideRecent)** - Hides selected apps from the recent tasks list. `FOSS` `[LSP]`
 - **[Multi Finger Gesture X](https://github.com/EliLei/MultiFingerGestureX)** - Adds support for gestures using three or more fingers on Android 15+. `FOSS` `[LSP]`
-- **[Ogesture](https://github.com/tanujnotes/ogesture)** - Enables gesture navigation with third-party launchers. `FOSS` `[LSP]`
+- **[Ogesture](https://github.com/tanujnotes/ogesture)** - Enables gesture navigation with third-party launchers. `FOSS`
 - **[OPlusKey](https://github.com/Xposed-Modules-Repo/io.github.lo0kie.opluskey)** - Remaps the OnePlus and OPPO side key to single-, double- and long-press actions. `Proprietary` `[LSP]`
 - **[OPPO/OnePlus side button enhancement](https://github.com/ItosEO/OplusKey)** - Runs custom shell scripts from OPPO and OnePlus side-button or alert-slider actions. `Proprietary` `[M]`
 - **[Recents](https://github.com/tymwitko/Recents)** - Launcher-agnostic "Recents" menu for Android. `FOSS`
@@ -113,10 +113,10 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 - **[Duo Status Bar](https://github.com/kvmy666/duoStatusBar)** - Turns the battery, Wi-Fi and signal icons into one smooth, Apple-style element. `FOSS` `[LSP]`
 - **[HyperDuo](https://github.com/yixing233/HyperDuo)** - Merges Wi-Fi, signal and battery icons into an iPhone-style trio glyph in the HyperOS status bar. Android 10 and newer; version 1.3 changed the package name. `FOSS` `[LSP]`
 - **[HyperLock](https://github.com/LXRylex/HyperLock)** - Adds a heart-shaped battery indicator and matching status-bar colors to HyperDuo on HyperOS. Requires HyperDuo; tested on Redmi Note 13 Pro 4G with HyperOS 3. `FOSS` `[LSP]`
+- **[HyperNavBar](https://github.com/HyperNavBar/HyperNavBar)** - Manages HyperOS navigation bar immersion rules per app, replacing the system rule file or merging rules through LSPosed. `FOSS` `[LSP]`
 - **[Lost Xposed](https://github.com/uraniam9/lost-xposed)** - Composable status bar clock, per-app display settings and notification rules that filter messages before they are posted. `FOSS` `[LSP]`
 - **[Lyricon](https://github.com/tomakino/lyricon)** - Displays customizable, time-synced lyrics in the status bar using separate lyric providers. `FOSS` `[LSP]`
 - **[LyricProvider](https://github.com/tomakino/LyricProvider/tree/master)** - Provides lyrics to Lyricon. `FOSS` `[LSP]`
-- **[MiNavBarImmerse](https://github.com/Ianzb/MiNavBarImmerse)** - Optimizes the Xiaomi NavBar immersion by replacing the NavBar configuration file of third-party applications built into Xiaomi HyperOS 2.2. `FOSS` `[LSP]`
 - **[MyColourfulGesture](https://github.com/Xposed-Modules-Repo/io.github.cq61tech.mycolourfulgesture)** - Restyles the gesture pill with custom colors, gradients, shapes and animations on Pixel, AOSP-based ROMs and One UI. `FOSS` `[LSP]`
 - **[NavTweaks](https://github.com/Magisk-Modules-Alt-Repo/HideNavBar)** - Fullscreen/Immersive Gesture Tweaks for Android 10-14. `FOSS` `[M]` `[A]`
 - **[QS Boundless Tiles](https://github.com/hxreborn/qs-boundless-tiles)** - Keeps third-party Quick Settings tiles responsive on Android 13+. `FOSS` `[LSP]`
@@ -134,7 +134,7 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 - **[HyperBackground](https://github.com/Solomonstery/HyperBackground)** - Customizes backgrounds, cards and device-info display in HyperOS 3 and 4 Settings and system apps. Android 13 and newer. `FOSS` `[LSP]`
 - **[HyperLight](https://github.com/KiminonawaResa/HyperLight#english)** - Adds highlight blur effects to the HyperOS 3 launcher, notification shade and Control Center. `FOSS` `[LSP]`
 - **[HyperOS MTZ Studio](https://github.com/GloriousApps/HyperOS-MTZ-Studio)** - MTZ theme workspace for HyperOS: import, translate, convert, compose and apply themes, with an optional root module for native MTZ import. `Proprietary`
-- **[Iconify](https://github.com/Mahmud0808/Iconify)** - Customizes system UI elements on Android 12+ Pixel and AOSP-based ROMs using root. `FOSS` `[M]` `[A]`
+- **[Iconify](https://github.com/Mahmud0808/Iconify)** - Customizes system UI elements on Android 12+ Pixel and AOSP-based ROMs using root. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[LiquidVivo](https://github.com/Sleep-jay/LiquidVivo)** - Adjusts blur, transparency and liquid glass effects across vivo OriginOS System UI. `FOSS` `[LSP]`
 - **[Lite Blur Control Center For HyperOS2](https://github.com/fakerieh/Lite-Blur-Control-Center-For-HyperOS2)** - Adds a lighter blur effect to the HyperOS 2 Control Center. `FOSS` `[M]`
 - **[Monetify](https://github.com/KaeruShi/Monetify)** - Applies dynamic colors and icon packs to supported apps on Android 12+. `FOSS` `[LSP]`

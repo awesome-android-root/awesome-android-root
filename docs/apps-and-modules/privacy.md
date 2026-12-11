@@ -48,7 +48,7 @@ Find Android privacy tools for access control, tracking protection, app isolatio
 - **[Privacy Kit](https://github.com/Xposed-Modules-Repo/com.sal.privacykit)** - Per-app Android identifier spoofing for LSPosed. `Proprietary` `[LSP]`
 - **[Privacy Kit Lite](https://github.com/Mohithash/privacy-kit-lite)** - Local-only per-app Android identifier spoofing with configurable LSPosed runtime hooks. `FOSS` `[LSP]` | [🌱](https://f-droid.org/en/packages/com.sal.privacykit.lite/)
 - **[SpoofMyDevice](https://github.com/BuSung-dev/SpoofMyDevice)** - Builds, saves and applies spoofed Android device profiles to selected apps. `FOSS` `[LSP]`
-- **[SSAID (Android ID Modifier)](https://github.com/HSSkyBoy/AndroidIDChange)** - Views, changes and backs up Android SSAIDs. `FOSS` `[LSP]`
+- **[SSAID (Android ID Modifier)](https://github.com/HSSkyBoy/AndroidIDChange)** - Views, changes and backs up Android SSAIDs. `FOSS`
 - **[Telephony Spoofer](https://github.com/BrianWalczak/TelephonySpoofer)** - Spoofs cellular information, including eSIM compatibility. `FOSS` `[LSP]`
 - **[VirtualRegion](https://github.com/Xposed-Modules-Repo/io.github.zhou6514ctrl.virtualregion)** - Feeds apps a fake location, Wi-Fi, cell tower, Bluetooth, SIM, language and timezone setup, per app or system-wide, with saved setups and recorded routes. Not permitted for use in China. `Proprietary` `[LSP]`
 - **[YumyHook](https://github.com/Xposed-Modules-Repo/com.yumito.yumyhook)** - System-level device spoofing with anti-detection: fake build properties, SIM data, identifiers and location per app. `Proprietary` `[LSP]`
@@ -73,14 +73,14 @@ Find Android privacy tools for access control, tracking protection, app isolatio
 - **[ClipBait](https://github.com/pgntgz/ClipBait)** - Intercepts clipboard reads in `system_server` and answers them with decoy text or blocks them, while the active input method's own paste still works. Android 10 to 17. `FOSS` `[LSP]`
 - **[Do Not Try Accessibility Reborn](https://github.com/zjz-Beiming/DoNotTryAccessibility-Reborn)** - Prevents blacklisted apps from seeing enabled accessibility services, with optional hiding of the installed service list and hot-reloading config. `FOSS` `[LSP]`
 - **[Doppel](https://github.com/akano12/Doppel)** - Hands apps fake device IDs, location, contacts and other data instead of blocking the request, so they keep working, and lists each call with the real and fake value. Continues XPrivacyLua. Android 8.1+. `FOSS` `[LSP]`
-- **[DuckUSB](https://github.com/Bouteillepleine/DuckUSB)** - Makes apps read USB debugging, wireless debugging and Developer Options as OFF while they stay enabled. `Proprietary` `[M]` `[K]` `[LSP]`
+- **[DuckUSB](https://github.com/Bouteillepleine/DuckUSB)** - Makes apps read USB debugging, wireless debugging and Developer Options as OFF while they stay enabled. `FOSS` `[M]` `[K]` `[LSP]`
 - **[FuseFixer](https://github.com/5ec1cff/FuseFixer)** - Hooks the MediaProvider Fuse Daemon to stop apps probing package existence through `Android/data` directory quirks (Unicode casefold tricks). `FOSS` `[LSP]`
 - **[FuseHide](https://github.com/XiaoTong6666/FuseHide)** - Hides chosen storage paths from MediaProvider on Android 12+ at runtime, and debugs/fixes `Android/data` Unicode casefold scenarios. `FOSS` `[LSP]`
-- **[Ghost Mode](https://github.com/Foxlape/GhostMode)** - Makes incoming calls unavailable while keeping mobile data active. `FOSS` `[LSP]`
+- **[Ghost Mode](https://github.com/Foxlape/GhostMode)** - Makes incoming calls unavailable while keeping mobile data active. `FOSS`
 - **[GreenDotHide](https://github.com/Dorian399/GreenDotHide)** - Hides the green dot indicating sensitive permission use. Works only on MIUI/HyperOS. `FOSS` `[LSP]`
 - **[IAmNotADeveloper](https://github.com/xfqwdsj/IAmNotADeveloper)** - Hides the status of Android developer settings from apps. `FOSS` `[LSP]`
 - **[microG Installer Revived Again](https://github.com/spacealtctrl/microg_installer_revived_again)** - Installs microG components and MapsV1 as privileged system apps. `FOSS` `[M]` `[K]`
-- **[MicroGPlus](https://bitgapps.io/extra)** - Installs microG services and other useful apps. `Proprietary` `[M]` `[K]`
+- **[MicroGPlus](https://bitgapps.io/extra)** - Installs microG services and related apps. `Proprietary` `[M]` `[K]`
 - **[MIUI Blank Pass Ultra](https://github.com/a285865818-crypto/miui-blank-pass-ultra)** - Returns empty data for selected app permissions while reporting them as granted; some access paths remain unblocked. `Proprietary` `[LSP]`
 - **[Oplus16 Hide Zoom Window](https://github.com/jhl337/Oplus16_HideZoomWindow)** - Hides small windows from screenshots and screen recordings (designed for ColorOS 16). `FOSS` `[LSP]`
 - **[PrivacyFlip](https://github.com/dorumrr/privacyflip)** - Automatically disables/enables Wi-Fi, Bluetooth, mobile data, location services, NFC, and even camera/microphone sensors based on lock/unlock state. `FOSS` | [🌱](https://f-droid.org/packages/io.github.dorumrr.privacyflip/)

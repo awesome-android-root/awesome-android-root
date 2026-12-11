@@ -33,7 +33,7 @@ Find Android ad blockers, DNS filters and hosts-file tools, including apps and r
 - **[AdGuard](https://adguard.com/en/adguard-android/overview.html)** - Blocks ads and trackers on Android. `Proprietary`
 - **[Ads Kill](https://github.com/Shuoh118/Ads-kill)** - Removes splash screens and in-app ads in scoped Android apps by hooking common ad SDKs and ad views. `FOSS` `[LSP]`
 - **[BlockAds](https://github.com/pass-with-high-score/blockads-android)** - System‑wide ad, tracker, & malware filtering, custom blocklists, per‑app controls etc. `FOSS` | [🌱](https://f-droid.org/packages/app.pwhs.blockads)
-- **[BlockAds Module](https://github.com/pantsufan/BlockAds)** - Blocks ads in Android apps using hosts files. `FOSS` `[M]` `[K]`
+- **[BlockAds Module](https://github.com/pantsufan/BlockAds)** - Blocks ads in Android apps using hosts files. `FOSS` `[M]`
 - **[Blokada](https://blokada.org/)** - Blocks ads using a local VPN. `Proprietary`
 - **[Cubic-AdBlock](https://github.com/Vaz15k/Cubic-AdBlock)** - Blocks ads using a hosts file. `FOSS` `[M]`
 - **[Discover Ads Filter](https://github.com/hxreborn/discover-ads-filter)** - Hides sponsored cards and ads from the Google Discover feed in the Pixel Launcher -1 screen and inside the Google app itself. `FOSS` `[LSP]`
