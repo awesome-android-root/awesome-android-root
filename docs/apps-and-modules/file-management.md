@@ -50,6 +50,7 @@ Find Android file managers, storage tools and partition utilities, including opt
 - **[MP Manager](https://github.com/AbdurazaaqMohammed/MP-Manager)** - Dual-pane Android file manager focused on APK files. `FOSS`
 - **[MT Manager](https://mt2.cn/)** - Manages files and provides reverse-engineering tools on Android. `Proprietary`
 - **[NoStorageRestrict](https://github.com/Xposed-Modules-Repo/com.github.dan.nostoragerestrict)** - Removes the restriction when selecting folders (Sdcard, Download, data and obb) through the file manager on Android 11 and higher. `FOSS`
+- **[OpenManager](https://github.com/uamo11/OpenManager)** - Dual-pane Android file manager with root and Shizuku support, APK/DEX/Smali and HEX editors, built-in terminal with syscall/script auditing, encrypted vault, and FTP/SFTP/SMB/WebDAV clients. `FOSS`
 - **[Ordo](https://github.com/BEKO2210/ordo)** - Manages files, adds music and video players, an encrypted vault and on-device AI file commands. `FOSS` | [▶️](https://play.google.com/store/apps/details?id=com.beko2210.ordo)
 - **[Remember My Sort](https://github.com/hxreborn/remember-my-sort)** - Forces the native Android file picker to remember your sorting preferences. `FOSS` `[LSP]` | [🌱](https://apt.izzysoft.de/packages/eu.hxreborn.remembermysort)
 - **[Root Explorer](https://play.google.com/store/apps/details?id=com.speedsoftware.rootexplorer)** - File manager with root access. `Proprietary`
