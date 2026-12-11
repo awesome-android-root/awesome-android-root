@@ -112,7 +112,7 @@ Exploits such as **DirtyFrag (CVE-2026-43284)** and **GhostLock (CVE-2026-43499)
 - **[⭐ MMRL](https://github.com/MMRLApp/MMRL)** - Manages module repositories. `FOSS` `[M]` `[K]` `[A]` | [▶️](https://play.google.com/store/apps/details?id=com.dergoogler.mmrl)
 - **[AROMA-Next-Installer](https://github.com/Miustone/AROMA-Next-Installer)** - Provides a touch installer and file manager for custom recovery, with templates for root modules. `FOSS`
 - **[KPatch Next Module](https://github.com/KernelSU-Next/KPatch-Next-Module)** - Standalone implementation of KPM (KernelSU Patch Module) support for Magisk/KernelSU with WebUI. `FOSS` `[M]` `[K]` `[A]`
-- **[LSP Store](https://github.com/Xposed-Modules-Repo/io.github.tophtab.lspstore)** - Updater and browser for LSPosed modules. `Proprietary` `[LSP]`
+- **[LSP Store](https://github.com/tophtab/lsp-store)** - Updater and browser for LSPosed modules. `FOSS` `[LSP]`
 - **[Magisk Manager for Recovery Mode](https://github.com/Rikj000/Magisk-Manager-for-Recovery-Mode)** - Manages Magisk modules from a custom recovery terminal. `FOSS` `[M]`
 - **[Modules Manager](https://github.com/rushiranpise/lsposed-modules-manager)** - Finds, installs and updates Xposed/LSPosed modules. Declares itself as a self-scoped module for updates but does not hook apps. `FOSS` `[LSP]`
 - **[ScopeView](https://github.com/Xposed-Modules-Repo/io.github.zhongjitianqianguai.scopeview)** - Shows which LSPosed modules target an app and updates installed modules individually or in batch. `Proprietary` `[LSP]`

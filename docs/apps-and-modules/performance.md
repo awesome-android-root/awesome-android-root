@@ -64,7 +64,7 @@ Browse tools for CPU and GPU tuning, kernels, memory, battery, charging and proc
 - **[Kernel Flasher](https://github.com/fatalcoder524/KernelFlasher)** - Flashes AK3 files and backs up and restores kernels. `FOSS`
 - **[KernelSU Tuner](https://github.com/ylh440104/KernelSU-Tuner/blob/main/README.en.md)** - Tunes kernel parameters on rooted Android and keeps track of what it changed. `FOSS` `[M]` `[K]`
 - **[KonaBess Next](https://github.com/KonaBess-Next/KonaBess-Next)** - Overclocks or undervolts GPUs on rooted Snapdragon devices with configurable voltage steps. `FOSS`
-- **[Minimal Kernel Manager](https://github.com/zenithblue-oss/mkm)** - Kernel management and monitoring app with a real-time performance overlay. `FOSS` | [🌱](https://f-droid.org/packages/com.ivarna.fluxlinux/)
+- **[Minimal Kernel Manager](https://github.com/zenithblue-oss/mkm)** - Kernel management and monitoring app with a real-time performance overlay. `FOSS` | [🌱](https://f-droid.org/packages/com.ivarna.mkm/)
 - **[PerfMTK](https://github.com/JUANIMAN/PerfMTK)** - Applies performance and power-efficiency optimizations on MediaTek devices with Mali GPUs. `FOSS` `[M]` `[A]`
 - **[Rv Kernel Manager](https://github.com/Rve27/RvKernel-Manager)** - Monitors device status and adjusts supported CPU, GPU and kernel settings. `FOSS` | [🌱](https://apt.izzysoft.de/fdroid/index/apk/com.rve.rvkernelmanager)
 - **[Zuan Kernel Manager](https://github.com/ZUANVFX01/ZKM/)** - Monitors and tunes kernel and system settings on rooted Android devices. `FOSS`
