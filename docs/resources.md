@@ -131,9 +131,9 @@ Check the [Magisk release notes](https://github.com/topjohnwu/Magisk/releases) f
 
 | Tool | Purpose | Compatibility | Source |
 |:-----|:--------|:--------------|:-------|
-| **Magisk Built-in Zygisk** | Default Zygisk in Magisk | Magisk 24+ | Built into [Magisk](https://github.com/topjohnwu/Magisk) |
-| **ZygiskNext** | Standalone Zygisk; closed source since v4-0.9.2 | Magisk, KernelSU, APatch | [GitHub](https://github.com/Dr-TSNG/ZygiskNext) |
-| **ReZygisk** | Transparent, open-source Zygisk fork | Magisk, KernelSU, APatch | [GitHub](https://github.com/PerformanC/ReZygisk) |
+| **Magisk Built-in Zygisk** | Default Zygisk in Magisk | Magisk | Built into [Magisk](https://github.com/topjohnwu/Magisk) |
+| **ZygiskNext** | Standalone Zygisk; closed source | Magisk, KernelSU | [GitHub](https://github.com/Dr-TSNG/ZygiskNext) |
+| **ReZygisk** | Open-source Zygisk fork written in C | Magisk, KernelSU, APatch | [GitHub](https://github.com/PerformanC/ReZygisk) |
 | **NeoZygisk** | Open-source Zygisk based on ptrace injection | Magisk, KernelSU, APatch | [GitHub](https://github.com/JingMatrix/NeoZygisk) |
 
 > [!TIP]

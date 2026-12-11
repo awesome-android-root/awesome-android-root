@@ -26,7 +26,7 @@ Find Android file managers, storage tools and partition utilities, including opt
 
 - **[⭐ SD Maid 2/SE](https://github.com/d4rken-org/sdmaid-se)** - Removes orphaned app data, caches and duplicate files, with scheduled maintenance and root or ADB support. `FOSS` | [🌱](https://f-droid.org/en/packages/eu.darken.sdmse/) | [▶️](https://play.google.com/store/apps/details?id=eu.darken.sdmse)
 - **[Cache Cleaner Widget](https://gitlab.com/Zinaro/CacheCleanerWidget)** - Clears app caches in one tap using root. `FOSS` | [🌱](https://f-droid.org/packages/com.zinaro.cachecleanerwidget/)
-- **[Cleaner Royall](https://github.com/araafroyall/Cleaner-Royall)** - Cleans files on Android devices. `Proprietary` `[LSP]`
+- **[Cleaner Royall](https://github.com/araafroyall/Cleaner-Royall)** - Cleans caches and junk files with root, with optional LSPosed automation. `Proprietary` `[LSP]`
 - **[ClearBox](https://github.com/FLYCOM-E/ClearBox)** - Cleans caches and files using configurable rules, including scheduled cleanup. `FOSS` `[M]` `[K]` `[A]`
 - **[CZero](https://github.com/Xocio/CZero)** - Cleans the cache of frequently used apps, and adds background suppression, empty-folder cleanup, and F2FS garbage collection. `FOSS` `[M]` `[K]` `[A]`
 
@@ -40,14 +40,14 @@ Find Android file managers, storage tools and partition utilities, including opt
 
 ## File Managers
 
-- **[⭐ MiXplorer](https://mixplorer.com/)** - Feature-rich file manager. `Proprietary`
+- **[⭐ MiXplorer](https://mixplorer.com/)** - File manager with full root access. `Proprietary`
 - **[AnExplorer](https://github.com/1hakr/AnExplorer)** - Browses and manages files on Android phones, tablets and TVs. `FOSS` | [▶️](https://play.google.com/store/apps/details?id=dev.dworks.apps.anexplorer)
 - **[Banners File Explorer (BFE)](https://github.com/The412Banner/BFE)** - Manages files in dual panes with archive and installer extraction, APK tools, network storage and optional root access. `FOSS`
 - **[File Manager](https://play.google.com/store/apps/details?id=com.alphainventor.filemanager&hl=en)** - Browses and manages files on Android devices. `Proprietary`
 - **[File Manager - File Browser](https://play.google.com/store/apps/details?id=com.alc.filemanager)** - Browses, searches, copies, moves and renames files. `Proprietary`
 - **[Fossify File Manager](https://github.com/FossifyOrg/File-Manager)** - Manages, searches, compresses and transfers files on Android. `FOSS` | [🌱](https://f-droid.org/packages/org.fossify.filemanager/) | [▶️](https://play.google.com/store/apps/details?id=org.fossify.filemanager)
 - **[Material Files](https://github.com/zhanghai/MaterialFiles)** - Manages files with optional root access. `FOSS` | [🌱](https://f-droid.org/packages/me.zhanghai.android.files)| [▶️](https://play.google.com/store/apps/details?id=me.zhanghai.android.files)
-- **[MP Manager](https://github.com/AbdurazaaqMohammed/MP-Manager)** - Dual pane Android file manager with focus on APKs. `FOSS`
+- **[MP Manager](https://github.com/AbdurazaaqMohammed/MP-Manager)** - Dual-pane Android file manager focused on APK files. `FOSS`
 - **[MT Manager](https://mt2.cn/)** - Manages files and provides reverse-engineering tools on Android. `Proprietary`
 - **[NoStorageRestrict](https://github.com/Xposed-Modules-Repo/com.github.dan.nostoragerestrict)** - Removes the restriction when selecting folders (Sdcard, Download, data and obb) through the file manager on Android 11 and higher. `FOSS`
 - **[OpenManager](https://github.com/uamo11/OpenManager)** - Dual-pane Android file manager with root and Shizuku support, APK/DEX/Smali and HEX editors, built-in terminal with syscall/script auditing, encrypted vault, and FTP/SFTP/SMB/WebDAV clients. `FOSS`
@@ -58,5 +58,5 @@ Find Android file managers, storage tools and partition utilities, including opt
 - **[Solid Explorer](https://play.google.com/store/apps/details?id=pl.solidexplorer2)** - Manages files with root support. `Proprietary`
 - **[Sortify](https://github.com/xCaptaiN09/Sortify)** - Automatically organizes files in your Download folder. `FOSS` `[M]` `[K]`
 - **[Total Commander](https://play.google.com/store/apps/details?id=com.ghisler.android.TotalCommander)** - Manages files and archives on Android; see the [support forum](https://www.ghisler.ch/board/viewforum.php?f=22). `Proprietary`
-- **[Ultimate File Manager Pro](https://github.com/Kilowatch/ultimate-file-manager-pro)** - Dual-Pane File Manager for Android Mobile, Android TV, and Windows PC. `FOSS`
+- **[Ultimate File Manager Pro](https://github.com/Kilowatch/ultimate-file-manager-pro)** - Dual-pane file manager for Android, Android TV, Windows and Linux. `FOSS`
 - **[ZArchiver](https://play.google.com/store/apps/details?id=ru.zdevs.zarchiver)** - Creates and manages archives, including app backup archives. `Proprietary`

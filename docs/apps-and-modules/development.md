@@ -24,9 +24,9 @@ Browse Android terminals, ADB and debugging tools, developer utilities, Linux en
 - **[ADB Root](https://github.com/evdenis/adb_root)** - Runs the adbd daemon as root and skips USB authentication. `FOSS` `[M]`
 - **[ADBLive](https://github.com/pangziqiang/adblive)** - Keeps wireless ADB alive on port 5555 with an LSPosed hook that blocks the system from disabling it or killing adbd, plus an optional KernelSU or Magisk watchdog that restores it every 10 seconds. `FOSS` `[LSP]`
 - **[altdb](https://github.com/Dr-TSNG/altdb)** - Runs a separate wireless ADB server over the local network with six-digit TLS pairing and a WebUI, leaving the system adbd and its authorizations untouched. Android 11+ arm64. `FOSS` `[K]`
-- **[Android-ADB-over-WiFi](https://github.com/warren-bank/Android-ADB-over-WiFi)** - Toggles a rooted device's Android Debug Bridge daemon (adbd) between USB and WiFi mode. `FOSS` `[LSP]`
+- **[Android-ADB-over-WiFi](https://github.com/warren-bank/Android-ADB-over-WiFi)** - Toggles a rooted device's Android Debug Bridge daemon (adbd) between USB and WiFi mode. `FOSS`
 - **[Auto USB MTP](https://github.com/Shuoh118/Auto-USB-MTP)** - Hooks UsbDeviceManager and AdbService in the system framework on Android 12+ to automatically switch USB connections to MTP mode when a cable is plugged in. `Proprietary` `[LSP]`
-- **[Debug Assistant](https://github.com/ThePedroo/DebugAssistant)** - Captures logcat logs across three boots. `FOSS` `[M]` `[A]`
+- **[Debug Assistant](https://github.com/ThePedroo/DebugAssistant)** - Captures logcat logs across three boots. `FOSS` `[M]` `[K]` `[A]`
 - **[Enable MIUI ADB](https://github.com/Ylarod/enable-miui-adb)** - Enables adb install on MIUI/HyperOS without Xiaomi account login or SIM verification via a one-shot KernelSU/Magisk script. `FOSS` `[M]` `[K]` `[A]`
 - **[Hotspot Wireless Debugging](https://github.com/droserasprout/io.drsr.hotspotadb)** - Enables wireless debugging over a Wi-Fi hotspot. `FOSS` `[LSP]`
 - **[ira](https://github.com/KodateMitsuru/ira)** - Serves ADB over USB through a private FunctionFS daemon on KernelSU with ZygiskNext. `FOSS` `[K]`
@@ -70,7 +70,7 @@ Browse Android terminals, ADB and debugging tools, developer utilities, Linux en
 The official Shizuku app sees infrequent releases, and community trackers report it breaks on the newest Android versions. These forks keep the Shizuku API, so compatible apps work with them unchanged. Forks share the official package name (except Shizako), so uninstall the current Shizuku before installing one. See the [awesome-shizuku catalog](https://github.com/timschneeb/awesome-shizuku) for the full ecosystem.
 
 - **[⭐ Porter](https://github.com/d4rken-org/porter)** - Minimal maintained fork by the SD Maid developer that gives apps ADB access through the Shizuku APIs, with optional root and a compatibility companion for Shizuku-only apps. `FOSS`
-- **[Fork Shizuku](https://github.com/symbuzzer/fork-Shizuku)** - Easy-to-use variant of thedjchi's fork with watchdog auto-restart, TCP mode and stealth mode. `FOSS`
+- **[Fork Shizuku](https://github.com/symbuzzer/fork-Shizuku)** - Fork of thedjchi's Shizuku with watchdog auto-restart, TCP mode and stealth mode. `FOSS`
 - **[Nightzuku](https://github.com/kerneldroid/Nightzuku)** - Fork with a Material 3 Expressive UI and current Android SDK updates. `FOSS`
 - **[shevery](https://github.com/HmnDev-Tech/shevery)** - Material 3 fork with autostart, TCP mode, Dhizuku, module support and a built-in terminal. `FOSS`
 - **[Shizako](https://github.com/cr1437/Shizako)** - Drop-in replacement that ships a distinct package name, since upstream's license forbids forks from using the stock application ID. `FOSS`
@@ -90,13 +90,13 @@ Frida allows you to inject your own scripts into black box processes, enabling y
 - **[Jezail](https://github.com/zahidaz/jezail)** - On-device pentesting toolkit that exposes a REST API and web interface for device control, app management, Frida, ADB and logcat on a rooted phone. `FOSS`
 - **[MagiskFrida](https://github.com/ViRb3/magisk-frida)** - Lets you run frida-server on boot with multiple root solutions. `FOSS` `[M]` `[K]` `[A]`
 - **[MagiskHluda](https://github.com/Exo1i/MagiskHluda)** - Starts a Florida-based, less detectable frida-server on boot, with a web UI to start, stop and configure it. `Proprietary` `[M]` `[K]` `[A]`
-- **[ReShift](https://github.com/fzer0x/ReShift)** - On-device Frida and Zygisk dynamic analysis suite with script repository management, memory inspection, an IL2CPP Unity dumper, local or cloud LLM script assistance and anti-detection stealth controls. `FOSS` `[M]` `[K]` `[A]`
+- **[ReShift](https://github.com/fzer0x/ReShift)** - On-device Frida and Zygisk dynamic analysis suite with script repository management, memory inspection, an IL2CPP Unity dumper, local or cloud LLM script assistance and anti-detection stealth controls. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[Undetected Frida](https://github.com/zer0def/undetected-frida)** - Frida builds with community anti-detection patches applied, also shipped as Magisk/KernelSU modules. `FOSS` `[M]` `[K]`
 
 
 ## Hardware & Sensors
 
-- **[GyroHook Project](https://github.com/AFan4724/GyroHook)** - Modifies Android gyroscope sensor data. `FOSS` `[M]`
+- **[GyroHook Project](https://github.com/AFan4724/GyroHook)** - Modifies Android gyroscope sensor data. `FOSS` `[LSP]`
 - **[HID Gadget Module](https://github.com/kelexine/hid-gadget-module)** - Enables USB Human Interface Device emulation. `FOSS` `[M]`
 - **[Input Leaf](https://github.com/anasvhora284/input-leaf)** - Android client for Input Leap and compatible Deskflow setups that shares a PC's keyboard and mouse with a phone or tablet over Wi-Fi/LAN. Android 8.0+, no root required. `FOSS`
 - **[Lifeline](https://github.com/techbysakh963/Lifeline)** - Repairs a broken PC over a USB cable with your own AI (Claude, ChatGPT, Gemini or an API key): SSH through USB tethering, the phone as a USB keyboard that sees the screen through its camera (BIOS, GRUB), or booting the PC from ISOs stored on the phone. Every change on the PC needs your approval; keyboard and boot modes need USB HID / mass-storage gadget support in the kernel. `FOSS`

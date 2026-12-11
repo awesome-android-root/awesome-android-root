@@ -64,7 +64,7 @@ Browse tools for CPU and GPU tuning, kernels, memory, battery, charging and proc
 - **[Kernel Flasher](https://github.com/fatalcoder524/KernelFlasher)** - Flashes AK3 files and backs up and restores kernels. `FOSS`
 - **[KernelSU Tuner](https://github.com/ylh440104/KernelSU-Tuner/blob/main/README.en.md)** - Tunes kernel parameters on rooted Android and keeps track of what it changed. `FOSS` `[M]` `[K]`
 - **[KonaBess Next](https://github.com/KonaBess-Next/KonaBess-Next)** - Overclocks or undervolts GPUs on rooted Snapdragon devices with configurable voltage steps. `FOSS`
-- **[Minimal Kernel Manager](https://github.com/zenithblue-oss/mkm)** - Android kernel management and system monitoring application. `FOSS` | [🌱](https://f-droid.org/packages/com.ivarna.fluxlinux/)
+- **[Minimal Kernel Manager](https://github.com/zenithblue-oss/mkm)** - Kernel management and monitoring app with a real-time performance overlay. `FOSS` | [🌱](https://f-droid.org/packages/com.ivarna.mkm/)
 - **[PerfMTK](https://github.com/JUANIMAN/PerfMTK)** - Applies performance and power-efficiency optimizations on MediaTek devices with Mali GPUs. `FOSS` `[M]` `[A]`
 - **[Rv Kernel Manager](https://github.com/Rve27/RvKernel-Manager)** - Monitors device status and adjusts supported CPU, GPU and kernel settings. `FOSS` | [🌱](https://apt.izzysoft.de/fdroid/index/apk/com.rve.rvkernelmanager)
 - **[Zuan Kernel Manager](https://github.com/ZUANVFX01/ZKM/)** - Monitors and tunes kernel and system settings on rooted Android devices. `FOSS`
@@ -85,15 +85,15 @@ Browse tools for CPU and GPU tuning, kernels, memory, battery, charging and proc
 - **[AZenith](https://github.com/Liliya2727/AZenith)** - Applies selectable performance profiles and tracks game frame times with an in-game overlay. `FOSS` `[M]` `[K]`
 - **[COPG](https://github.com/AlirezaParsi/COPG)** - Spoofs device properties for selected apps and games, with performance controls and a WebUI. `FOSS` `[M]` `[A]`
 - **[Dynamic System Tweaks Magisk Module](https://github.com/PS2ClassicsVault/Dynamic-System-Tweaks-Magisk-Module)** - Applies system performance tweaks on supported ARM devices running Android 10+. `FOSS` `[M]`
-- **[FDE.AI](https://github.com/feravolt/FDE.AI-docs)** - Applies performance optimizations to Android devices. `Proprietary` `[LSP]`
-- **[Hydrostellaire](https://github.com/AestasBritannia/Hydro-Br-leur)** - A magisk module for devices running on Dimensity flagship platforms and OnePlus, Realme devices. `FOSS` `[M]`
+- **[FDE.AI](https://github.com/feravolt/FDE.AI-docs)** - Systemless optimizer that tunes OS and kernel parameters, with root and Shizuku modes. `Proprietary`
+- **[Hydrostellaire](https://github.com/AestasBritannia/Hydro-Br-leur)** - Magisk module with performance, renderer, speaker and game optimizations for OnePlus, Realme and Oppo devices. `FOSS` `[M]`
 - **[IA Optimizer](https://github.com/TeyZen18/IA_Optimizer)** - Adaptive performance and battery optimizer with a std-only Rust daemon and a Kotlin companion app. Eco/Balanced/Performance profiles, live telemetry, an in-game panel and charging controls; kernel writes are verified by read-back with automatic rollback. `FOSS` `[M]` `[K]` `[A]`
 - **[MaxManager](https://github.com/nader295/MaxManager)** - Monitors and adjusts CPU, GPU, RAM, zRAM and thermal settings. `Proprietary` `[M]` `[K]`
 - **[PerfCat](https://github.com/system32crowdstrikewin11/PerfCat-OSS)** - Monitors FPS and hardware stats and tunes CPU, GPU, memory and charging via ADB, Shizuku or root. `FOSS`
 - **[Ruby Ultra Tune](https://github.com/official-Arvind/ruby-ultra-tune)** - Zero-daemon 120Hz scheduler, PowerHAL, VM/F2FS, and thermal tuning module with a WebUI for Xiaomi Redmi Note 12 Pro 5G (MT6877). `FOSS` `[M]` `[K]` `[A]`
 - **[Scene](https://omarea.com/#/)** - Tunes CPU and GPU behavior and monitors performance, battery and apps from a root system toolkit. ROOT mode needs a paid license after a 15-day trial. `Proprietary`
 - **[SpeedCool](https://github.com/Llucs/SpeedCool-Magisk-Module)** - Adjusts performance and thermal settings. `Proprietary` `[M]`
-- **[Stellar Tweaks](https://github.com/kanaodnd/Stellar-Tweaks)** - Adjusts scheduling to balance device performance and efficiency. `Proprietary` `[M]` `[K]` `[A]`
+- **[Stellar Tweaks](https://github.com/kanaodnd/Stellar-Tweaks)** - Adjusts scheduling to balance device performance and efficiency. `FOSS` `[M]` `[K]` `[A]`
 - **[TNF Tweaker](https://github.com/topnotchfreaks/tnf_tweaker)** - Tweaks devices running the TopNotchFreaks and Zephyr kernels. `FOSS` `[K]`
 
 ## Task & Process Management
@@ -107,7 +107,7 @@ Browse tools for CPU and GPU tuning, kernels, memory, battery, charging and proc
 - **[Operator](https://github.com/by-architect/Operator)** - Monitors and terminates Android processes. `FOSS` | [🌱](https://apt.izzysoft.de/fdroid/index/apk/com.byarchitect.operator)
 - **[ProcessKeepAlive](https://github.com/Xposed-Modules-Repo/io.github.guys222.processkeepalive)** - Prevents selected apps from being killed in the background by hooking the system framework on AOSP and LineageOS. `Proprietary` `[LSP]`
 - **[Service Keeper](https://github.com/sklndev/Service-Keeper)** - Monitors background services, accessibility services and notification listeners, restarting or re-enabling them when the system kills them, with per-service intervals, boot persistence and an audit log. Uses Shizuku for privileged access. `FOSS`
-- **[Shappky](https://github.com/YasserNull/shappky)** - Stops background apps using root or Shizuku permissions. `FOSS` `[M]`
-- **[TaskManager](https://github.com/RohitKushvaha01/TaskManager)** - Task Manager inspired from gnome system monitor for android.Must read [F-Droid inclusion](https://github.com/RohitKushvaha01/TaskManager/issues/24) `FOSS` | [▶️](https://play.google.com/store/apps/details?id=com.rk.taskmanager)
+- **[Shappky](https://github.com/YasserNull/shappky)** - Stops background apps using root or Shizuku permissions. `FOSS`
+- **[TaskManager](https://github.com/RohitKushvaha01/TaskManager)** - Monitors CPU, RAM and processes and kills apps or Linux processes with Shizuku or root. Must read [F-Droid inclusion](https://github.com/RohitKushvaha01/TaskManager/issues/24) `FOSS` | [▶️](https://play.google.com/store/apps/details?id=com.rk.taskmanager)
 - **[Time Stop](https://github.com/TACPR/com.liuml.apptimelimiter)** - Per-app usage limits finer than system screen time: daily and group quotas, session plans, schedules, PIN protection, cooldowns and in-window blocking panels. Uses LSPosed when a hook is active, otherwise accessibility plus usage access, with optional root or Shizuku force-stop. Android 8.1+. `FOSS` `[LSP]`
 - **[XMillet](https://github.com/univers629/XMillet)** - Controls and monitors per-app freezing and power policies on Xiaomi HyperOS. `FOSS` `[LSP]`

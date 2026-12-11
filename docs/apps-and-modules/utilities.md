@@ -41,8 +41,8 @@ Browse Android utilities for file transfer, power controls, sharing, communicati
 - **[SvcHub](https://github.com/LimpidMo/SvcHub)** - Keeps Termux and binary services running and aggregates their WebUIs. `FOSS` `[M]` `[K]` `[A]`
 - **[SwitchAI - Switch AI Digital Assistant](https://github.com/WSTxda/SwitchAI)** - Selects and launches installed digital assistants. `FOSS`
 - **[System Tools Android](https://play.google.com/store/apps/details?id=com.redhome.sta)** - A system utility suite with many small tools for finer system work, including root utilities. `Proprietary`
-- **[UotanToolbox NT](https://github.com/Uotan-Dev/UotanToolboxNT)** - A modern toolbox for Android power users and geeks. `FOSS`
-- **[XposedModulets](https://github.com/binarynoise/XposedModulets)** - Provides a collection of small Xposed modules. `FOSS` `[LSP]`
+- **[UotanToolbox NT](https://github.com/Uotan-Dev/UotanToolboxNT)** - Android and OpenHarmony toolbox. `FOSS`
+- **[XposedModulets](https://github.com/binarynoise/XposedModulets)** - Collection of small Xposed modules. `FOSS` `[LSP]`
 - **[Zygisk Sui](https://github.com/XiaoTong6666/Sui)** - Provides Shizuku-compatible privileged Android APIs and services through Zygisk; requires root. `FOSS` `[M]` `[K]` `[A]`
 
 > [!TIP]

@@ -43,7 +43,7 @@ Browse Android audio apps and modules for system-wide processing, audio controls
 
 - **[⭐ ViPERFX_RE](https://github.com/likelikeslike/ViPERFX_RE)** - Applies ViPER audio effects through reimplemented DSP modules for supported Android audio interfaces. `FOSS` `[M]` `[K]` `[A]`
 - **[Audio Modification Library Ryuki Mod](https://github.com/reiryuki/Audio-Modification-Library-Ryuki-Mod-Magisk-Module)** - Enables supported audio mods to share the same needed files, such as audio_effects. `FOSS` `[M]` `[A]`
-- **[Equalizer314](https://github.com/bearinmindcat/Equalizer314)** - System-wide EQ with multiband compression, limiter, and audio-visual feedback. `FOSS` `[M]`
+- **[Equalizer314](https://github.com/bearinmindcat/Equalizer314)** - System-wide EQ with multiband compression, limiter, and audio-visual feedback. `FOSS`
 - **[LightningDSP](https://github.com/zahahah/LightningDSP)** - Applies system-wide audio effects with EQ, convolution and per-app volume control through a root module and app. KernelSU needs a mounting metamodule. `FOSS` `[M]` `[K]`
 - **[NLSound](https://github.com/Briclyaz/NLSound)** - Adjusts audio and microphone settings on Snapdragon devices. `FOSS` `[M]` `[A]`
 - **[ViPER4Android FX Redesign](https://github.com/WSTxda/ViperFX-RE-Releases)** - Provides audio effects including equalizer and bass settings. `Proprietary` `[M]` `[A]`

@@ -71,7 +71,6 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 - **[Play Store Adblock](https://github.com/hxreborn/playstore-adblock)** - Removes sponsored listings and ads from the Google Play Store. `FOSS` `[LSP]`
 - **[Pulp](https://github.com/Xposed-Modules-Repo/io.github.mianxyz.fanqiecustomizer)** - Customizes the Fanqie Novel interface and blocks reader ads and promotions. `Proprietary` `[LSP]`
 - **[PureNGA](https://github.com/chr233/PureNGA)** - Removes ads and sponsored content from the NGA forum app, with LSPatch support. `FOSS` `[LSP]`
-- **[Rboard Theme Manager](https://github.com/DerTyp7214/RboardThemeManagerV3)** - Manages Gboard themes and sound settings. `FOSS` `[LSP]`
 - **[ReelsBlock](https://github.com/Xposed-Modules-Repo/io.github.sfsakhawat999.reelsblock)** - Stops endless short-video scrolling: swiping to the next Short, Sample or Reel does nothing in YouTube, YouTube Music, Instagram and Facebook, and Shorts links are blocked in Chromium browsers, 1DM and Firefox. `FOSS` `[LSP]`
 - **[ReVanced Xposed Spotify](https://github.com/TheWinner02/ReVancedXposed_Spotify)** - Adds Spotify UI themes and a module menu through LSPosed. Root required; server checks since January 2026 break ad blocking and downloads. `FOSS` `[LSP]`
 - **[Spicy EX](https://github.com/amarinne/spicy-ex)** - Adds Spicy lyrics, translation and interface tweaks to Spotify. `FOSS` `[LSP]`
@@ -81,7 +80,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 - **[Xposed Translate Text](https://github.com/tianci-sh/XPTranslateText)** - Translates app text using on-device ML Kit, Gemini or Google APIs. `FOSS` `[LSP]`
 - **[XposedPhotosFix](https://github.com/RevealedSoulEven/XposedPhotosFIX)** - Prevents Google Photos app from merging all folders into Camera and creates separate albums for each folder, useful for backups. `FOSS` `[LSP]`
 - **[Yandex Maps Patcher](https://github.com/Xposed-Modules-Repo/ru.bluecat.yandexmapspatcher)** - Hides ads and intrusive services in the Yandex Maps app. `Proprietary` `[LSP]`
-- **[Yandex Music Downloader](https://github.com/errorman-awful/YMDownloaderXposed)** - Downloads tracks from Yandex Music. `Proprietary` `[LSP]`
+- **[Yandex Music Downloader](https://github.com/errorman-awful/YMDownloaderXposed)** - Downloads tracks from Yandex Music. `FOSS` `[LSP]`
 - **[YouTube Hide Ads](https://github.com/MrxSiN/YouTubeHideAds)** - Removes video, feed, search and Shorts ads from the official YouTube app, skips sponsor segments reported to SponsorBlock, and adds fullscreen brightness and volume swipes. `FOSS` `[LSP]`
 
 ## Browser Mods
@@ -110,14 +109,14 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 
 ### Discord
 
-- **[Kettu](https://github.com/C0C0B01/KettuXposed)** - A Discord mobile app client modification continuing Bunny's mission. `FOSS` `[LSP]`
 - **[Revenge](https://github.com/revenge-mod/revenge-bundle-next)** - Modifies the Discord Android client. Upstream is discontinued and archived. `FOSS`
 - **[RevengeXposed](https://github.com/revenge-mod/revenge-xposed)** - Bootstraps the Revenge bundle inside the Discord Android process and bridges its plugin system to the platform. Provides a root installation method for Revenge. `FOSS` `[LSP]`
+- **[Valenced](https://github.com/Valenced)** - Discord client modification with plugins, themes and experiments. `FOSS` `[LSP]`
 
 ### Facebook
 
 - **[Chat Head Enabler](https://github.com/NeonOrbit/ChatHeadEnabler)** - Lets you choose between chat head and bubble in Facebook Messenger. `FOSS` `[LSP]`
-- **[Facebook App Ads Remover](https://github.com/Xposed-Modules-Repo/tn.loukious.facebookappadsremover)** - Removes ads from Facebook app. `FOSS` `[LSP]`
+- **[Facebook App Ads Remover](https://github.com/Xposed-Modules-Repo/tn.loukious.facebookappadsremover)** - Removes ads from the Facebook app. `FOSS` `[LSP]`
 - **[MSGhost](https://github.com/KabilDja/MSGhost)** - Hides Messenger seen and typing indicators and story views, and logs unsent messages. `FOSS` `[LSP]`
 
 ### Line
@@ -172,10 +171,10 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 ### WeChat
 
 - **[Inkhide](https://github.com/Xposed-Modules-Repo/com.lu.wxmask272)** - Hides selected contacts throughout WeChat. `Proprietary` `[LSP]`
-- **[NewMiko](https://modules.lsposed.org/module/im.mingxi.miko/)** - Various tweaks related to  WeChat app. `Proprietary` `[LSP]`
-- **[WeChat Auxiliary](https://github.com/HdShare/WAuxiliary_Public)** - Various tweaks for WeChat. `Proprietary` `[LSP]`
+- **[NewMiko](https://github.com/Xposed-Modules-Repo/im.mingxi.miko)** - WeChat client tweaks including anti-recall, auto-reply and bubble customization. `Proprietary` `[LSP]`
+- **[WeChat Auxiliary](https://github.com/HdShare/WAuxiliary_Public)** - WeChat client tweaks and customization. `Proprietary` `[LSP]`
 - **[WeChatTablet](https://github.com/Xposed-Modules-Repo/top.hookvip.wxtablet)** - Enables the tablet interface and features in the WeChat mobile app. `Proprietary` `[LSP]`
-- **[Wren](https://github.com/Xposed-Modules-Repo/top.haif.xposed)** - Adds various chat and media tweaks to WeChat. `Proprietary` `[LSP]`
+- **[Wren](https://github.com/Xposed-Modules-Repo/top.haif.xposed)** - WeChat feature enhancements for chat and media. `Proprietary` `[LSP]`
 
 ### Weibo
 

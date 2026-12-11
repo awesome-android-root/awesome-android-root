@@ -42,9 +42,9 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 
 ## VPN & Proxy
 
-- **[AsteriskBOX](https://github.com/Asterisk4Magisk/AsteriskBOX)** - Runs sing-box with VPN and root-based traffic-routing options. `FOSS` `[M]` `[K]`
-- **[AsteriskMETA](https://github.com/Asterisk4Magisk/AsteriskMETA)** - Runs Mihomo with VPN and root-based traffic-routing options. `FOSS` `[M]` `[K]`
-- **[AsteriskNG](https://github.com/Asterisk4Magisk/AsteriskNG)** - Runs Xray with VPN and root-based traffic-routing options. `FOSS` `[M]` `[K]`
+- **[AsteriskBOX](https://github.com/Asterisk4Magisk/AsteriskBOX)** - Runs sing-box with VPN and root-based traffic-routing options. `FOSS`
+- **[AsteriskMETA](https://github.com/Asterisk4Magisk/AsteriskMETA)** - Runs Mihomo with VPN and root-based traffic-routing options. `FOSS`
+- **[AsteriskNG](https://github.com/Asterisk4Magisk/AsteriskNG)** - Runs Xray with VPN and root-based traffic-routing options. `FOSS`
 - **[Aurora](https://github.com/Tkocean/Aurora)** - Deploys sing-box and Mihomo proxy services on rooted Android. `FOSS` `[M]` `[K]` `[A]`
 - **[Box for Root](https://github.com/taamarin/box_for_magisk)** - Configures a transparent proxy on rooted Android devices using tools including Clash, sing-box, V2Ray, Hysteria and Xray. `FOSS` `[M]` `[K]` `[A]`
 - **[Box4Magisk / KernelSU / APatch](https://github.com/CHIZI-0618/box4magisk)** - Deploys proxy cores including Clash, Mihomo, sing-box, V2Ray, Xray and Hysteria. `FOSS` `[M]` `[K]` `[A]`
@@ -55,16 +55,16 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 - **[NetProxy-Magisk](https://github.com/Fanju6/NetProxy-Magisk)** - Starts and stops a transparent proxy based on Xray. `FOSS` `[M]` `[A]`
 - **[NoVPNDetect](https://github.com/RuslanUC/NoVPNDetect)** - Prevents some apps from detecting your phone is connected to a VPN. `FOSS` `[LSP]`
 - **[NoVPNDetect Enhanced](https://github.com/BlueCat300/NoVPNDetectEnhanced/)** - Hides VPN status from selected apps by intercepting system APIs; some low-level detection methods are not covered. `FOSS` `[LSP]`
-- **[SAM](https://github.com/5MayRain/SAM)** - Combines SmartDNS, AdGuardHome and mihomo. `FOSS` `[M]` `[K]`
+- **[SAM](https://github.com/5MayRain/SAM)** - Magisk module combining SmartDNS, AdGuardHome and mihomo. `FOSS` `[M]` `[K]`
 - **[Shellscaled](https://github.com/KyuubiRan/Shellscaled)** - Runs Tailscale's tailscaled daemon natively on rooted Android. `FOSS` `[M]` `[K]`
 - **[Surfing](https://github.com/GitMetaio/Surfing)** - Runs Clash/Mihomo, sing-box, V2Ray, Xray or Hysteria proxy services. `FOSS` `[M]` `[K]` `[A]`
 - **[Tailscale-android-cli](https://github.com/anasfanani/tailscale-android-cli)** - Provides a Tailscale command-line interface for Android. `FOSS`
-- **[VPN Hide](https://github.com/okhsunrog/vpnhide)** - Hides VPN connections from selected apps using LSPosed and a compatible kernel or Zygisk backend. `FOSS` `[M]` `[K]` `[A]`
+- **[VPN Hide](https://github.com/okhsunrog/vpnhide)** - Hides VPN connections from selected apps using LSPosed and a compatible kernel or Zygisk backend. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[VPN Hotspot](https://github.com/Mygod/VPNHotspot)** - Shares a VPN connection over a hotspot or repeater. `FOSS`
-- **[VPNHide Next](https://github.com/soranerai/vpnhide_next)** - Hides VPN connections from selected apps using LSPosed and a matching kernel backend, whose source is private. `Proprietary` `[LSP]`
+- **[VPNHide Next](https://github.com/soranerai/vpnhide_next)** - Hides VPN connections from selected apps using LSPosed and a kernel backend installed as a root module. `FOSS` `[LSP]`
 - **[WireGuard Plus](https://github.com/AliHaider704/wgplus)** - Runs a userspace WireGuard and AmneziaWG tunnel for Telegram only, keeping Android's single VPN slot free for other apps. Rootless through LSPatch or rooted through LSPosed; a Windows build is included upstream. `FOSS` `[LSP]`
-- **[zapret for Magisk](https://github.com/sevcator/zapret-magisk)** - DPI bypass on Android with additional features. `FOSS` `[M]`
-- **[ZDT-D Root Module](https://github.com/GAME-OVER-op/ZDT-D)** - Provides traffic routing, DPI bypass, proxy chaining, DNS control and per-app network management. `FOSS` `[M]` `[K]` `[A]`
+- **[zapret for Magisk](https://github.com/sevcator/zapret-magisk)** - Magisk module that applies zapret DPI bypass. `FOSS` `[M]`
+- **[ZDT-D Root Module](https://github.com/GAME-OVER-op/ZDT-D)** - Provides traffic routing, DPI bypass, proxy chaining, DNS control and per-app network management. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[ZeroTier for KernelSU](https://github.com/powerAn2020/ZeroTierForKSU)** - Runs a ZeroTier client from a module WebUI, with network and peer management through the legacy Central API. Magisk needs a standalone WebUI host. `FOSS` `[K]` `[A]`
 
 ## Wi-Fi & Mobile Data
@@ -78,7 +78,7 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 - **[Network Switch](https://github.com/aunchagaonkar/NetworkSwitch#installation)** - Changes 4G and 5G network modes. `FOSS` | [🌱](https://apt.izzysoft.de/packages/com.supernova.networkswitch)
 - **[Nothing EUICC Force Enabler](https://github.com/reindex-ot/nothing-euicc#note-english)** - Forcibly enables eSIM on Nothing devices that do not officially support it. `FOSS` `[M]`
 - **[QCOM Band Menu](https://github.com/Fronsipswu/qcom-band-menu)** - Locks a Qualcomm phone to chosen network types and 4G/5G bands, and shows the serving cell, carrier aggregation and neighbour cells the modem reports. Root required. `FOSS`
-- **[VirtualAP](https://github.com/ravindu644/VirtualAP)** - Creates a Wi-Fi access point with a static gateway and selectable upstream on rooted Android. `FOSS` `[LSP]`
+- **[VirtualAP](https://github.com/ravindu644/VirtualAP)** - Creates a Wi-Fi access point with a static gateway and selectable upstream on rooted Android. `FOSS`
 - **[WiFi Password Manager](https://github.com/Khh-vu/wifi-password-manager)** - Manages saved Wi-Fi networks and passwords using root or Shizuku. `FOSS` | [🌱](https://apt.izzysoft.de/packages/io.github.wifi_password_manager)
 - **[WiFi Password Viewer for MMRL](https://github.com/Googlers-Repo/wpd)** - Displays saved Wi-Fi passwords in MMRL using WebUI X. `FOSS`
 - **[WifiCountryCode](https://github.com/mirukurusan/WifiCountryCode)** - Overrides the system Wi-Fi country code so channels blocked in the current region can be used. Android 10+ with the System Framework in scope. `FOSS` `[LSP]`
