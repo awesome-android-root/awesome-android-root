@@ -109,9 +109,9 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 
 ### Discord
 
-- **[Kettu](https://github.com/C0C0B01/KettuXposed)** - Discord client modification; the repository is archived in favor of Valenced. `FOSS` `[LSP]`
 - **[Revenge](https://github.com/revenge-mod/revenge-bundle-next)** - Modifies the Discord Android client. Upstream is discontinued and archived. `FOSS`
 - **[RevengeXposed](https://github.com/revenge-mod/revenge-xposed)** - Bootstraps the Revenge bundle inside the Discord Android process and bridges its plugin system to the platform. Provides a root installation method for Revenge. `FOSS` `[LSP]`
+- **[Valenced](https://github.com/Valenced)** - Discord client modification with plugins, themes and experiments. `FOSS` `[LSP]`
 
 ### Facebook
 
