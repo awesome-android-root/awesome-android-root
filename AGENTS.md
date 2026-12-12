@@ -224,9 +224,10 @@ Keep focused regression tests rather than expanding a broad browser matrix.
 
 CI runs internal links, entry lint, typecheck, unit tests, the build, LLM output
 tests and browser tests as blocking steps. `docs:build` also runs
-`index:build` and generates Pagefind. See `scripts/README.md` for local search
-and validation commands. The build needs full git history
-because of `lastUpdated`.
+`index:build` and generates Pagefind. The app index is generated into the
+ignored `docs/public/app-index.json` and included in each deploy; do not commit
+that output. See `scripts/README.md` for local search and validation commands.
+The build needs full git history because of `lastUpdated`.
 
 For Cloudflare Pages, use `bun run docs:build` as the build command and
 `docs/.vitepress/dist` as the output directory. Pin the build environment using

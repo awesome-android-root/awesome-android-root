@@ -8,10 +8,9 @@
  *
  * The index exports every entry to docs/public/app-index.json, with the
  * category page, its section heading and every URL found on the entry line.
- * The file is committed for other tools to fetch via raw.githubusercontent.com;
- * it is never served from the deployed site:
+ * It is generated during each site build and included in the deployed site at:
  *
- *   https://raw.githubusercontent.com/awesome-android-root/awesome-android-root/main/docs/public/app-index.json
+ *   https://awesome-android-root.xyz/app-index.json
  *
  * Entry fields (short keys keep the file small):
  *   n  entry name, without the recommended star
@@ -25,10 +24,9 @@
  * docs/count.md and docs/public/count.json.
  *
  * With --check (`bun run lint:entries`) nothing is written: the exit code is
- * nonzero on lint errors. A committed app-index.json that differs from the
- * current entries only warns, because the build regenerates it. Without it
- * (`bun run index:build`) lint findings are reported and all three files are
- * regenerated; run it whenever an entry changes.
+ * nonzero on lint errors. Without it (`bun run index:build`) lint findings are
+ * reported and the index and count outputs are generated; the site build runs
+ * this command automatically.
  */
 import {
   describeEntry,
@@ -289,12 +287,7 @@ if (import.meta.main) {
 
   const { index, counts } = collect(files)
   if (process.argv.includes('--check')) {
-    // Check-only: never write. A stale committed index only warns, because the
-    // build regenerates it from the entries and it must not block CI.
-    const committed = await Bun.file(OUT_FILE).text().catch(() => null)
-    if (committed !== serializeIndex(index)) {
-      console.log(`warning: ${relative(ROOT, OUT_FILE)} is out of date; run \`bun run index:build\` to refresh it.`)
-    }
+    // Check-only: never write generated artifacts.
     if (errors) process.exitCode = 1
   } else {
     await Promise.all([

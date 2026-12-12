@@ -74,6 +74,17 @@ afterEach(async () => {
   expect(browserErrors).toEqual([])
 })
 
+describe('published build artifacts', () => {
+  test('serves the generated app index at the site root', async () => {
+    const response = await fetch(new URL('app-index.json', baseURL))
+    expect(response.ok).toBe(true)
+    const index = await response.json() as { source: string; count: number; entries: unknown[] }
+    expect(index.source).toBe('docs/apps-and-modules/*.md')
+    expect(index.count).toBeGreaterThan(0)
+    expect(index.entries).toHaveLength(index.count)
+  })
+})
+
 describe('search', () => {
   test('loads lazily and navigates to an entry by keyboard', async () => {
     const requests: string[] = []

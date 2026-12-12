@@ -30,13 +30,14 @@ problem; it never rewrites or reorders entries. Checks cover the entry format,
 the `FOSS`/`Proprietary` and framework badges, store icon links, duplicate URLs,
 and the recommended-first then alphabetical ordering inside each section.
 
-The index pass exports every entry to `docs/public/app-index.json`. The file is
-committed for other tools, which fetch it via raw.githubusercontent.com; CI drops
-it from the deploy bundle, so it is no longer published at `/app-index.json`.
-Each record carries the entry name (`n`), its primary
-link (`u`), every link on the line (`a`), the badges (`t`), the category page
-(`p`) and the section heading inside that page (`s`). Regenerate it whenever an
-entry is added, removed or relinked.
+The index pass generates `docs/public/app-index.json` from the category pages.
+It is intentionally not committed: `docs/public/app-index.json` is git-ignored
+and rebuilt automatically by `bun run docs:build` before VitePress runs. Each
+site deployment therefore includes the current index at
+[`https://awesome-android-root.xyz/app-index.json`](https://awesome-android-root.xyz/app-index.json).
+Each record carries the entry name (`n`), its primary link (`u`), every link on
+the line (`a`), the badges (`t`), the category page (`p`) and the section
+heading inside that page (`s`).
 
 The same run regenerates the count page and JSON consumed by shields.io
 badges: `docs/count.md` (published at `/count`) and `docs/public/count.json`
@@ -49,11 +50,10 @@ shields.io dynamic JSON endpoint, for example:
 ```
 
 The default generation command (`bun run index:build`) reports lint findings
-without failing and writes all three files. `bun run lint:entries` passes
-`--check`, which writes nothing: it exits nonzero on lint errors. A committed
-`docs/public/app-index.json` that differs from what the current entries produce
-only prints a warning, because the build regenerates the index and a stale copy
-must not block CI. Warnings remain informational.
+without failing and writes the index plus both count outputs.
+`bun run lint:entries` passes `--check`, which writes nothing and exits nonzero
+on lint errors. A stale generated index is not checked into source control; the
+next site build always regenerates it from the current entries.
 
 `/count` and `/count.json` stay published for maintainers and badges, but the
 count page is not linked from the nav, sidebar or other pages, and is excluded
@@ -63,8 +63,8 @@ Pagefind. Its HTML carries `noindex`.
 ### Usage
 
 ```bash
-bun scripts/app-entries.ts           # lint + write docs/public/app-index.json, docs/count.md and docs/public/count.json
-bun scripts/app-entries.ts --check   # lint + stale-index check, writes nothing
+bun scripts/app-entries.ts           # lint + generate app index and count outputs
+bun scripts/app-entries.ts --check   # lint only, writes nothing
 ```
 
 It is also exposed as `bun run index:build` and runs inside `docs:build`.
