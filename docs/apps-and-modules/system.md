@@ -68,7 +68,6 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 
 ## Permissions & AppOps
 
-- **[AppOps](https://play.google.com/store/apps/details?id=rikka.appops)** - Controls hidden AppOps settings. `Proprietary`
 - **[Permission Ruler](https://play.google.com/store/apps/details?id=com.stefanosiano.permissionruler&hl=en)** - Automatically manages app permissions when the screen is off for enhanced privacy. `Proprietary`
 - **[PermissionManagerX](https://github.com/mirfatif/PermissionManagerX)** - eXtended Permission Manager for Android to view and set Manifest Permissions and AppOps. `FOSS` | [🌱](https://f-droid.org/packages/com.mirfatif.permissionmanagerx) | [▶️](https://play.google.com/store/apps/details?id=com.mirfatif.permissionmanagerx)
 - **[Thanox](https://github.com/Tornaco/Thanox)** - System management tool for app startup, background and permission control. `FOSS` `[LSP]` | [▶️](https://play.google.com/store/apps/details?id=github.tornaco.android.thanos.pro&hl=en&gl=US)
@@ -86,25 +85,15 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 
 ## System Tweaks
 
-- **[AnyWebView](https://github.com/neoblackxt/AnyWebView)** - Detects every installed WebView and adds it to the Developer options WebView implementation list. `FOSS` `[LSP]` | [🌱](https://apt.izzysoft.de/packages/com.thinkdifferent.anywebview)
 - **[Asrish](https://github.com/otouotouotou/Asrish)** - Adjusts per-app orientation, fullscreen, DPI and screenshot settings on Android 11+. `FOSS` `[LSP]`
 - **[Block OTA Update](https://github.com/manhgdev/Block-OTA-Update)** - Blocks Pixel system-update prompts and background OTA flows with intent firewall rules. Other vendors need the manual block command; reboot required. `FOSS` `[M]` `[K]` `[A]`
 - **[CarOS Profile Switcher](https://github.com/Doezer/CarOS-Profile-Switcher)** - Switches Wi-Fi, Bluetooth, mobile data, CPU limit and battery saver between wired/wireless Android Auto and idle profiles, with a parking mode for a phone left plugged into a car. `FOSS` `[M]`
-- **[Cromite SystemWebView](https://github.com/hddq/magisk-cromite-webview)** - Replaces the Android System WebView with Cromite WebView. `FOSS` `[M]`
 - **[Disable Low Ram Flag](https://github.com/Magisk-Modules-Alt-Repo/disable-low-ram)** - Disables the low-RAM flag on Android Go devices. `FOSS` `[M]`
 - **[Dsu Extended](https://github.com/kerneldroid/Dsu-Extended)** - Installs GSIs over DSU with a pre-install compatibility check that reads the image and verifies Treble, ABI, SDK and storage before writing anything. Runs with root, Shizuku or Dhizuku. `FOSS`
 - **[HyperOS Accessibility Fix](https://github.com/chkndrp/hyperos-accessibility-fix)** - Stops HyperOS from randomly disabling accessibility services. `FOSS` `[M]` `[K]`
-- **[Legacy WebView Magisk](https://github.com/tangshui9527/legacy-webview-magisk)** - Build script that downloads an upstream AOSP Chromium prebuilt and produces a Magisk module replacing the system WebView on Android 5.1-7.1, where the RRO overlay and `webviewupdate` mechanisms used by Android 8+ modules do not exist. `FOSS` `[M]`
 - **[MiPushFramework](https://github.com/magisk317/MiPushFramework)** - Provides Xiaomi system-level push service as com.xiaomi.xmsf on non-MIUI devices with notification rewriting and HyperIsland support. `FOSS` `[LSP]`
 - **[Multi Userui Enabler](https://github.com/InsertX2k/multiuseruienabler)** - Attempts to enable the multi-user interface. `FOSS` `[M]`
 - **[Noogle Magisk](https://github.com/SelfRef/noogle-magisk)** - Magisk modules for removing/replacing Google applications on stock Android 11-17. `FOSS` `[M]` `[K]` `[A]`
-- **[Secure Element Access](https://github.com/jqssun/android-se-access)** - Enables access to the secure element for trusted apps. `FOSS`
-- **[Steps](https://github.com/xiaoji0308/Steps)** - Simulates additional steps in the HyperOS step counter on Xiaomi, Redmi and POCO devices, with a WebUI and an adjustment log. `Proprietary` `[M]` `[K]`
-- **[TWRP A/B Retention Script](https://github.com/Magisk-Modules-Repo/twrp-keep)** - Keeps TWRP installed after an A/B OTA. `FOSS` `[M]`
-- **[Vanadium WebView & Browser](https://github.com/NoneBaiano/Vanadium-WebViewBrowser)** - Replaces the system WebView with Vanadium WebView and installs the Vanadium browser. `FOSS` `[M]` `[K]`
-- **[Vanadium WebView Manager](https://github.com/LeanxModulostk/VanadiumWebviewManager)** - Installs and updates GrapheneOS Vanadium WebView, Browser and Config through a root-manager WebUI, sets Vanadium as the active system WebView and includes automatic bootloop recovery. Android 14+ arm64. `Proprietary` `[M]` `[K]` `[A]`
-
-### VBMeta Mods
 
 <details><summary><strong>What is VBMeta</strong></summary>
 
@@ -114,6 +103,22 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 </details>
 
 - **[VBMeta Disguiser](https://github.com/Astoritin/VBMetaDisguiser)** - Spoofs verified-boot properties without changing hardware attestation results. `FOSS` `[M]` `[K]` `[A]`
+- **[Secure Element Access](https://github.com/jqssun/android-se-access)** - Enables access to the secure element for trusted apps. `FOSS`
+- **[Steps](https://github.com/xiaoji0308/Steps)** - Simulates additional steps in the HyperOS step counter on Xiaomi, Redmi and POCO devices, with a WebUI and an adjustment log. `Proprietary` `[M]` `[K]`
+- **[TWRP A/B Retention Script](https://github.com/Magisk-Modules-Repo/twrp-keep)** - Keeps TWRP installed after an A/B OTA. `FOSS` `[M]`
+
+### WebView
+
+<details><summary>What is WebView?</summary>
+
+A built-in Android component that lets apps display web pages or web-based content inside the app, instead of opening a separate browser.
+
+</details>
+
+- **[AnyWebView](https://github.com/neoblackxt/AnyWebView)** - Detects every installed WebView and adds it to the Developer options WebView implementation list. `FOSS` `[LSP]` | [🌱](https://apt.izzysoft.de/packages/com.thinkdifferent.anywebview)
+- **[Legacy WebView Magisk](https://github.com/tangshui9527/legacy-webview-magisk)** - Replace the system WebView on legacy Android (5.1 – 7.1) devices with a modern AOSP Chromium build. `FOSS` `[M]`
+- **[Vanadium WebView & Browser](https://github.com/NoneBaiano/Vanadium-WebViewBrowser)** - Replaces the system WebView with Vanadium WebView and installs the Vanadium browser. `FOSS` `[M]` `[K]`
+- **[Vanadium WebView Manager](https://github.com/LeanxModulostk/VanadiumWebviewManager)** - Installs and updates GrapheneOS Vanadium WebView, Browser and Config through a root-manager WebUI. `Proprietary` `[M]` `[K]` `[A]`
 
 ## System UI & Framework
 
@@ -154,7 +159,7 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 
 ### HyperOS (Xiaomi)
 
-- **[⭐ HyperCeiler](https://github.com/ReChronoRain/HyperCeiler/blob/main/README_en-US.md)** - Customizes HyperOS system UI, launcher and other system apps on Android 15 and 16. `FOSS` `[LSP]`
+- **[⭐ HyperCeiler](https://github.com/ReChronoRain/HyperCeiler/blob/main/README_en-US.md)** - Customizes HyperOS system UI, launcher and other system apps. `FOSS` `[LSP]`
 - **[Better Miui Express](https://github.com/Robotxm/BetterMiuiExpress)** - Prevents MIUI/HyperOS's express widget from jumping to third-party applications such as Taobao and Cainiao, and uses a customized interface to display express details. `FOSS` `[LSP]`
 - **[CustoMIUIzer A14](https://github.com/thetvplus/customiuizer-a14)** - Customizes the system UI, launcher and gestures on HyperOS 1 with Android 14. `FOSS` `[LSP]`
 - **[Fingerprint Catalog](https://github.com/custombeta/fingerprint-cataloge)** - Allows you to create, upload, import, and apply your own fingerprint icons and animations on HyperOS. `Proprietary` `[LSP]`
