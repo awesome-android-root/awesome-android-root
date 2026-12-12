@@ -26,8 +26,8 @@ Find Android ad blockers, DNS filters and hosts-file tools, including apps and r
 
 ## Ad & Tracker Blocking
 
-- **[⭐ AdAway](https://github.com/AdAway/AdAway)** - Blocks ads using a hosts file with root or a local VPN without root. `FOSS` | [🌱](https://f-droid.org/packages/org.adaway)
 - **[⭐ Bindhosts](https://github.com/bindhosts/bindhosts)** - Provides a self-updating systemless hosts file for ad blocking. `FOSS` `[M]` `[K]` `[A]`
+- **[AdAway](https://github.com/AdAway/AdAway)** - Blocks ads using a hosts file with root or a local VPN without root. `FOSS` | [🌱](https://f-droid.org/packages/org.adaway)
 - **[AdAway Helper](https://github.com/DEMONNICA/AdAway-Helper)** - Mounts a hosts file so AdAway can work on KernelSU and its variants. `FOSS` `[M]` `[K]` `[A]`
 - **[ADBlocker](https://github.com/lihenggui/ADBlocker)** - Blocks ads and trackers in chosen apps using EasyList, uBlock Origin and AdGuard-compatible filter lists. Uses root filtering or a local VPN; an optional LSPosed hook covers certificate-pinned apps. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[AdClose](https://github.com/Xposed-Modules-Repo/com.close.hook.ads/)** - Blocks ads by intercepting ad SDK loading and advertising requests in apps. `Proprietary` `[LSP]`
