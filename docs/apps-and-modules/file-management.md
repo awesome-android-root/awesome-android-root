@@ -25,6 +25,7 @@ Find Android file managers, storage tools and partition utilities, including opt
 ## Cleaning
 
 - **[⭐ SD Maid 2/SE](https://github.com/d4rken-org/sdmaid-se)** - Removes orphaned app data, caches and duplicate files, with scheduled maintenance and root or ADB support. `FOSS` | [🌱](https://f-droid.org/en/packages/eu.darken.sdmse/) | [▶️](https://play.google.com/store/apps/details?id=eu.darken.sdmse)
+- **[AutoPurge Pro](https://github.com/yunyu614/AutoPurge-Pro)** - Scans app caches, system logs and uninstall leftovers through a WebUI, with a cleanup executor that validates each path before deletion. `Proprietary` `[M]` `[K]` `[A]`
 - **[Cache Cleaner Widget](https://gitlab.com/Zinaro/CacheCleanerWidget)** - Clears app caches in one tap using root. `FOSS` | [🌱](https://f-droid.org/packages/com.zinaro.cachecleanerwidget/)
 - **[Cleaner Royall](https://github.com/araafroyall/Cleaner-Royall)** - Cleans caches and junk files with root, with optional LSPosed automation. `Proprietary` `[LSP]`
 - **[ClearBox](https://github.com/FLYCOM-E/ClearBox)** - Cleans caches and files using configurable rules, including scheduled cleanup. `FOSS` `[M]` `[K]` `[A]`

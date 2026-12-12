@@ -70,12 +70,13 @@ Find Android privacy tools for access control, tracking protection, app isolatio
 ## Privacy Tools
 
 - **[⭐ Amarok](https://github.com/deltazefiro/Amarok-Hider)** - Hides selected files and apps. `FOSS` | [🌱](https://f-droid.org/zh_Hans/packages/deltazero.amarok.foss/)
+- **[Big Brother](https://github.com/lihenggui/bigbrother)** - Records which apps read shared files, query device identifiers or use sensitive permissions, and can isolate selected apps with separate storage and network controls. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[ClipBait](https://github.com/pgntgz/ClipBait)** - Intercepts clipboard reads in `system_server` and answers them with decoy text or blocks them, while the active input method's own paste still works. Android 10 to 17. `FOSS` `[LSP]`
 - **[Do Not Try Accessibility Reborn](https://github.com/zjz-Beiming/DoNotTryAccessibility-Reborn)** - Prevents blacklisted apps from seeing enabled accessibility services, with optional hiding of the installed service list and hot-reloading config. `FOSS` `[LSP]`
 - **[Doppel](https://github.com/akano12/Doppel)** - Hands apps fake device IDs, location, contacts and other data instead of blocking the request, so they keep working, and lists each call with the real and fake value. Continues XPrivacyLua. Android 8.1+. `FOSS` `[LSP]`
 - **[DuckUSB](https://github.com/Bouteillepleine/DuckUSB)** - Makes apps read USB debugging, wireless debugging and Developer Options as OFF while they stay enabled. `FOSS` `[M]` `[K]` `[LSP]`
 - **[FuseFixer](https://github.com/5ec1cff/FuseFixer)** - Hooks the MediaProvider Fuse Daemon to stop apps probing package existence through `Android/data` directory quirks (Unicode casefold tricks). `FOSS` `[LSP]`
-- **[FuseHide](https://github.com/XiaoTong6666/FuseHide)** - Hides chosen storage paths from MediaProvider on Android 12+ at runtime, and debugs/fixes `Android/data` Unicode casefold scenarios. `FOSS` `[LSP]`
+- **[FuseHide](https://github.com/XiaoTong6666/FuseHide)** - Hides chosen storage paths from MediaProvider on Android 12+ at runtime, and debugs/fixes `Android/data` Unicode casefold scenarios; also available as a standalone Zygisk module. `FOSS` `[M]` `[K]` `[LSP]`
 - **[Ghost Mode](https://github.com/Foxlape/GhostMode)** - Makes incoming calls unavailable while keeping mobile data active. `FOSS`
 - **[GreenDotHide](https://github.com/Dorian399/GreenDotHide)** - Hides the green dot indicating sensitive permission use. Works only on MIUI/HyperOS. `FOSS` `[LSP]`
 - **[IAmNotADeveloper](https://github.com/xfqwdsj/IAmNotADeveloper)** - Hides the status of Android developer settings from apps. `FOSS` `[LSP]`

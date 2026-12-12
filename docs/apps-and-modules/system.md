@@ -99,6 +99,7 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 - **[Multi Userui Enabler](https://github.com/InsertX2k/multiuseruienabler)** - Attempts to enable the multi-user interface. `FOSS` `[M]`
 - **[Noogle Magisk](https://github.com/SelfRef/noogle-magisk)** - Magisk modules for removing/replacing Google applications on stock Android 11-17. `FOSS` `[M]` `[K]` `[A]`
 - **[Secure Element Access](https://github.com/jqssun/android-se-access)** - Enables access to the secure element for trusted apps. `FOSS`
+- **[Steps](https://github.com/xiaoji0308/Steps)** - Simulates additional steps in the HyperOS step counter on Xiaomi, Redmi and POCO devices, with a WebUI and an adjustment log. `Proprietary` `[M]` `[K]`
 - **[TWRP A/B Retention Script](https://github.com/Magisk-Modules-Repo/twrp-keep)** - Keeps TWRP installed after an A/B OTA. `FOSS` `[M]`
 - **[Vanadium WebView & Browser](https://github.com/NoneBaiano/Vanadium-WebViewBrowser)** - Replaces the system WebView with Vanadium WebView and installs the Vanadium browser. `FOSS` `[M]` `[K]`
 - **[Vanadium WebView Manager](https://github.com/LeanxModulostk/VanadiumWebviewManager)** - Installs and updates GrapheneOS Vanadium WebView, Browser and Config through a root-manager WebUI, sets Vanadium as the active system WebView and includes automatic bootloop recovery. Android 14+ arm64. `Proprietary` `[M]` `[K]` `[A]`

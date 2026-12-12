@@ -47,3 +47,7 @@ Browse Android audio apps and modules for system-wide processing, audio controls
 - **[LightningDSP](https://github.com/zahahah/LightningDSP)** - Applies system-wide audio effects with EQ, convolution and per-app volume control through a root module and app. KernelSU needs a mounting metamodule. `FOSS` `[M]` `[K]`
 - **[NLSound](https://github.com/Briclyaz/NLSound)** - Adjusts audio and microphone settings on Snapdragon devices. `FOSS` `[M]` `[A]`
 - **[ViPER4Android FX Redesign](https://github.com/WSTxda/ViperFX-RE-Releases)** - Provides audio effects including equalizer and bass settings. `Proprietary` `[M]` `[A]`
+
+## Sound Packs
+
+- **[Classic Galaxy Sounds](https://github.com/Kutjaneiro/Classic-galaxy-sounds)** - Replaces One UI 8/9 ringtones, notifications, alarms and UI sounds with classic Galaxy S3-era sounds extracted from an official firmware image. `FOSS` `[M]` `[K]` `[A]`

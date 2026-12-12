@@ -83,6 +83,7 @@ Browse tools for CPU and GPU tuning, kernels, memory, battery, charging and proc
 - **[⭐ 3C All-in-One Toolbox](https://play.google.com/store/apps/details?id=ccc71.at.free)** - Monitors and controls Android device settings and performance. `Proprietary`
 - **[Aether OptExt](https://github.com/NetizenNemo/Aether_OptExt)** - Pins app and game threads to chosen CPU cores through per-package and per-thread-name rules, with eBPF-accelerated process tracking and automatic allocation for apps without a rule. Built for the Aether scheduler. `FOSS` `[M]` `[K]`
 - **[AZenith](https://github.com/Liliya2727/AZenith)** - Applies selectable performance profiles and tracks game frame times with an in-game overlay. `FOSS` `[M]` `[K]`
+- **[Bye Blur](https://github.com/LeanxModulostk/Bye-Blur)** - Disables the system blur effect to reduce rendering overhead on supported ROMs. `FOSS` `[M]` `[K]` `[A]`
 - **[COPG](https://github.com/AlirezaParsi/COPG)** - Spoofs device properties for selected apps and games, with performance controls and a WebUI. `FOSS` `[M]` `[A]`
 - **[Dynamic System Tweaks Magisk Module](https://github.com/PS2ClassicsVault/Dynamic-System-Tweaks-Magisk-Module)** - Applies system performance tweaks on supported ARM devices running Android 10+. `FOSS` `[M]`
 - **[FDE.AI](https://github.com/feravolt/FDE.AI-docs)** - Systemless optimizer that tunes OS and kernel parameters, with root and Shizuku modes. `Proprietary`

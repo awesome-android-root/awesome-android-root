@@ -51,6 +51,7 @@ Browse Android utilities for file transfer, power controls, sharing, communicati
 ## Reboot & Power
 
 - **[Advanced Power Menu](https://github.com/Xposed-Modules-Repo/com.sui.advancedpowermenu)** - Adds reboot, recovery, bootloader, SystemUI restart and lockdown actions to the power menu. `Proprietary` `[LSP]`
+- **[Power11](https://github.com/LuigiColantuono/Power11)** - Replaces the HyperOS/MIUI power menu with the Android 11 AOSP layout, with customizable items, grid and blur; Vector or LSPosed is needed for item ordering. `FOSS` `[K]` `[LSP]`
 - **[RebootNya](https://github.com/daisukiKaffuChino/RebootNya)** - Provides privileged reboot options using root or Shizuku. `FOSS`
 
 ## Sharing & Intent Tools
