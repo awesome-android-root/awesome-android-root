@@ -18,9 +18,9 @@ Find Android backup and recovery tools for apps, data, files and partitions. Bac
 
 ## Backup Apps & Tools {#backup-restore}
 
+- **[⭐ DataBackup](https://github.com/XayahSuSuSu/Android-DataBackup)** - Backs up and restores app data with root, multi-user and cloud support on Android 7.0+. `FOSS` | [🌱](https://f-droid.org/zh_Hans/packages/com.xayah.databackup.foss/)
 - **[⭐ Swift Backup](https://play.google.com/store/apps/details?id=org.swiftapps.swiftbackup)** - Backs up and restores apps and data with cloud storage support. `Proprietary`
 - **[AppSnapshoter](https://github.com/TIIEHenry/AppSnapshoter/blob/main/README_EN.md)** - Backs up and restores apps, data, OBB and media files as compressed snapshots. `FOSS`
-- **[DataBackup](https://github.com/XayahSuSuSu/Android-DataBackup)** - Backs up and restores app data with root, multi-user and cloud support on Android 7.0+. `FOSS` | [🌱](https://f-droid.org/zh_Hans/packages/com.xayah.databackup.foss/)
 - **[DiskDigger](https://play.google.com/store/apps/details?id=com.defianttech.diskdigger)** - Recovers data on Android devices. `Proprietary`
 - **[Dumpster: Photo/Video Recovery](https://play.google.com/store/apps/details?id=com.baloota.dumpster)** - Restores deleted photos, videos, apps and other files. `Proprietary`
 - **[Neo Backup](https://github.com/NeoApplications/Neo-Backup)** - Backs up and restores apps. `FOSS` | [🌱](https://f-droid.org/packages/com.machiav3lli.backup/)
