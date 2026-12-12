@@ -70,16 +70,25 @@ Browse Android terminals, ADB and debugging tools, developer utilities, Linux en
 
 ### Shizuku Forks
 
-The official Shizuku app sees infrequent releases, and community trackers report it breaks on the newest Android versions. These forks keep the Shizuku API, so compatible apps work with them unchanged. Forks share the official package name (except Shizako), so uninstall the current Shizuku before installing one. See the [awesome-shizuku catalog](https://github.com/timschneeb/awesome-shizuku) for the full ecosystem.
+<details><summary>What is Shizuku?</summary>
 
-- **[⭐ Porter](https://github.com/d4rken-org/porter)** - Minimal maintained fork by the SD Maid developer that gives apps ADB access through the Shizuku APIs, with optional root and a compatibility companion for Shizuku-only apps. `FOSS`
+Starts a background service with ADB-level permissions, then lets other apps call system APIs through it via binder IPC.
+
+</details><br>
+
+Official Shizuku updates are infrequent and often break on new Android releases. Forks keep the same API and (mostly) package name, so compatible apps work unchanged and add more features too.
+
+- **[⭐ Shizuku Next](https://github.com/rushiranpise/Shizuku-Next)** - Shizuku fork with improved setup, reliability, UI and additional start methods. `FOSS`
 - **[Fork Shizuku](https://github.com/symbuzzer/fork-Shizuku)** - Fork of thedjchi's Shizuku with watchdog auto-restart, TCP mode and stealth mode. `FOSS`
 - **[Nightzuku](https://github.com/kerneldroid/Nightzuku)** - Fork with a Material 3 Expressive UI and current Android SDK updates. `FOSS`
+- **[Porter](https://github.com/d4rken-org/porter)** - Minimal maintained fork by the SD Maid developer that gives apps ADB access through the Shizuku APIs, with optional root and a compatibility companion for Shizuku-only apps. `FOSS`
 - **[shevery](https://github.com/HmnDev-Tech/shevery)** - Material 3 fork with autostart, TCP mode, Dhizuku, module support and a built-in terminal. `FOSS`
 - **[Shizako](https://github.com/cr1437/Shizako)** - Drop-in replacement that ships a distinct package name, since upstream's license forbids forks from using the stock application ID. `FOSS`
 - **[Shizuku Fork](https://github.com/thedjchi/Shizuku)** - Fork with automatic startup, TCP mode, watchdog and stealth mode. Maintenance is currently paused, and many other forks build on it. `FOSS`
-- **[Shizuku Next](https://github.com/rushiranpise/Shizuku-Next)** - Continuation of thedjchi's fork with improved setup, reliability, UI and additional start methods. `FOSS`
 - **[ShizukuPlus](https://github.com/thejaustin/ShizukuPlus)** - Enhanced fork unifying root, ADB and Dhizuku privileges with an extended API suite and Android 16/17 compatibility fixes. `FOSS`
+
+> [!TIP]
+> See the [awesome-shizuku catalog](https://github.com/timschneeb/awesome-shizuku) for the full ecosystem.
 
 ### Frida & Reverse Engineering
 
