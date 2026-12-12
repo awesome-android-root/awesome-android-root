@@ -24,21 +24,21 @@ Browse managers for Magisk, KernelSU and APatch, temporary-root tools, module ma
 ## Root Managers
 
 - **[⭐ KernelSU](https://github.com/tiann/KernelSU)** - Provides kernel-based root access and module management. `FOSS`
-- **[⭐ Magisk](https://github.com/topjohnwu/Magisk)** - Provides systemless root access and module management. `FOSS`
+- **[Magisk](https://github.com/topjohnwu/Magisk)** - Provides systemless root access and module management. `FOSS`
 - **[APatch](https://github.com/bmax121/APatch)** - Provides kernel-based root access with userspace and kernel module support. `FOSS`
 - **[Aster](https://github.com/LyraVoid/Aster)** - Root manager built on KernelPatch and continuing the APatch capability chain, with APM and KPM modules, a module repository and protected runtime operations. `FOSS`
 - **[BakaSU](https://github.com/Baka-SU/BakaSU)** - Kernel-based root solution formerly known as ReSukiSU, with metamodule mounting, tracepoint, manual and SUSFS inline hook modes, and built-in SUSFS management. `FOSS`
 - **[FinaSU](https://github.com/LyraVoid/FinaSU)** - KernelSU fork with the built-in FolkZygisk engine, a Sui Shizuku backend, Folk-Mount with an optional NoMount backend, kernel-level hiding and a theme store. `FOSS`
 - **[FolkPatch](https://github.com/LyraVoid/FolkPatch)** - Manages root access and modules using an APatch-based interface. `FOSS`
-- **[KazeSU](https://github.com/KazeSU/KazeSU)** - Kernel-based root solution in the SukiSU lineage, with per-app profiles, KPM modules, a built-in Zygisk, SUSFS tooling, themes and a kernel extension center in the manager. Install only the release APK whose name ends in `-release.apk`; other builds are rejected as unofficial. `FOSS`
+- **[KazeSU](https://github.com/KazeSU/KazeSU)** - From SukiSU lineage, with per-app profiles, KPM modules, a built-in Zygisk, SUSFS tooling, themes and a kernel extension center in the manager. `FOSS`
 - **[KernelSU-next](https://github.com/KernelSU-Next/KernelSU-Next)** - Provides kernel-based root access, module management and SUSFS LKM support. `FOSS`
 - **[KOWSU](https://github.com/KOWX712/KernelSU)** - KernelSU fork with a re-themed manager and wider translation coverage; its manager can also administrate BakaSU kernels. `FOSS`
 - **[MKSU](https://github.com/5ec1cff/KernelSU)** - KernelSU maintainer's research branches where Magic Mount and the no-mount and no-tmpfs options were developed; builds are research releases rather than versioned forks. `FOSS`
-- **[QuestStack](https://github.com/starseed12345/QuestStack)** - Desktop workflow for Windows, Linux and macOS that roots Meta Quest 1 and Quest 2 headsets through the GhostLock chain and the CVE-2021-1931 ABL/fastboot bug, with temporary boot of a vulnerable ABL, verified backups, A/B slot handling and bootloader unlocking. `FOSS`
+- **[QuestStack](https://github.com/starseed12345/QuestStack)** - Roots Meta Quest 1 and Quest 2 headsets using GhostLock chain and the CVE-2021-1931 ABL/fastboot bug, with temporary boot of a vulnerable ABL. `FOSS`
 - **[RKSU](https://github.com/rksuorg/KernelSU)** - KernelSU fork that keeps non-GKI and GKI 1.0 support, with Magic Mount, manual hooks and spoofed-package manager builds. `FOSS`
 - **[SakiSU](https://github.com/XingChenRS/SakiSU)** - KernelSU downstream for vivo and iQOO devices that adapts one generic LKM's vermagic at runtime and removes conflicting vendor modules from `vendor_boot`. `FOSS`
 - **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** - KernelSU fork formerly known as SukiSU-Ultra, with KPM support, a bundled mount engine, built-in NyaZygisk, SUSFS controls and a theme store. `FOSS`
-- **[XECKernel Ultra](https://github.com/byBOOK10086/XECKernelPro)** - KernelSU fork with its own manager, per-app profiles, hot-loadable `kernelsu.ko` per KMI, a late-load route that avoids flashing boot, module backup and restore, and SUSFS support in GKI builds. GKI 2.0 kernels 5.10 and newer; older kernels use the KernelPatch or Magisk mount route. `FOSS`
+- **[XECKernel Ultra](https://github.com/byBOOK10086/XECKernelPro)** - Supports per-app profiles, hot-loadable `kernelsu.ko` per KMI, a late-load route that avoids flashing boot, module backup and restore, and SUSFS support in GKI builds. `FOSS`
 - **[YukiSU](https://github.com/Rouyashiki/YukiSU)** - Kernel-based root solution forked from SukiSU-Ultra with the userspace manager rewritten in C++, external MetaModule lifecycle and script integration, app profiles and dynamic manager support. `FOSS`
 
 
@@ -53,28 +53,17 @@ Exploits such as **DirtyFrag (CVE-2026-43284)** and **GhostLock (CVE-2026-43499)
 <br>
 </details>
 
+- **[⭐ DirtyFrag](https://github.com/mitschud/DirtyFrag)** - Ephemeral root exploit for CVE-2026-43284 that grants in-memory root via page-cache and can load KernelSU without bootloader unlock. `FOSS`
 - **[⭐ Root My Galaxy](https://github.com/BuSung-dev/Root-My-Galaxy)** - Temporary root via GhostLock on supported Samsung Galaxy device and firmware combinations, with the bootloader locked. `FOSS`
-- **[ANB Root](https://github.com/Chuniex-0631/honor-anb-an00-root)** - Uses Shizuku and GhostLock to load KernelSU on specific HONOR 80 Pro Flat builds. `FOSS`
-- **[Anchor](https://github.com/byemaxx/ghostlock-anchor)** - Runs the ghostlock-oneplus chain through local ADB on supported builds for authorized research and education. Initial TCP ADB setup needs a computer and may expose a network debugging port. `Proprietary`
-- **[DFRoot](https://github.com/diabl0w/DFRoot)** - Uses DirtyFrag to late-load a KernelSU-compatible module on vulnerable Android 12L+ arm64 builds without Shizuku; Samsung requires its named manager fork. `FOSS`
-- **[DirtyFrag](https://github.com/mitschud/DirtyFrag)** - Ephemeral root exploit for CVE-2026-43284 that grants in-memory root via page-cache and can load KernelSU without bootloader unlock. `FOSS`
-- **[DirtyInit](https://github.com/combeng6th/DirtyInit)** - Uses DirtyFrag to provide restricted init-context root commands on vulnerable Samsung builds through ADB; it is not a general su installer. `Proprietary`
-- **[GhostLock](https://github.com/YuKongA/ghostlock-app)** - Uses GhostLock and device-specific profiles for temporary root and KernelSU; some profiles require Shizuku. `FOSS`
-- **[GhostLock Galaxy](https://github.com/wxxsfxyzm/GhostLock-Galaxy)** - Runs GhostLock using ADB or Shizuku on specific Galaxy Z Fold6 kernel builds. `FOSS`
-- **[GhostLock OnePlus](https://github.com/JoinChang/ghostlock-oneplus)** - Uses ADB and device-specific GhostLock profiles for supported OnePlus, OPPO and Xiaomi builds. Upstream restricts use to authorized research and education; source has no project-wide license. `Proprietary`
-- **[GhostSam](https://github.com/snothin/GhostSam)** - Runs DirtyFrag or GhostLock with ADB on supported Samsung builds. The [MocLG fork](https://github.com/MocLG/GhostSam) has its own device profiles. `FOSS`
-- **[Pixel Timer](https://github.com/Sirpixelalittle/Pixel-Timer)** - Runs the CVE-2026-98260 timer exploit through Shizuku to late-load KernelSU Next on one tested Pixel 8 Pro build and kernel. Root lasts until reboot, and a failed run can leave the device unstable until one. Source has no project-wide license. `Proprietary`
-- **[Root My Device (tqmane)](https://github.com/tqmane/Root-My-Device)** - Provides separate Shizuku-based GhostLock apps for exact Nothing Phone (3a) and OnePlus Pad 3 builds. `FOSS`
-- **[Root My Device (WitAqua)](https://github.com/WitAqua-tools/Root-My-Device)** - Downloads matched GhostLock payloads for supported Xiaomi and Meta Quest builds and loads KernelSU temporarily. `FOSS`
-- **[Root My Pixel](https://github.com/alex193a/Root-My-Pixel)** - Uses Shizuku, GhostLock and the ReSukiSU manager on exact supported Pixel builds. Source has no project-wide license. `Proprietary`
-- **[RootMyS24](https://github.com/NanoTurtle1145/root-my-s24)** - Uses Shizuku with GhostLock or a timer exploit on selected Galaxy builds. The app is GPL-3.0, but its payload build chain is not included in the repository. `Proprietary`
-- **[RootMyVivo](https://github.com/zenyxx-xd/RootMyVivo)** - Uses Shizuku or ADB for temporary root on supported vivo and iQOO builds; it can enable TCP debugging. Source has no project-wide license. `Proprietary`
-- **[SamTimer (RiosWesley)](https://github.com/RiosWesley/SamTimer)** - Galaxy S24 Ultra port of the CVE-2026-98260 timer exploit that late-loads a KDP-patched KernelSU 3.2.5 module through Shizuku. Root lasts until reboot, and a failed run can leave the device unstable until one. Source has no project-wide license. `Proprietary`
-- **[SamTimer (yoro1836)](https://github.com/yoro1836/SamTimer)** - One-tap CVE-2026-98260 timer exploit for tested Samsung builds that late-loads a KernelSU-Next module through Shizuku, with auto-root after reboot and a safe-boot switch. Root lasts until reboot. Source has no project-wide license. `Proprietary`
-- **[Shark](https://github.com/Yunnijian/Shark-Releases)** - Uses Shizuku or Stellar and a POSIX-timer exploit to load a KernelSU-compatible module on selected vulnerable OnePlus, OPPO, Realme and iQOO builds. Some bundled component licensing is unclear. `Proprietary`
+- **⭐ [Shark-en](https://github.com/kpgc10kai/Shark-en)** - One-click temporary root and manager-switching tool for multiple Android devices based on Yunnijian/Shark-Releases in English. `FOSS`
+- **[Roo My Galaxy Next](https://github.com/rushiranpise/Root-My-Galaxy-Next)** - Based on Root My Galaxy app with some improvements and actively maintained.
+- **[Shark](https://github.com/Yunnijian/Shark-Releases)** - Uses Shizuku or Stellar and a POSIX-timer exploit to load a KernelSU-compatible module on selected vulnerable OnePlus, OPPO, Realme and iQOO builds. `Proprietary`
 
 > [!TIP]
-> Our sister project [Awesome Temporary Root](https://awesome-temporary-root.pages.dev/) ([GitHub](https://github.com/fynks/awesome-temporary-root)) maintains device/build sections, tools and module reports. Also see [Root Without Unlocking the Bootloader](../rooting-guides/root-without-unlocking-bootloader.md) and [Bootloader Mods & Temporary Root Solutions](../rooting-guides/temporary-root-solutions.md).
+> For a complete list please visit: [Awesome Temporary Root Tools section ↗](https://awesome-temporary-root.pages.dev/guide#exploit-loaders-and-device-specific-ports).
+
+> [!NOTE]
+> Also see [Root Without Unlocking the Bootloader](../rooting-guides/root-without-unlocking-bootloader.md) and [Bootloader Mods & Temporary Root Solutions](../rooting-guides/temporary-root-solutions.md).
 
 
 ## Bootloop Protection
@@ -84,7 +73,7 @@ Exploits such as **DirtyFrag (CVE-2026-43284)** and **GhostLock (CVE-2026-43499)
 
 ## LSPosed & Xposed
 
-> [!NOTE]
+> [!INFO]
 > LSPosed allows you to use Xposed modules, that can modify or extend the functionality of your Android system and apps.
 
 - **[⭐ Vector](https://github.com/JingMatrix/Vector)** - Provides an LSPosed-based hooking framework with dynamic module loading. `FOSS` `[M]`
@@ -125,7 +114,7 @@ Exploits such as **DirtyFrag (CVE-2026-43284)** and **GhostLock (CVE-2026-43499)
 - **[⭐ Duck Detector Fork](https://github.com/rrr333nnn333/Duck-Detector-Refactoring)** - Checks Android devices for root, hooking, boot-state, attestation and virtualization signals. `FOSS`
 - **[Android-Device-Trust](https://github.com/reveny/Android-Device-Trust)** - Android device attestation and fingerprinting tool. `FOSS`
 - **[Chunqiu Detector](https://github.com/mingzun09/Chunqiu-Detector-Problem-solution)** - Solutions, scripts, and modules for bypassing and troubleshooting Chunqiu Detector checks on rooted Android devices. `FOSS`
-- **[Demo](https://github.com/JingMatrix/Demo)** - Asks whether a library is injected into its address space, mounts are missing from its mount table, or a dirty SELinux policy is present; the detection target paired with NeoZygisk. `FOSS`
+- **[JingMatrix Demo App](https://github.com/JingMatrix/Demo)** - A demo app to detect Zygote injections. `FOSS`
 - **[Detection](https://github.com/rushiranpise/detection)** - Lists Android apps and tools that test a device for root, Xposed/LSPosed modules, custom ROMs, unlocked bootloaders, SafetyNet and Play Integrity, with package names and versions. `Proprietary`
 - **[DirtySepolicy](https://github.com/LSPosed/DirtySepolicy)** - Queries the device SELinux policy from an app zygote and reports the dirty rules injected by userspace root and hooking solutions. `FOSS`
 - **[Duck Detector](https://github.com/eltavine/Duck-Detector-Refactoring)** - Android environment integrity inspection tool for root, hook, bootloader, SELinux, virtualization, and attestation signals. `FOSS`
@@ -158,7 +147,6 @@ Since Google's mid-2025 changes, `DEVICE_INTEGRITY` requires a **locked bootload
 </details>
 
 - **[⭐ HMA-OSS](https://github.com/frknkrc44/HMA-OSS)** - FOSS rewrite of Hide My Applist; hides your app list, settings, and package installers. `FOSS` `[M]` `[K]`
-- **[⭐ Shamiko](https://github.com/LSPosed/LSPosed.github.io/releases)** - Hides Magisk root from detection. `Proprietary` `[M]`
 - **[⭐ TEESimulator](https://github.com/JingMatrix/TEESimulator)** - Provides a software KeyMint for selected apps and signs attestations using a user-supplied keybox. `FOSS` `[M]` `[K]` `[A]`
 - **[Always Strong](https://gitlab.com/Evokerr/AlwaysStrong)** - Bundles TEESimulator-RS and PlayIntegrityFork into a single module for strong integrity on rooted devices. `FOSS` `[M]` `[K]` `[A]`
 - **[AuditPatch](https://github.com/silvzr/AuditPatch)** - Hooks `logd` to replace sensitive SELinux contexts in the audit log, fixing AVC log leak detection without SUSFS or ZygiskNext. `Proprietary` `[M]` `[K]`
@@ -177,6 +165,7 @@ Since Google's mid-2025 changes, `DEVICE_INTEGRITY` requires a **locked bootload
 - **[ReZygisk's Treat Wheel](https://github.com/PerformanC/Treat-Wheel-Zygisk)** - Hides Magisk and root traces for ReZygisk. `FOSS` `[M]` `[K]` `[A]`
 - **[RKP Manufacturer Auto-Match](https://github.com/Najip/RKP-Mfr-Auto-Match)** - Matches manufacturer properties to the active RKP keybox at boot for supported keystore modules. `FOSS` `[M]` `[K]` `[A]`
 - **[Sensitive Props](https://github.com/Pixel-Props/sensitive-props)** - Modifies system properties and applies device-specific fixes to bypass SafetyNet/Play Integrity. `FOSS` `[M]` `[A]`
+- **[Shamiko](https://github.com/LSPosed/LSPosed.github.io/releases)** - Hides Magisk root from detection. `Proprietary` `[M]`
 - **[Specter](https://github.com/dpejoh/specter)** - Unified Play Integrity and root hiding stack for Android. Successor of Yurikey. `FOSS` `[M]` `[K]` `[A]`
 - **[TEESimulator-RS](https://github.com/Enginex0/TEESimulator-RS)** - Fork of TEESimulator with native Rust certificate generation, key persistence, and AOSP-compliant attestation behavior. `FOSS` `[M]` `[K]` `[A]`
 - **[Tricky Addon – Update Target List](https://github.com/KOWX712/Tricky-Addon-Update-Target-List)** - KSU WebUI to configure TrickyStore's `target.txt`. `FOSS` `[K]` `[A]`
@@ -186,19 +175,13 @@ Since Google's mid-2025 changes, `DEVICE_INTEGRITY` requires a **locked bootload
 - **[YuriKey](https://github.com/dpejoh/yurikey)** - Configures keybox-based attestation with Tricky Store or TEESimulator for Play Integrity. `FOSS` `[M]` `[K]` `[A]`
 - **[Zygisk Assistant](https://github.com/snake-4/Zygisk-Assistant)** - Hides root on KernelSU, Magisk and APatch using Zygisk. `FOSS` `[M]` `[K]` `[A]`
 
-> [!TIP]
-> Combine these with a [Zygisk implementation](#zygisk).
-
-> [!NOTE]
-> KernelSU hides earlier: unpermitted apps cannot see `su`, and SUSFS hides paths and mounts in the kernel. That is why the SUSFS tools below list `[K]` only.
-
 ---
 
 ## Susfs
 
 <details><summary><strong>What is SUSFS?</strong></summary>
 
-SUSFS (Systemless User Space File System) is a kernel-level module that allows root-hiding and system modifications without altering the system partition. It provides a stealthy environment for modules to operate, making it harder for apps to detect root or modifications.
+SUSFS (Systemless User Space File System) is a kernel-level module that allows root-hiding and system modifications without altering the system partition.
 
 </details>
 
@@ -211,7 +194,7 @@ SUSFS (Systemless User Space File System) is a kernel-level module that allows r
 - ~~ReSuSFS~~: Removed on author's request
 
 > [!TIP]
-> New to SUSFS? The [SUSFS Root Hiding Guide](../rooting-guides/susfs-guide.md) covers requirements, patched kernels versus the loadable kernel module, configuration and verification. For metamodules that avoid mounts entirely, see [NoMount](#metamodules).
+> New to SUSFS? Check out [SUSFS Root Hiding Guide](../rooting-guides/susfs-guide.md) for requirements, configuration and verification etc.
 
 ---
 
