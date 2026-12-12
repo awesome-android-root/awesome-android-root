@@ -121,14 +121,14 @@ CI runs these checks and blocks the pull request when one fails. Run them locall
 ```bash
 bun install
 bun run check:links   # internal links and anchors
-bun run lint:entries  # entry format, badges and ordering; warns if app-index.json is stale
+bun run lint:entries  # entry format, badges and ordering
 bun run typecheck
 bun run test
 bun run docs:build
 bun run test:llms     # verifies generated Markdown endpoints, llms.txt and llms-full.txt
 ```
 
-After adding, removing, or relinking an entry, run `bun run index:build` and commit the regenerated `docs/public/app-index.json`. The `bun run test:browser` browser tests also need Google Chrome, or a compatible browser set in `CHROMIUM_PATH`.
+After adding, removing, or relinking an entry, `bun run docs:build` regenerates the app index automatically; for a standalone local refresh, run `bun run index:build`. The generated `docs/public/app-index.json` is git-ignored and deployed at [`https://awesome-android-root.xyz/app-index.json`](https://awesome-android-root.xyz/app-index.json) on every site deployment, so do not commit it. The `bun run test:browser` browser tests also need Google Chrome, or a compatible browser set in `CHROMIUM_PATH`.
 
 ## Other contributions
 

@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  issues: write
+  pull-requests: write
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -85,6 +87,7 @@ jobs:
               github.event.pull_request.head.repo.full_name == github.repository
             )
           )
+        id: deploy
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -95,3 +98,50 @@ jobs:
             --project-name=awesome-android-root
             --branch=${{ github.event_name == 'push' && 'main' || format('pr-{0}', github.event.pull_request.number) }}
             --commit-dirty=true
+
+      - name: Add deployment link to the workflow summary
+        if: success() && steps.deploy.outputs.deployment-url != ''
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: echo "[Open deployed site](${DEPLOYMENT_URL})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish Cloudflare preview link on the pull request
+        if: >-
+          success() &&
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v9
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url }}
+        with:
+          script: |
+            const marker = '<!-- cloudflare-preview-link -->'
+            const url = process.env.PREVIEW_URL?.trim()
+            if (!url) throw new Error('Wrangler did not provide a Cloudflare Pages preview URL.')
+
+            const body = `${marker}\n## Cloudflare preview\n\n[Open the deployed pull request preview](${url})\n`
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              per_page: 100
+            })
+            const previous = comments.find((comment) =>
+              comment.user?.type === 'Bot' && comment.body?.includes(marker)
+            )
+
+            if (previous) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: previous.id,
+                body
+              })
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body
+              })
+            }

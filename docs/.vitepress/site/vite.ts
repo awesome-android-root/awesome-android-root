@@ -1,4 +1,3 @@
-import { rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { UserConfig } from 'vitepress'
 import type { Plugin } from 'vite'
@@ -19,19 +18,6 @@ const systemFonts: Plugin = {
   }
 }
 
-/**
- * docs/public/app-index.json stays fetchable through raw.githubusercontent.com,
- * but it is not part of the deployed site, so remove the copy Vite emits.
- */
-const dropAppIndex: Plugin = {
-  name: 'aar-drop-app-index',
-  apply: 'build',
-  enforce: 'post',
-  closeBundle() {
-    rmSync(fileURLToPath(new URL('../dist/app-index.json', import.meta.url)), { force: true })
-  }
-}
-
 export const vite: NonNullable<UserConfig['vite']> = {
   plugins: [
     llmstxt({
@@ -49,8 +35,7 @@ export const vite: NonNullable<UserConfig['vite']> = {
       // Accept: text/markdown keeps working for every published route.
       ignoreFilesPerOutput: { llmsTxt: [...UNLISTED_PAGES], llmsFullTxt: [...UNLISTED_PAGES] }
     }),
-    systemFonts,
-    dropAppIndex
+    systemFonts
   ],
   build: { target: 'es2024', chunkSizeWarningLimit: 1000 },
   server: {

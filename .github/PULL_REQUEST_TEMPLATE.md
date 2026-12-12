@@ -2,7 +2,7 @@
 
 ## What does this change?
 
-<!-- One or two sentences. Link the source for new entries. -->
+<!-- One or two sentences. Link the source for new entries. After CI deploys a same-repository PR, the Cloudflare preview link is posted as a comment. -->
 
 Fixes #
 
