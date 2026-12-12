@@ -202,7 +202,7 @@ interface Collection {
 }
 
 /** The app index and the summary counts, collected in one pass over all entries. */
-export function collectEntries(files: readonly ParsedFile[]): Collection {
+function collect(files: readonly ParsedFile[]): Collection {
   const entries: EntryIndex['entries'] = []
   const pages: Record<string, number> = {}
   const counts: Counts = { total: 0, rootApps: 0, magisk: 0, kernelsu: 0, apatch: 0, lsposed: 0 }
@@ -281,7 +281,7 @@ if (import.meta.main) {
   const errors = issues.filter((entry) => entry.severity === 'error').length
   console.log(`\n${errors} error(s), ${issues.length - errors} warning(s).`)
 
-  const { index, pages, counts } = collectEntries(files)
+  const { index, pages, counts } = collect(files)
   if (process.argv.includes('--check')) {
     // Check-only: never write generated artifacts.
     if (errors) process.exitCode = 1
