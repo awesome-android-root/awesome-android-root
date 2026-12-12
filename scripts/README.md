@@ -35,9 +35,9 @@ It is intentionally not committed: `docs/public/app-index.json` is git-ignored
 and rebuilt automatically by `bun run docs:build` before VitePress runs. Each
 site deployment therefore includes the current index at
 [`https://awesome-android-root.xyz/app-index.json`](https://awesome-android-root.xyz/app-index.json).
-Each record carries the entry name (`n`), its primary link (`u`), every link on
-the line (`a`), the badges (`t`), the category page (`p`) and the section
-heading inside that page (`s`).
+The JSON object contains only an `entries` array. Each record has the entry
+name (`n`), primary URL (`u`), all unique URLs on the line (`a`, primary first)
+and category page slug (`p`).
 
 The same run regenerates the count page and JSON consumed by shields.io
 badges: `docs/count.md` (published at `/count`) and `docs/public/count.json`

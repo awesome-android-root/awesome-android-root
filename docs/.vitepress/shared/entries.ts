@@ -60,7 +60,7 @@ export interface Entry extends EntryLine {
   description: string
   /** Last h2/h3 heading, used for ordering checks. */
   section: string | null
-  /** Last h2/h3/h4 heading, recorded in the app index. */
+  /** Last h2/h3/h4 heading, used by the search index. */
   indexSection: string
 }
 
@@ -80,10 +80,7 @@ export interface ParsedFile {
 }
 
 export interface EntryIndex {
-  source: string
-  count: number
-  pages: Record<string, number>
-  entries: { n: string; u: string; a: string[]; t: string[]; p: string; s: string }[]
+  entries: { n: string; u: string; a: string[]; p: string }[]
 }
 
 /**
