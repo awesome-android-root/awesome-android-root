@@ -6,7 +6,7 @@
  * its source directory: `rooting-guides/index.md` is served at
  * `/rooting-guides.md`, so its `./magisk-guide.md` link would resolve to
  * `/magisk-guide.md` there. Links written as clean routes (`/faqs`,
- * `./system#vbmeta-mods`) also lead agents to HTML instead of Markdown.
+ * `./system#webview`) also lead agents to HTML instead of Markdown.
  *
  * After the plugin has written its files, this pass:
  *

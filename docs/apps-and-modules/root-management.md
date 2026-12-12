@@ -24,9 +24,12 @@ Browse managers for Magisk, KernelSU and APatch, temporary-root tools, module ma
 ## Root Managers
 
 - **[⭐ KernelSU](https://github.com/tiann/KernelSU)** - Provides kernel-based root access and module management. `FOSS`
-- **[Magisk](https://github.com/topjohnwu/Magisk)** - Provides systemless root access and module management. `FOSS`
 - **[APatch](https://github.com/bmax121/APatch)** - Provides kernel-based root access with userspace and kernel module support. `FOSS`
 - **[Aster](https://github.com/LyraVoid/Aster)** - Root manager built on KernelPatch and continuing the APatch capability chain, with APM and KPM modules, a module repository and protected runtime operations. `FOSS`
+- **[Magisk](https://github.com/topjohnwu/Magisk)** - Provides systemless root access and module management. `FOSS`
+
+### KernelSU Forks
+
 - **[BakaSU](https://github.com/Baka-SU/BakaSU)** - Kernel-based root solution formerly known as ReSukiSU, with metamodule mounting, tracepoint, manual and SUSFS inline hook modes, and built-in SUSFS management. `FOSS`
 - **[FinaSU](https://github.com/LyraVoid/FinaSU)** - KernelSU fork with the built-in FolkZygisk engine, a Sui Shizuku backend, Folk-Mount with an optional NoMount backend, kernel-level hiding and a theme store. `FOSS`
 - **[FolkPatch](https://github.com/LyraVoid/FolkPatch)** - Manages root access and modules using an APatch-based interface. `FOSS`
@@ -55,8 +58,8 @@ Exploits such as **DirtyFrag (CVE-2026-43284)** and **GhostLock (CVE-2026-43499)
 
 - **[⭐ DirtyFrag](https://github.com/mitschud/DirtyFrag)** - Ephemeral root exploit for CVE-2026-43284 that grants in-memory root via page-cache and can load KernelSU without bootloader unlock. `FOSS`
 - **[⭐ Root My Galaxy](https://github.com/BuSung-dev/Root-My-Galaxy)** - Temporary root via GhostLock on supported Samsung Galaxy device and firmware combinations, with the bootloader locked. `FOSS`
-- **⭐ [Shark-en](https://github.com/kpgc10kai/Shark-en)** - One-click temporary root and manager-switching tool for multiple Android devices based on Yunnijian/Shark-Releases in English. `FOSS`
-- **[Roo My Galaxy Next](https://github.com/rushiranpise/Root-My-Galaxy-Next)** - Based on Root My Galaxy app with some improvements and actively maintained.
+- **[⭐ Shark-en](https://github.com/kpgc10kai/Shark-en)** - One-click temporary root and manager-switching tool for multiple Android devices based on Yunnijian/Shark-Releases in English. `FOSS`
+- **[Roo My Galaxy Next](https://github.com/rushiranpise/Root-My-Galaxy-Next)** - Based on Root My Galaxy app with some improvements and actively maintained. `FOSS`
 - **[Shark](https://github.com/Yunnijian/Shark-Releases)** - Uses Shizuku or Stellar and a POSIX-timer exploit to load a KernelSU-compatible module on selected vulnerable OnePlus, OPPO, Realme and iQOO builds. `Proprietary`
 
 > [!TIP]
@@ -114,12 +117,12 @@ Exploits such as **DirtyFrag (CVE-2026-43284)** and **GhostLock (CVE-2026-43499)
 - **[⭐ Duck Detector Fork](https://github.com/rrr333nnn333/Duck-Detector-Refactoring)** - Checks Android devices for root, hooking, boot-state, attestation and virtualization signals. `FOSS`
 - **[Android-Device-Trust](https://github.com/reveny/Android-Device-Trust)** - Android device attestation and fingerprinting tool. `FOSS`
 - **[Chunqiu Detector](https://github.com/mingzun09/Chunqiu-Detector-Problem-solution)** - Solutions, scripts, and modules for bypassing and troubleshooting Chunqiu Detector checks on rooted Android devices. `FOSS`
-- **[JingMatrix Demo App](https://github.com/JingMatrix/Demo)** - A demo app to detect Zygote injections. `FOSS`
 - **[Detection](https://github.com/rushiranpise/detection)** - Lists Android apps and tools that test a device for root, Xposed/LSPosed modules, custom ROMs, unlocked bootloaders, SafetyNet and Play Integrity, with package names and versions. `Proprietary`
 - **[DirtySepolicy](https://github.com/LSPosed/DirtySepolicy)** - Queries the device SELinux policy from an app zygote and reports the dirty rules injected by userspace root and hooking solutions. `FOSS`
 - **[Duck Detector](https://github.com/eltavine/Duck-Detector-Refactoring)** - Android environment integrity inspection tool for root, hook, bootloader, SELinux, virtualization, and attestation signals. `FOSS`
 - **[FOSS Root Checker](https://github.com/Chill-Astro/FOSS-Root-Checker)** - Root checker that shows the checks it runs, with an offline build that leaves out the update checker. `FOSS`
 - **[GarudaDefender](https://github.com/kikyps/GarudaDefender)** - RASP sample that reports root, hooking, emulator, debugger and memory-patch signals, shipped as an APK to test the framework's detection. `Proprietary`
+- **[JingMatrix Demo App](https://github.com/JingMatrix/Demo)** - A demo app to detect Zygote injections. `FOSS`
 - **[Key Attestation](https://github.com/VisionR1/KeyAttestation)** - Generates, saves, parses and verifies Android key and ID attestation certificate chains for self-testing and diagnostics. `FOSS`
 - **[Kknd Root Detector](https://github.com/juanma0511/Kknd_Root_Detector)** - Deep root, hook framework, SELinux and system integrity detection combining native C++ and Kotlin checks. `FOSS`
 - **[MagiskDetection](https://github.com/apkunpacker/MagiskDetection)** - Collects proof-of-concept apps for detecting root and Magisk. `Proprietary`

@@ -62,7 +62,7 @@ const APP_CATEGORIES: LinkedGroup[] = [
   ]),
   category('System', 'system', 'settings', [
     ['System Tweaks', 'system-tweaks'],
-    ['VBMeta Mods', 'vbmeta-mods'],
+    ['WebView', 'webview'],
     ['System UI & Framework', 'system-ui-framework'],
     ['AOSP (Android Open Source Project)', 'aosp-android-open-source-project'],
     ['ColorOS (Oppo)', 'coloros-oppo'],

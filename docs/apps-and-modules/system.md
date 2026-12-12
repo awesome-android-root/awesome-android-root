@@ -1,7 +1,7 @@
 ---
 layout: doc
 title: System Tweaks for Rooted Android
-description: Browse system tweak and VBMeta modules, OEM System UI frameworks, boot and startup scripts, package management, permissions, AppOps and diagnostics for root.
+description: Browse system tweak and WebView modules, OEM System UI frameworks, boot and startup, package management, permissions, AppOps and diagnostics for root.
 head:
   - - meta
     - name: robots
@@ -11,7 +11,7 @@ head:
       content: Awesome Android Root
   - - meta
     - name: twitter:description
-      content: Browse system tweak and VBMeta modules, OEM System UI frameworks, boot and startup scripts, package management, permissions, AppOps and diagnostics for root.
+      content: Browse system tweak and WebView modules, OEM System UI frameworks, boot and startup, package management, permissions, AppOps and diagnostics for root.
 ---
 
 # System Tweaks for Rooted Android
@@ -94,6 +94,9 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 - **[MiPushFramework](https://github.com/magisk317/MiPushFramework)** - Provides Xiaomi system-level push service as com.xiaomi.xmsf on non-MIUI devices with notification rewriting and HyperIsland support. `FOSS` `[LSP]`
 - **[Multi Userui Enabler](https://github.com/InsertX2k/multiuseruienabler)** - Attempts to enable the multi-user interface. `FOSS` `[M]`
 - **[Noogle Magisk](https://github.com/SelfRef/noogle-magisk)** - Magisk modules for removing/replacing Google applications on stock Android 11-17. `FOSS` `[M]` `[K]` `[A]`
+- **[Secure Element Access](https://github.com/jqssun/android-se-access)** - Enables access to the secure element for trusted apps. `FOSS`
+- **[Steps](https://github.com/xiaoji0308/Steps)** - Simulates additional steps in the HyperOS step counter on Xiaomi, Redmi and POCO devices, with a WebUI and an adjustment log. `Proprietary` `[M]` `[K]`
+- **[TWRP A/B Retention Script](https://github.com/Magisk-Modules-Repo/twrp-keep)** - Keeps TWRP installed after an A/B OTA. `FOSS` `[M]`
 
 <details><summary><strong>What is VBMeta</strong></summary>
 
@@ -103,9 +106,6 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 </details>
 
 - **[VBMeta Disguiser](https://github.com/Astoritin/VBMetaDisguiser)** - Spoofs verified-boot properties without changing hardware attestation results. `FOSS` `[M]` `[K]` `[A]`
-- **[Secure Element Access](https://github.com/jqssun/android-se-access)** - Enables access to the secure element for trusted apps. `FOSS`
-- **[Steps](https://github.com/xiaoji0308/Steps)** - Simulates additional steps in the HyperOS step counter on Xiaomi, Redmi and POCO devices, with a WebUI and an adjustment log. `Proprietary` `[M]` `[K]`
-- **[TWRP A/B Retention Script](https://github.com/Magisk-Modules-Repo/twrp-keep)** - Keeps TWRP installed after an A/B OTA. `FOSS` `[M]`
 
 ### WebView
 

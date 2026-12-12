@@ -76,7 +76,7 @@ Entries live in [`docs/apps-and-modules/`](docs/apps-and-modules/index.md), the 
 | Category | Site  | Covers |
 | :--- | :---: | :--- |
 | **[Root Management](docs/apps-and-modules/root-management.md)** | [Open ↗](https://awesome-android-root.xyz/apps-and-modules/root-management) | Root managers, temporary root, module managers, metamodules, LSPosed, Zygisk, root hiding, Play Integrity |
-| **[System](docs/apps-and-modules/system.md)** | [Open ↗](https://awesome-android-root.xyz/apps-and-modules/system) | System tweaks, VBMeta, System UI and OEM frameworks, boot and startup, app and package management |
+| **[System](docs/apps-and-modules/system.md)** | [Open ↗](https://awesome-android-root.xyz/apps-and-modules/system) | System tweaks, WebView, System UI and OEM frameworks, boot and startup, app and package management |
 | **[Performance & Battery](docs/apps-and-modules/performance.md)** | [Open ↗](https://awesome-android-root.xyz/apps-and-modules/performance) | Performance tuning, kernels, memory, battery and charging |
 | **[Privacy](docs/apps-and-modules/privacy.md)** | [Open ↗](https://awesome-android-root.xyz/apps-and-modules/privacy) | Privacy tools, device ID and location spoofing, app isolation |
 | **[Security](docs/apps-and-modules/security.md)** | [Open ↗](https://awesome-android-root.xyz/apps-and-modules/security) | Security tools and firewalls |

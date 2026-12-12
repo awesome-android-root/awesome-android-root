@@ -233,11 +233,11 @@ describe('directory filters', () => {
     await page.waitForFunction(() => location.pathname.endsWith('/apps-and-modules/system'))
     // VitePress keeps the outgoing page mounted until the destination chunk loads.
     // Wait for system-only content so fill() cannot type into the old page's input.
-    await page.waitForSelector('#vbmeta-mods')
+    await page.waitForSelector('#webview')
     await waitForAllEntries()
-    await page.locator('.filter-search input').fill('VBMeta Disguiser')
+    await page.locator('.filter-search input').fill('AnyWebView')
     await page.waitForFunction(() => document.querySelector('.filter-count')?.textContent?.startsWith('1 of '))
-    expect(await page.$eval('#vbmeta-mods', (node) => (node as HTMLElement).hidden)).toBe(false)
+    expect(await page.$eval('#webview', (node) => (node as HTMLElement).hidden)).toBe(false)
     expect(await page.$eval('#system-ui-framework', (node) => (node as HTMLElement).hidden)).toBe(true)
   })
 })

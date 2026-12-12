@@ -39,7 +39,7 @@ describe('internal link rewriting', () => {
     'rooting-guides/index.md': '# Guides\n',
     'rooting-guides/magisk-guide.md': '# Magisk\n\n## Install\n',
     'apps-and-modules/index.md': '# Apps\n',
-    'apps-and-modules/system.md': '# System\n\n## VBMeta Mods\n',
+    'apps-and-modules/system.md': '# System\n\n## WebView\n',
     'general-guides/ad blocking.md': '# Ad blocking\n',
     'unpublished.md': '# Not published\n',
     'public/images/logo.svg': '<svg/>'
@@ -105,7 +105,7 @@ describe('internal link rewriting', () => {
       '',
       '| Page | Note |',
       '| --- | --- |',
-      '| [System](../apps-and-modules/system.md#vbmeta-mods) | `./magisk-guide.md` |',
+      '| [System](../apps-and-modules/system.md#webview) | `./magisk-guide.md` |',
       '',
       '> [Quoted](./magisk-guide)',
       '',
@@ -123,7 +123,7 @@ describe('internal link rewriting', () => {
     expect(markdown).toBe(input
       .replace('Read [Magisk](./magisk-guide.md#install), the [FAQ](../faqs.md)', 'Read [Magisk](/rooting-guides/magisk-guide.md#install), the [FAQ](/faqs.md)')
       .replace('- [Apps](../apps-and-modules/)', '- [Apps](/apps-and-modules.md)')
-      .replace('| [System](../apps-and-modules/system.md#vbmeta-mods)', '| [System](/apps-and-modules/system.md#vbmeta-mods)')
+      .replace('| [System](../apps-and-modules/system.md#webview)', '| [System](/apps-and-modules/system.md#webview)')
       .replace('> [Quoted](./magisk-guide)', '> [Quoted](/rooting-guides/magisk-guide.md)')
       .replace('(<./magisk-guide.md>)', '(/rooting-guides/magisk-guide.md)'))
     expect(markdown).toContain('description: See [Magisk](./magisk-guide.md)')
