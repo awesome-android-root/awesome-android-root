@@ -44,6 +44,7 @@ Find Android security tools, including firewalls, access controls and system mon
 - **[⭐ Flag Secure Patcher](https://github.com/j-hc/FlagSecurePatcher)** - Patches services jars on-device to disable screenshot restrictions and listeners. `FOSS` `[M]`
 - **[⭐ Move Certificate](https://github.com/ys1231/MoveCertificate)** - Moves user certificates into the system trust store on Android 7 to 16. `FOSS` `[M]` `[K]` `[A]`
 - **[⭐ SSL Killer](https://github.com/Xposed-Modules-Repo/com.simo.ssl.killer)** - Bypasses SSL certificate pinning in supported apps. `Proprietary` `[LSP]`
+- **[ADB-Disabler](https://github.com/Shuos118/ADB-Disabler)** - Disables Developer options, USB debugging and OEM unlocking at boot, with a WebUI and an action button to reapply the protections. `FOSS` `[M]` `[K]` `[A]`
 - **[AlternativeUnlockXposed](https://github.com/leohearts/AlternativeUnlockXposed)** - Unlocks your Android phone with an alternative PIN. `FOSS` `[LSP]`
 - **[Always Trust User Certificates](https://github.com/NVISOsecurity/AlwaysTrustUserCerts)** - Copies installed user CA certificates into the system trust store so all apps trust them. Changes device-wide trust; Android 7 to 16. `Proprietary` `[M]` `[K]`
 - **[Android-FlagSecure-Disabler](https://github.com/BlassGO/Android-FlagSecure-Disabler)** - Disables secure-window and screenshot-observer restrictions, with a DRM compatibility workaround. `FOSS` `[M]` `[K]`
@@ -55,6 +56,7 @@ Find Android security tools, including firewalls, access controls and system mon
 - **[CertBridge](https://github.com/Eikeitsu/CertBridge)** - Merges Reqable, ProxyPin and custom PEM certificates into the Android system trust store without rewriting the system partition, with a WebUI, hot mount and automatic APEX Conscrypt injection on Android 14+. Android 7-16. `FOSS` `[M]` `[K]` `[A]`
 - **[Custom Certificate Authorities](https://github.com/Magisk-Modules-Alt-Repo/custom-certificate-authorities)** - Moves user-installed certificate authorities into the system trust store, making them trusted by all apps. `FOSS` `[M]`
 - **[Custom Certificates](https://github.com/YujiaCheng1996/custom-certificates)** - Adds custom certificates to the system trust store. `FOSS` `[M]` `[K]`
+- **[deadhand](https://github.com/VD171/deadhand)** - Irreversibly wipes the device through a crypto-shred and factory reset when Volume Down and Volume Up are held together; ships disarmed and in dry-run mode. `FOSS` `[M]` `[K]` `[A]`
 - **[FLAG_SECURE-next](https://github.com/Dev97633/FLAG_SECURE-next)** - Disables FLAG_SECURE globally, allowing secure windows to be screenshotted and recorded. `FOSS` `[LSP]`
 - **[FreeUnlock](https://github.com/TheWhiteDog9487/FreeUnlock)** - Disables Android's 72-hour requirement to unlock with a password. Weakens screen-lock security; state resets on reboot. `FOSS` `[LSP]`
 - **[ih8SecureLock](https://github.com/j-hc/ih8SecureLock)** - Prevents apps from blocking or detecting screenshots using Zygisk. `FOSS` `[M]` `[K]`

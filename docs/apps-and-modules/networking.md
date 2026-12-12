@@ -51,6 +51,9 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 - **[FlClash](https://github.com/chen08209/FlClash)** - Provides a multi-platform proxy client based on Clash Meta. `FOSS`
 - **[Github-direct](https://github.com/FxxkLocation/Github-direct)** - Per-app connectivity module combining pollution-resistant DNS, verified endpoint candidates and transparent TCP/TLS relaying over IPv4 and IPv6, with fail-open rollback and a VPN backend for devices without root. GitHub is the validated profile; Google, YouTube, Discord and OpenAI routing stays experimental and off by default. `FOSS` `[M]` `[K]` `[LSP]`
 - **[Happwner](https://github.com/Omegaplexx/Happwner)** - Decrypts and exports Happ proxy subscriptions for use in other VPN clients. `FOSS` `[LSP]`
+- **[KernelSU-Tailscaled](https://github.com/WayneShao/KernelSU-Tailscaled)** - Runs the official Tailscale daemon as a KernelSU module with a local WebUI and lifecycle controls, without occupying Android's VPN slot. `FOSS` `[K]`
+- **[Magic V2Ray](https://github.com/vincentng295/Magic_V2Ray)** - Proxy client and root module that routes traffic through Xray-core, with a Web UI for subscriptions and hotspot sharing. `FOSS` `[M]` `[K]` `[A]`
+- **[Magisk NetBird](https://github.com/ahsaboy/magisk-netbird)** - Runs the official NetBird mesh-VPN daemon as a root module, with optional DNS interception and a WebUI for status and peers. `Proprietary` `[M]` `[K]`
 - **[Magisk Tailscaled](https://github.com/anasfanani/magisk-tailscaled)** - Runs Tailscale's daemon in userspace on rooted Android so it coexists with another active VPN. arm and arm64 only; MagicDNS does not work. `FOSS` `[M]` `[K]`
 - **[NetProxy-Magisk](https://github.com/Fanju6/NetProxy-Magisk)** - Starts and stops a transparent proxy based on Xray. `FOSS` `[M]` `[A]`
 - **[NoVPNDetect](https://github.com/RuslanUC/NoVPNDetect)** - Prevents some apps from detecting your phone is connected to a VPN. `FOSS` `[LSP]`
@@ -59,6 +62,7 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 - **[Shellscaled](https://github.com/KyuubiRan/Shellscaled)** - Runs Tailscale's tailscaled daemon natively on rooted Android. `FOSS` `[M]` `[K]`
 - **[Surfing](https://github.com/GitMetaio/Surfing)** - Runs Clash/Mihomo, sing-box, V2Ray, Xray or Hysteria proxy services. `FOSS` `[M]` `[K]` `[A]`
 - **[Tailscale-android-cli](https://github.com/anasfanani/tailscale-android-cli)** - Provides a Tailscale command-line interface for Android. `FOSS`
+- **[tailscale-bindhosts](https://github.com/PEMessage/tailscale-bindhosts)** - Writes Tailscale MagicDNS names into the system hosts file through bindhosts so peer names resolve for Magisk, KernelSU and APatch Tailscale modules. `FOSS` `[M]` `[K]` `[A]`
 - **[VPN Hide](https://github.com/okhsunrog/vpnhide)** - Hides VPN connections from selected apps using LSPosed and a compatible kernel or Zygisk backend. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[VPN Hotspot](https://github.com/Mygod/VPNHotspot)** - Shares a VPN connection over a hotspot or repeater. `FOSS`
 - **[VPNHide Next](https://github.com/soranerai/vpnhide_next)** - Hides VPN connections from selected apps using LSPosed and a kernel backend installed as a root module. `FOSS` `[LSP]`
@@ -70,6 +74,7 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 ## Wi-Fi & Mobile Data
 
 - **[Airplane Scheduler](https://github.com/probecat/airplane-scheduler-app)** - Schedules airplane mode and optional Wi-Fi changes using root or Shizuku. `FOSS` | [🌱](https://f-droid.org/packages/io.github.probecat.airplanescheduler/)
+- **[ColorOS Wi-Fi Sense](https://github.com/mazemingw/coloros-wifi-sense)** - Disconnects from Wi-Fi after a configurable countdown when the signal stays below a set threshold, with optional Fluid Cloud alerts. `FOSS` `[M]` `[K]`
 - **[Data SIM Switcher](https://github.com/jksalcedo/data-sim-switcher)** - Quick Settings tile that switches the default mobile data SIM on dual-SIM devices through a root service started only for the tap, with no daemon or phone-state permissions. Android 7+. `FOSS`
 - **[Hotspot Monitor](https://github.com/justakhi/hotspot-monitor)** - Monitors hotspot clients with per-device speeds, app and domain usage and history reports, and adds per-device telemetry when root is granted. Read-only and offline; the source is under the PolyForm Noncommercial license, which restricts commercial use. `Proprietary`
 - **[Hyper 5G Switch](https://github.com/buffcow/Hyper5GSwitch)** - Adds a 5G switch to the mobile network panel on supported HyperOS devices. `FOSS` `[LSP]`

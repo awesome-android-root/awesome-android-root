@@ -25,6 +25,7 @@ Browse Android terminals, ADB and debugging tools, developer utilities, Linux en
 - **[ADBLive](https://github.com/pangziqiang/adblive)** - Keeps wireless ADB alive on port 5555 with an LSPosed hook that blocks the system from disabling it or killing adbd, plus an optional KernelSU or Magisk watchdog that restores it every 10 seconds. `FOSS` `[LSP]`
 - **[altdb](https://github.com/Dr-TSNG/altdb)** - Runs a separate wireless ADB server over the local network with six-digit TLS pairing and a WebUI, leaving the system adbd and its authorizations untouched. Android 11+ arm64. `FOSS` `[K]`
 - **[Android-ADB-over-WiFi](https://github.com/warren-bank/Android-ADB-over-WiFi)** - Toggles a rooted device's Android Debug Bridge daemon (adbd) between USB and WiFi mode. `FOSS`
+- **[Auto USB](https://github.com/Shuos118/Auto-USB)** - Turns USB debugging on when a data cable is connected and off when it is unplugged, with selectable USB modes in a WebUI. `FOSS` `[M]` `[K]` `[A]`
 - **[Auto USB MTP](https://github.com/Shuoh118/Auto-USB-MTP)** - Hooks UsbDeviceManager and AdbService in the system framework on Android 12+ to automatically switch USB connections to MTP mode when a cable is plugged in. `Proprietary` `[LSP]`
 - **[Debug Assistant](https://github.com/ThePedroo/DebugAssistant)** - Captures logcat logs across three boots. `FOSS` `[M]` `[K]` `[A]`
 - **[Enable MIUI ADB](https://github.com/Ylarod/enable-miui-adb)** - Enables adb install on MIUI/HyperOS without Xiaomi account login or SIM verification via a one-shot KernelSU/Magisk script. `FOSS` `[M]` `[K]` `[A]`
@@ -34,6 +35,7 @@ Browse Android terminals, ADB and debugging tools, developer utilities, Linux en
 - **[Log Catcher](https://github.com/hxreborn/Log-Catcher)** - Captures logcat and kernel messages during startup and archives them as timestamped tarballs after unlock. `FOSS` `[M]` `[K]` `[A]`
 - **[Logcat Extreme](https://play.google.com/store/apps/details?id=scd.lcex)** - Logcat reader and capture tool for rooted Android devices. `Proprietary`
 - **[Loki](https://github.com/trinadhthatakula/Loki)** - Logcat reader that captures, saves and shares another app's logs using root or Shizuku. `FOSS`
+- **[SideWire](https://github.com/mzggr0914/sidewire)** - Native bridge for controlling rooted devices from Windows, macOS or Linux through a KernelSU module and host CLI, without using ADB. `FOSS` `[K]`
 - **[USBManager](https://github.com/TigerSpirit217/USBManager/blob/master/README_ENG.md)** - Shows a USB mode picker when the phone is connected to a computer, with one-tap ADB toggles and optional auto-disable of USB debugging on unplug. `FOSS` `[LSP]`
 - **[Wireless ADB Controller](https://github.com/Magisk-Modules-Alt-Repo/wadbd)** - Enables, disables and manages the wireless ADB daemon per session or at boot, with custom port and key support. `FOSS` `[M]` `[K]` `[A]`
 - **[Wireless ADB Switch](https://github.com/Smooth-E/wireless-adb-switch)** - Toggles wireless debugging using a widget or Quick Settings tile. `FOSS` | [🌱](https://f-droid.org/ru/packages/com.smoothie.wirelessDebuggingSwitch)
@@ -48,6 +50,7 @@ Browse Android terminals, ADB and debugging tools, developer utilities, Linux en
 - **[FIRERPA (lamda)](https://github.com/firerpa/lamda)** - On-device control platform driven by a Python client: remote desktop streaming, UI/OCR automation, traffic capture, built-in Frida and proxy/VPN networking. Runs with or without root. `FOSS`
 - **[Geto](https://github.com/T31n/Geto)** - Applies device settings automatically when selected apps are launched, using `WRITE_SECURE_SETTINGS` granted through Shizuku or root. `FOSS` | [🌱](https://f-droid.org/en/packages/com.android.geto/)
 - **[Rootless Store](https://github.com/Resilien-Mobile/RootlessStore)** - Manages and runs plugins and automations through the app shell, Shizuku/ADB or optional root. Inspect plugins before granting elevated access. `FOSS`
+- **[ssmcp](https://github.com/LIghtJUNction/ssmcp)** - Self-hosted MCP gateway and CLI that exposes selected files and folders to AI clients, with an Android app for file sharing. `FOSS`
 - **[Zafiro](https://github.com/niki914/zafiro)** - BYOK AI agent with phone control, native Shell and Python 3, and Skills and MCP support. Runs via Shizuku with root optional. `FOSS` `[LSP]`
 
 ## Developer Tools
@@ -108,6 +111,7 @@ Frida allows you to inject your own scripts into black box processes, enabling y
 ## Linux Environments
 
 - **[⭐ Droidspaces](https://github.com/ravindu644/Droidspaces-OSS)** - Runs Linux environments on Android with init system support. `FOSS`
+- **[AnCLI](https://github.com/AHLLX/AnCLI)** - Manages a systemless Ubuntu PRoot container and installs or wraps CLI tools such as Claude Code and OpenCode. `FOSS` `[M]` `[K]` `[A]`
 - **[Boot Nethunter](https://github.com/cipherswami/boot-nethunter)** - Starts an existing Kali NetHunter chroot from Termux. `FOSS`
 - **[Chroot Distro](https://github.com/Magisk-Modules-Alt-Repo/chroot-distro)** - Installs GNU/Linux distributions in a chroot on Android. `FOSS` `[M]` `[A]`
 - **[DebDroid](https://github.com/NICUP14/DebDroid)** - Debian Container Runtime for Android. `FOSS` 

@@ -29,6 +29,7 @@ Find Android ad blockers, DNS filters and hosts-file tools, including apps and r
 - **[⭐ AdAway](https://github.com/AdAway/AdAway)** - Blocks ads using a hosts file with root or a local VPN without root. `FOSS` | [🌱](https://f-droid.org/packages/org.adaway)
 - **[⭐ Bindhosts](https://github.com/bindhosts/bindhosts)** - Provides a self-updating systemless hosts file for ad blocking. `FOSS` `[M]` `[K]` `[A]`
 - **[AdAway Helper](https://github.com/DEMONNICA/AdAway-Helper)** - Mounts a hosts file so AdAway can work on KernelSU and its variants. `FOSS` `[M]` `[K]` `[A]`
+- **[ADBlocker](https://github.com/lihenggui/ADBlocker)** - Blocks ads and trackers in chosen apps using EasyList, uBlock Origin and AdGuard-compatible filter lists. Uses root filtering or a local VPN; an optional LSPosed hook covers certificate-pinned apps. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[AdClose](https://github.com/Xposed-Modules-Repo/com.close.hook.ads/)** - Blocks ads by intercepting ad SDK loading and advertising requests in apps. `Proprietary` `[LSP]`
 - **[AdGuard](https://adguard.com/en/adguard-android/overview.html)** - Blocks ads and trackers on Android. `Proprietary`
 - **[Ads Kill](https://github.com/Shuoh118/Ads-kill)** - Removes splash screens and in-app ads in scoped Android apps by hooking common ad SDKs and ad views. `FOSS` `[LSP]`
@@ -48,6 +49,7 @@ Find Android ad blockers, DNS filters and hosts-file tools, including apps and r
 
 ## DNS & Network Filtering
 
+- **[AD Killer by NFQUEUE](https://github.com/fengwenhua/AD_Killer_By_NFQUEUE)** - Blocks ads and trackers at the packet level through an NFQUEUE daemon, with per-app scope, custom rules and a WebUI; does not occupy the VPN slot. `FOSS` `[M]` `[K]` `[A]`
 - **[AdBlock Pro](https://github.com/Ccmra404/AdBlock-Pro)** - Local DNS ad blocker powered by AdGuard Home with a Material 3 WebUI, per-app exclusion, VPN/TUN automatic bypass, domain observation and optional AI-assisted domain analysis. `FOSS` `[M]` `[K]` `[A]`
 - **[AdGuardHome for Root](https://github.com/twoone-3/AdGuardHomeForRoot/blob/main/README_en.md#adguardhome-for-root)** - Runs AdGuard Home as a local DNS server to filter ads, trackers and malware. `FOSS` `[M]` `[A]`
 - **[DNS Toggle](https://github.com/ELowry/DNSToggle)** - Toggles Private DNS through the Quick Settings panel. `FOSS`
