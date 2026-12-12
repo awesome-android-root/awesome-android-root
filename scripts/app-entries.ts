@@ -6,19 +6,16 @@
  * index in a single parse pass over the files. It never rewrites or reorders
  * entries, it only reports `file:line` for every problem it finds.
  *
- * The index exports every entry to docs/public/app-index.json, with the
- * category page, its section heading and every URL found on the entry line.
- * It is generated during each site build and included in the deployed site at:
+ * The index exports each entry's name, URLs and category page to
+ * docs/public/app-index.json. Each site build publishes it at:
  *
  *   https://awesome-android-root.xyz/app-index.json
  *
  * Entry fields (short keys keep the file small):
  *   n  entry name, without the recommended star
  *   u  primary link of the entry
- *   a  all links on the line (primary link first)
- *   t  badges and store icons (`FOSS`, `[LSP]`, ...)
+ *   a  all unique links on the line (primary link first)
  *   p  category page, without the .md extension
- *   s  section heading inside that page
  *
  * It also regenerates the count page and JSON consumed by shields.io badges:
  * docs/count.md and docs/public/count.json.
@@ -62,7 +59,7 @@ const FRAMEWORK_COUNTERS: Readonly<Record<FrameworkTag, keyof Counts>> = {
 
 // ---- Parsing ----------------------------------------------------------------
 
-/** Parse one category page into records and the lint/index headings it needs. */
+/** Parse one category page into records and the lint/search headings it needs. */
 function parseFile(fileName: string): ParsedRecord[] {
   const file = relative(ROOT, join(DIR, fileName)).replaceAll('\\', '/')
   const records: ParsedRecord[] = []
@@ -200,11 +197,12 @@ interface Counts {
 
 interface Collection {
   index: EntryIndex
+  pages: Record<string, number>
   counts: Counts
 }
 
 /** The app index and the summary counts, collected in one pass over all entries. */
-function collect(files: readonly ParsedFile[]): Collection {
+export function collectEntries(files: readonly ParsedFile[]): Collection {
   const entries: EntryIndex['entries'] = []
   const pages: Record<string, number> = {}
   const counts: Counts = { total: 0, rootApps: 0, magisk: 0, kernelsu: 0, apatch: 0, lsposed: 0 }
@@ -215,9 +213,7 @@ function collect(files: readonly ParsedFile[]): Collection {
         n: record.name,
         u: record.url,
         a: [...new Set(record.links)],
-        t: record.tags,
-        p: page,
-        s: record.indexSection
+        p: page
       })
       pages[page] = (pages[page] ?? 0) + 1
       if (page === 'index') continue
@@ -227,7 +223,7 @@ function collect(files: readonly ParsedFile[]): Collection {
       for (const tag of frameworks) counts[FRAMEWORK_COUNTERS[tag]]++
     }
   }
-  return { index: { source: 'docs/apps-and-modules/*.md', count: entries.length, pages, entries }, counts }
+  return { index: { entries }, pages, counts }
 }
 
 function countPage(pages: Record<string, number>, counts: Counts): string {
@@ -285,14 +281,14 @@ if (import.meta.main) {
   const errors = issues.filter((entry) => entry.severity === 'error').length
   console.log(`\n${errors} error(s), ${issues.length - errors} warning(s).`)
 
-  const { index, counts } = collect(files)
+  const { index, pages, counts } = collectEntries(files)
   if (process.argv.includes('--check')) {
     // Check-only: never write generated artifacts.
     if (errors) process.exitCode = 1
   } else {
     await Promise.all([
       Bun.write(OUT_FILE, serializeIndex(index)),
-      Bun.write(COUNT_PAGE, countPage(index.pages, counts)),
+      Bun.write(COUNT_PAGE, countPage(pages, counts)),
       Bun.write(COUNT_JSON, countJson(counts))
     ])
   }
