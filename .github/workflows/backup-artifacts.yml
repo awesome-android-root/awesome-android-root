@@ -1,0 +1,199 @@
+name: Backup to Cloudflare Artifacts
+
+on:
+  # Run after the existing Codeberg mirror (22:00 UTC).
+  schedule:
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-cloudflare-artifacts
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Create and verify daily snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      ARTIFACTS_NAMESPACE: aar-backups
+      RETENTION_DAYS: "7"
+
+    steps:
+      - name: Check out the canonical main branch
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Create, upload, and verify snapshot
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ARTIFACTS_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTIFACTS_CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -Eeuo pipefail
+
+          if [[ ! "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]]; then
+            echo "CLOUDFLARE_ACCOUNT_ID must be a 32-character Cloudflare account ID." >&2
+            exit 1
+          fi
+          if [[ -z "$ARTIFACTS_CLOUDFLARE_API_TOKEN" ]]; then
+            echo "ARTIFACTS_CLOUDFLARE_API_TOKEN is not configured." >&2
+            exit 1
+          fi
+
+          api_base="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/artifacts/namespaces/${ARTIFACTS_NAMESPACE}"
+          source_sha="$(git rev-parse HEAD)"
+          source_tree="$(git rev-parse 'HEAD^{tree}')"
+          snapshot_date="$(date -u +%Y%m%d)"
+          repo_name="snapshot-${snapshot_date}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          created_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+          work_dir="$(mktemp -d)"
+          trap 'rm -rf "$work_dir"' EXIT
+          snapshot_dir="${work_dir}/snapshot"
+          verify_dir="${work_dir}/verify"
+          mkdir -p "$snapshot_dir"
+
+          # Export every tracked file from the checked-out commit. No .git
+          # directory or upstream history is copied into the snapshot.
+          git checkout-index --all --prefix="${snapshot_dir}/"
+
+          jq -n \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg branch "main" \
+            --arg commit "$source_sha" \
+            --arg tree "$source_tree" \
+            --arg createdAt "$created_at" \
+            '{
+              schemaVersion: 1,
+              source: {
+                repository: $repository,
+                branch: $branch,
+                commit: $commit,
+                tree: $tree
+              },
+              snapshot: {
+                createdAt: $createdAt,
+                gitHistoryIncluded: false
+              }
+            }' > "${snapshot_dir}/backup-manifest.json"
+
+          # Start a brand-new repository so the Artifact contains one root
+          # commit rather than the source repository's Git history.
+          git -C "$snapshot_dir" init --quiet --initial-branch=main
+          git -C "$snapshot_dir" config user.name "github-actions[bot]"
+          git -C "$snapshot_dir" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$snapshot_dir" add --all
+          git -C "$snapshot_dir" commit --quiet -m "Daily snapshot of ${source_sha}"
+
+          commit_count="$(git -C "$snapshot_dir" rev-list --count HEAD)"
+          parent_count="$(git -C "$snapshot_dir" rev-list --parents -n 1 HEAD | awk '{ print NF - 1 }')"
+          if [[ "$commit_count" != "1" || "$parent_count" != "0" ]]; then
+            echo "Snapshot must contain exactly one root commit." >&2
+            exit 1
+          fi
+
+          # Creating a repository also creates the namespace if it does not
+          # already exist. The API returns a short-lived, repo-scoped Git token.
+          create_body="$(jq -n \
+            --arg name "$repo_name" \
+            --arg description "Daily source snapshot of ${GITHUB_REPOSITORY} (${snapshot_date})" \
+            '{name: $name, description: $description, default_branch: "main", read_only: false}')"
+
+          create_response="$(curl --fail-with-body --silent --show-error \
+            --request POST "${api_base}/repos" \
+            --header "Authorization: Bearer ${ARTIFACTS_CLOUDFLARE_API_TOKEN}" \
+            --header "Content-Type: application/json" \
+            --data "$create_body")"
+
+          jq -e '.success == true' >/dev/null <<< "$create_response"
+          artifacts_remote="$(jq -er '.result.remote' <<< "$create_response")"
+          artifacts_token="$(jq -er '.result.token' <<< "$create_response")"
+          echo "::add-mask::${artifacts_token}"
+
+          # Use environment-based Git config so the token is not embedded in
+          # the remote URL or written into the repository's Git config.
+          GIT_CONFIG_COUNT=1 \
+          GIT_CONFIG_KEY_0=http.extraHeader \
+          GIT_CONFIG_VALUE_0="Authorization: Bearer ${artifacts_token}" \
+            git -C "$snapshot_dir" push --quiet "$artifacts_remote" HEAD:refs/heads/main
+
+          # Clone the uploaded repository and verify the complete tree and
+          # single-commit history before allowing retention cleanup to run.
+          GIT_CONFIG_COUNT=1 \
+          GIT_CONFIG_KEY_0=http.extraHeader \
+          GIT_CONFIG_VALUE_0="Authorization: Bearer ${artifacts_token}" \
+            git clone --quiet --branch main "$artifacts_remote" "$verify_dir"
+
+          expected_tree="$(git -C "$snapshot_dir" rev-parse 'HEAD^{tree}')"
+          actual_tree="$(git -C "$verify_dir" rev-parse 'HEAD^{tree}')"
+          actual_commit_count="$(git -C "$verify_dir" rev-list --count HEAD)"
+          actual_parent_count="$(git -C "$verify_dir" rev-list --parents -n 1 HEAD | awk '{ print NF - 1 }')"
+
+          if [[ "$actual_tree" != "$expected_tree" ]]; then
+            echo "Uploaded snapshot tree does not match the local snapshot." >&2
+            exit 1
+          fi
+          if [[ "$actual_commit_count" != "1" || "$actual_parent_count" != "0" ]]; then
+            echo "Uploaded Artifact does not contain exactly one root commit." >&2
+            exit 1
+          fi
+
+          git -C "$verify_dir" fsck --full --no-reflogs
+          git -C "$verify_dir" show main:backup-manifest.json | \
+            jq -e --arg commit "$source_sha" --arg tree "$source_tree" \
+              '.source.commit == $commit and .source.tree == $tree and .snapshot.gitHistoryIncluded == false' \
+              >/dev/null
+
+          echo "Verified Cloudflare Artifact: ${repo_name}"
+          echo "Source commit: ${source_sha}"
+          echo "Repository: ${artifacts_remote}"
+
+      - name: Prune snapshots outside the retention window
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ARTIFACTS_CLOUDFLARE_API_TOKEN: ${{ secrets.ARTIFACTS_CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -Eeuo pipefail
+
+          api_base="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/artifacts/namespaces/${ARTIFACTS_NAMESPACE}"
+
+          # Keep the current UTC date plus the previous six dates for a
+          # seven-day rolling calendar window.
+          cutoff_date="$(date -u -d "$((RETENTION_DAYS - 1)) days ago" +%Y%m%d)"
+
+          repos_response="$(curl --fail-with-body --silent --show-error --get \
+            "${api_base}/repos" \
+            --header "Authorization: Bearer ${ARTIFACTS_CLOUDFLARE_API_TOKEN}" \
+            --data-urlencode "limit=200" \
+            --data-urlencode "sort=created_at" \
+            --data-urlencode "direction=asc")"
+
+          jq -e '.success == true and (.result | type == "array")' \
+            >/dev/null <<< "$repos_response"
+
+          while IFS=$'\t' read -r repo_name _created_at; do
+            # Only repositories created by this workflow are eligible for deletion.
+            if [[ ! "$repo_name" =~ ^snapshot-([0-9]{8})-[0-9]+-[0-9]+$ ]]; then
+              continue
+            fi
+
+            snapshot_date="${BASH_REMATCH[1]}"
+            if [[ "$snapshot_date" < "$cutoff_date" ]]; then
+              echo "Deleting expired snapshot: ${repo_name}"
+              curl --fail-with-body --silent --show-error \
+                --request DELETE "${api_base}/repos/${repo_name}" \
+                --header "Authorization: Bearer ${ARTIFACTS_CLOUDFLARE_API_TOKEN}" \
+                >/dev/null
+            fi
+          done < <(jq -r '.result[] | [.name, .created_at] | @tsv' <<< "$repos_response")
+
+          echo "Retention cleanup completed. Keeping snapshots dated ${cutoff_date} and later."
