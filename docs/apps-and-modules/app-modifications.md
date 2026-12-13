@@ -42,6 +42,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 - **[BetterHeybox](https://github.com/Mrmiaomrzh/BetterHeybox)** - Adds ad filtering, interface tweaks and downloads to Heybox (Xiaoheihe). `FOSS` `[LSP]`
 - **[Deekseep](https://github.com/lllucccian/Deekseep)** - Adds account, chat, image, interface, and local API tools to the official DeepSeek Android app. `FOSS` `[LSP]`
 - **[Ding](https://github.com/comewhy/io.github.comewhy.ding)** - Adds message privacy, automation and interface controls to DingTalk. `Proprietary` `[LSP]`
+- **[Eclipse 2](https://github.com/Xposed-Modules-Repo/io.github.somilkhan.instaeclipse2)** - Instagram module with ghost mode, downloads, feed cleanup and themes, plus a companion app for settings, logs and updates. Works with Vector or LSPosed, and can also patch Instagram without root. `FOSS` `[LSP]`
 - **[Enhance Google Phone](https://github.com/Rove24/EnhanceGooglePhone)** - Unlocks call recording and other features in Google Phone. `FOSS` `[LSP]`
 - **[F**k Solid Explorer](https://github.com/fzer0x/fucksolidexplorer)** - Unlocks premium features and removes ads in Solid Explorer. `FOSS` `[LSP]`
 - **[FingerprintPay](https://github.com/eritpchy/FingerprintPay)** - Enables fingerprint payment via WeChat, Alipay, Taobao, Tencent QQ, and UnionPay on phones that support fingerprint recognition. `FOSS` `[M]` `[A]` `[LSP]`
