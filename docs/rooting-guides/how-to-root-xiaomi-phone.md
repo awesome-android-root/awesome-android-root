@@ -93,7 +93,7 @@ Xiaomi is among the strictest OEMs for unlocking/root.
 
 ## Device Compatibility
 
-Most Xiaomi/Redmi/POCO devices with unlockable bootloaders can be rooted. Check [XDA Forums](https://forum.xda-developers.com/) for your specific model's status.
+Most Xiaomi/Redmi/POCO devices with unlockable bootloaders can be rooted. Check [XDA Forums](https://xdaforums.com/c/xiaomi.12005/) for your specific model's status.
 
 ### Incompatible / Restricted Devices
 
