@@ -27,3 +27,11 @@ test('directory entries gain labeled metadata without changing anchors or other 
   expect(rendered).toContain('<StoreLink store="fdroid"')
   expect(md.render(source, { relativePath: 'rooting-guides/test.md' })).not.toContain('directory-entry')
 })
+
+test('badge-like inline code in descriptions stays description text', () => {
+  const source = '# Category\n\nIntro.\n\n- **[Example](https://example.com)** - The literal tag `[M]` appears here. `FOSS`\n'
+  const rendered = md.render(source, { relativePath: 'apps-and-modules/test.md' })
+  expect(rendered).toContain('data-frameworks="FOSS"')
+  expect(rendered).toContain('<code>[M]</code>')
+  expect(rendered).not.toContain('entry-chip--magisk')
+})
