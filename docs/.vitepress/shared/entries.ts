@@ -53,7 +53,7 @@ export interface Entry extends EntryLine {
   starred: boolean
   /** Every link on the line, primary link first. */
   links: string[]
-  /** Every inline code span on the line. */
+  /** Tag badges from the trailing badge run, not code in the description. */
   tags: string[]
   badges: Badge[]
   /** Description without the trailing badge run. */
@@ -92,7 +92,6 @@ export const ENTRY_RE = /^-\s+\*\*\[([^\]]+)\]\(([^)\s]+)\)\*\*\s*-?\s*(.*)$/u
 
 const STAR_RE = /\u2B50\uFE0F?/u
 const LINK_RE = /\]\(([^)\s]+)\)/gu
-const CODE_RE = /`([^`]+)`/gu
 /** One trailing badge, either a backtick tag or a store icon link. */
 const TRAILING_BADGE_RE = /(?:`([^`]+)`|\[(🌱|▶\uFE0F?)\]\(([^)\s]+)\))\s*$/u
 
@@ -126,13 +125,15 @@ export function extractBadges(rest: string): { badges: Badge[]; description: str
 /** Name, star, links and badges of one parsed entry line. */
 export function describeEntry(line: EntryLine) {
   const starred = STAR_RE.test(line.rawName)
+  const { badges, description } = extractBadges(line.rest)
   return {
     ...line,
     name: line.rawName.replace(STAR_RE, '').trim(),
     starred,
     links: [line.url, ...[...line.rest.matchAll(LINK_RE)].flatMap((match) => match[1] ?? [])],
-    tags: [...line.rest.matchAll(CODE_RE)].flatMap((match) => match[1] ?? []),
-    ...extractBadges(line.rest)
+    tags: badges.flatMap((badge) => badge.kind === 'tag' ? [badge.value] : []),
+    badges,
+    description
   }
 }
 

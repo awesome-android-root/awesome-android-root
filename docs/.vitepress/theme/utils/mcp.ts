@@ -44,7 +44,15 @@ const UNLISTED_ROUTES = new Set(['/404', '/count'])
 
 /** Same-site, base-relative path without a hash, query, backslash or whitespace. */
 function isLocalPath(value: unknown): value is string {
-  return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') && !/[\\\s#?]/.test(value)
+  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || /[\\\s#?]/.test(value)) return false
+  return value.split('/').every((segment) => {
+    try {
+      const decoded = decodeURIComponent(segment)
+      return decoded !== '.' && decoded !== '..' && !/[\\/]/.test(decoded)
+    } catch {
+      return false
+    }
+  })
 }
 
 /** Validate the fetched page index; the payload is untrusted runtime input. */

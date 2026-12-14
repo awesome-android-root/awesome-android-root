@@ -27,6 +27,10 @@ test('the page index never offers 404, count or unsafe records, and resolves eit
       { title: '404', route: '/404', markdown: '/404.md' },
       { title: 'Count', route: '/count', markdown: '/count.md' },
       { title: 'External', route: '//evil.test/a', markdown: '/a.md' },
+      { title: 'Traversal', route: '/../private', markdown: '/../private.md' },
+      { title: 'Encoded traversal', route: '/%2e%2e/private', markdown: '/%2e%2e/private.md' },
+      { title: 'Encoded separator', route: '/pages%2f..%2fprivate', markdown: '/pages%2f..%2fprivate.md' },
+      { title: 'Malformed encoding', route: '/bad%xy', markdown: '/bad%xy.md' },
       { title: 'Not Markdown', route: '/a', markdown: '/a.html' }
     ]
   })

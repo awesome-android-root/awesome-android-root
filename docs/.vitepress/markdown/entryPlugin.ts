@@ -37,7 +37,7 @@ export function entryPlugin(md: MarkdownIt): void {
       if (seen.has(id)) throw new Error(`Duplicate search anchor ${id} in ${path}`)
       seen.add(id)
 
-      const tags = described.badges.flatMap((badge) => badge.kind === 'tag' ? [badge.value] : [])
+      const tags = described.tags
       const chips = tags.flatMap((tag) => CHIP_LABELS[tag] ? [CHIP_LABELS[tag]] : [])
       item.attrJoin('class', 'directory-entry')
       item.attrSet('id', id)

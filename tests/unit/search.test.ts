@@ -55,6 +55,14 @@ describe('search session', () => {
     expect(found![SEARCH_RESULT_LIMIT - 1]!.meta.title).toBe('Filler 16')
   })
 
+  test('includes exact titles found within Pagefind’s observed top 60', async () => {
+    const filler = Array.from({ length: 59 }, (_, index) => ({ ...result, meta: { title: `Filler ${index}` } }))
+    const exact = { ...result, meta: { title: 'Target' } }
+    const engine = engineWithResults([...filler.slice(0, 54), exact, ...filler.slice(54)])
+    const found = await createSearchSession().run(engine, 'Target')
+    expect(found![0]!.meta.title).toBe('Target')
+  })
+
   test('a smaller result set is returned in full, in relevance order', async () => {
     const pool = Array.from({ length: 10 }, (_, index) => ({ ...result, meta: { title: `Module ${index}` } }))
     const found = await createSearchSession().run(engineWithResults(pool), 'module')
