@@ -101,8 +101,8 @@ Unlocking bootloader **erases everything** on your device. Backup all data first
 **Software Downloads:**
 1. **[Android Platform Tools](https://developer.android.com/studio/releases/platform-tools)** - ADB/Fastboot
 2. **[Google USB Drivers](https://developer.android.com/studio/run/win-usb)** - Windows only
-3. **[Magisk APK](https://github.com/topjohnwu/Magisk/releases)** - Latest stable
-    - **First-generation Pixel / Pixel XL:** a [reported issue](https://github.com/topjohnwu/Magisk/issues/9808) describes an oversized image on Pixel XL with v30.7; a commenter reports success with [v30.6](https://github.com/topjohnwu/Magisk/releases/tag/v30.6). Check the discussion and patched image size for your device; do not assume later releases have fixed it.
+3. **[Magisk APK](https://github.com/topjohnwu/Magisk/releases/latest)** - Latest stable
+    - **First-generation Pixel / Pixel XL:** a [reported issue](https://github.com/topjohnwu/Magisk/issues/9808) describes an oversized image on Pixel XL with v30.7; a commenter reports success with [v30.6](https://github.com/topjohnwu/Magisk/releases/latest/tag/v30.6). Check the discussion and patched image size for your device; do not assume later releases have fixed it.
 4. **[Pixel Flasher](https://github.com/badabing2005/PixelFlasher)** - GUI tool (optional)
 
 ### Enable Developer Options
@@ -344,7 +344,7 @@ Relocking can erase data and can leave the device unbootable if any required par
 **Tools:**
 - [Pixel Flasher](https://github.com/badabing2005/PixelFlasher) - GUI rooting tool
 - [Platform Tools](https://developer.android.com/studio/releases/platform-tools) - ADB/Fastboot
-- [Magisk](https://github.com/topjohnwu/Magisk/releases) - Root solution
+- [Magisk](https://github.com/topjohnwu/Magisk/releases/latest) - Root solution
 
 **Community:**
 - [XDA Pixel Forums](https://xdaforums.com/c/google.11976/)

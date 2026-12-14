@@ -141,7 +141,7 @@ A factory reset erases data but does not restore a damaged kernel or remove ever
    - **Magisk:** Check whether the app shows "Installed". If it shows N/A, verify the image and slot; a recovery-based installation also needs its special boot sequence
    - **KernelSU:** Check supported/enabled status and matching manager/kernel integration before changing any image
    - **APatch:** Check KernelPatch and AndroidPatch status separately, plus release-specific manager authentication; newer versions use manager-signature verification
-   - Check the installed Magisk release's [authorization instructions](https://github.com/topjohnwu/Magisk/releases). If it has no interactive root prompts, grant a trusted client access in the Superuser tab before testing with `su`
+   - Check the installed Magisk release's [authorization instructions](https://github.com/topjohnwu/Magisk/releases/latest). If it has no interactive root prompts, grant a trusted client access in the Superuser tab before testing with `su`
 
 2. **Verify shell access**
    Grant the ADB shell root access first if the manager requires it, then test:
@@ -155,7 +155,7 @@ A factory reset erases data but does not restore a damaged kernel or remove ever
 **Magisk:**
 
 1. **Reinstall to Current Slot**
-   - Download the latest stable Magisk APK from [official GitHub](https://github.com/topjohnwu/Magisk/releases)
+   - Download the latest stable Magisk APK from [official GitHub](https://github.com/topjohnwu/Magisk/releases/latest)
    - If root still works, open → Install → Direct Install. If installed status is N/A and root is unavailable, patch a matching stock image instead. Use inactive-slot installation only during the documented OTA flow.
    - Reboot
    - See [complete Magisk guide](./rooting-guides/magisk-guide.md) for detailed instructions
@@ -174,7 +174,7 @@ A factory reset erases data but does not restore a damaged kernel or remove ever
    - See [Emergency Recovery](#emergency-recovery)
 
 5. **Android 16 QPR2 Compatibility**
-   - Check [Magisk's release notes](https://github.com/topjohnwu/Magisk/releases) for Android 16 QPR2 sepolicy and Zygisk support. Use a supported stable release with the relevant fixes rather than testing an older build known to lack them.
+   - Check [Magisk's release notes](https://github.com/topjohnwu/Magisk/releases/latest) for Android 16 QPR2 sepolicy and Zygisk support. Use a supported stable release with the relevant fixes rather than testing an older build known to lack them.
 
 **KernelSU:**
 - The [upstream requirements](https://github.com/tiann/KernelSU#compatibility-state) list GKI 2.0 (5.10+) and manually built integration for older kernels (4.14+). That is not a guarantee that a release LKM exists for every such kernel.
@@ -233,7 +233,7 @@ Check that the file was fully extracted from firmware for the exact device/build
 
 Record whether the error comes from the app installer, Magisk patching or the flashing tool; these are different failures.
 
-1. Compare the exact Android build, CPU architecture, image format and manager version with [Magisk's release notes](https://github.com/topjohnwu/Magisk/releases). Verify that your Android version meets the chosen release's minimum requirements; installing an APK does not establish image compatibility.
+1. Compare the exact Android build, CPU architecture, image format and manager version with [Magisk's release notes](https://github.com/topjohnwu/Magisk/releases/latest). Verify that your Android version meets the chosen release's minimum requirements; installing an APK does not establish image compatibility.
 2. Recheck the stock image source and the device's documented installation method. Do not substitute a different model's image or an unofficial APK just because a forum labels it a fix.
 3. If the device needs changes not yet supported upstream, retain stock firmware and seek a maintained exact-model guide or report a reproducible upstream bug. KernelSU and APatch have separate kernel requirements, not automatic fallback compatibility.
 
@@ -524,7 +524,7 @@ See the [root-management tool index](./apps-and-modules/root-management.md#root-
 For standard Magisk installations, Pixel 6/6 Pro/6a use `boot`, while Pixel 7/7 Pro/7a use `init_boot`. Google's [GS101](https://android.googlesource.com/device/google/gs101/+/refs/heads/main/BoardConfig-common.mk) and [GS201](https://android.googlesource.com/device/google/gs201/+/refs/heads/main/BoardConfig-common.mk) device configurations show the layout difference; still verify the installed firmware and framework target. Do not extend this mapping to every later model. Google's current store also lists [Pixel 11](https://store.google.com/product/pixel_11); a product listing does not establish root-framework compatibility.
 
 1. **Wrong image or build:** identify the exact model, build and framework first. Magisk follows the ramdisk image; APatch follows the kernel in `boot`. An Android upgrade does not itself change the partition target. Use Google's [factory images](https://developers.google.com/android/images) or [full OTAs](https://developers.google.com/android/ota), not another user's patched file. Current Magisk can suggest a matching Pixel factory image, but verify the model/build before patching.
-2. **Bootloop after an Android update:** compare the [framework release notes](https://github.com/topjohnwu/Magisk/releases) with the exact Android build and confirm the required sepolicy/Zygisk fixes are included. Do not generalize old pre-fix failures into a claim that every newer Pixel build is unsupported.
+2. **Bootloop after an Android update:** compare the [framework release notes](https://github.com/topjohnwu/Magisk/releases/latest) with the exact Android build and confirm the required sepolicy/Zygisk fixes are included. Do not generalize old pre-fix failures into a claim that every newer Pixel build is unsupported.
 3. **Rollback/fallback risk:** Google's factory-image page includes special bootloader/slot warnings for May 2025 and May 2026 updates. Follow the notice applicable to your model/build, including any required full-OTA step after a successful boot. This is not permission to flash one boot image to both slots or downgrade to an old factory image.
 4. **Lost root after OTA:** use the [supported A/B flow](#ota-survival-with-magisk-a-b-devices) if still before reboot. Otherwise identify the running build and repatch its image. Never use inactive-slot installation as a general repair.
 5. **Restore choice:** Google describes full OTA sideload as generally easier/safer than factory images; factory-image installation erases data. Verify that the chosen method restores the affected partitions and meets rollback requirements before proceeding.

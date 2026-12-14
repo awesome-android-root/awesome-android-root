@@ -129,7 +129,7 @@ On specific OnePlus, OPPO and realme builds, **ghostlock-oneplus** uses GhostLoc
 **On Device:**
 
 1. **Magisk APK**
-   - Download: [Magisk GitHub](https://github.com/topjohnwu/Magisk/releases)
+   - Download: [Magisk GitHub](https://github.com/topjohnwu/Magisk/releases/latest)
    - Latest stable version
 
 ::: tip Alternative Root Methods

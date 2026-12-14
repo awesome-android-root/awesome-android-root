@@ -117,7 +117,7 @@ Note on waiting time: Xiaomi’s timer is variable now. Users report 72h, 168h (
 
 ### Required Tools
 1. Mi Unlock Tool (Windows-only): https://www.miui.com/unlock/index_en.html
-2. Magisk APK (latest stable): https://github.com/topjohnwu/Magisk/releases
+2. Magisk APK (latest stable): https://github.com/topjohnwu/Magisk/releases/latest
 3. Stock Firmware for your exact model/build:
    - Xiaomi Firmware Updater: https://xmfirmwareupdater.com/
    - Official MIUI/HyperOS Downloads: https://c.mi.com/global/miuidownload/index

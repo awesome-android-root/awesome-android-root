@@ -108,13 +108,13 @@ Compare installation models, compatibility requirements and tradeoffs in the [fr
 
 Complete the [universal preparation checklist](./index.md#pre-rooting-checklist), including [bootloader eligibility and unlocking](./how-to-unlock-bootloader.md), backups, Platform Tools and the device-specific restore plan. For Magisk, also:
 
-- Install the official [Magisk APK](https://github.com/topjohnwu/Magisk/releases) on the device being patched.
+- Install the official [Magisk APK](https://github.com/topjohnwu/Magisk/releases/latest) on the device being patched.
 - Use [image selection below](#step-1-download-required-files) as the source of truth for the matching firmware, image and partition. Keep the original images off-device.
 - Check the [manufacturer guide](./index.md#device-specific-guides) for exceptions, especially Samsung's AP/Download Mode workflow.
 
 ### Compatibility
 
-The official release requires Android 7.0 or newer. Minimum requirements can change, so check the [official project](https://github.com/topjohnwu/Magisk) and [release notes](https://github.com/topjohnwu/Magisk/releases) before installing. An unlockable bootloader alone does not guarantee device compatibility.
+The official release requires Android 7.0 or newer. Minimum requirements can change, so check the [official project](https://github.com/topjohnwu/Magisk) and [release notes](https://github.com/topjohnwu/Magisk/releases/latest) before installing. An unlockable bootloader alone does not guarantee device compatibility.
 
 Check the [upstream installation guide](https://topjohnwu.github.io/Magisk/install.html) and [device-specific guides](./index.md#device-specific-guides) for partition layout and known restrictions.
 
@@ -128,7 +128,7 @@ The image-patching workflow below is for a supported, unlocked device. Samsung a
 
 #### Step 1: Download Required Files
 
-1. Get the official Magisk APK from [GitHub Releases](https://github.com/topjohnwu/Magisk/releases) and install it on the device you intend to root.
+1. Get the official Magisk APK from [GitHub Releases](https://github.com/topjohnwu/Magisk/releases/latest) and install it on the device you intend to root.
 2. Download stock firmware for the exact device variant and installed build. Keep an independent copy of the complete firmware and original images needed for recovery.
 3. Identify the image and partition using the device's layout and [upstream instructions](https://topjohnwu.github.io/Magisk/install.html#getting-started):
    - If the device has a boot ramdisk, Magisk patches the image containing it: `boot.img`, `init_boot.img` or `vendor_boot.img`, depending on the device.
@@ -224,7 +224,7 @@ If stock firmware is unavailable, do not assume a dump of an already-patched par
 
 **1. Grant and verify root access**
 
-In the current Magisk app, open **Superuser**, use the add button and explicitly grant access to the trusted app before it calls `su`. Interactive superuser request prompts are no longer provided. Older releases may behave differently; see the [release notes](https://github.com/topjohnwu/Magisk/releases).
+In the current Magisk app, open **Superuser**, use the add button and explicitly grant access to the trusted app before it calls `su`. Interactive superuser request prompts are no longer provided. Older releases may behave differently; see the [release notes](https://github.com/topjohnwu/Magisk/releases/latest).
 
 To test from ADB, grant the **ADB shell** entry access first, then run:
 

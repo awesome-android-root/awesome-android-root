@@ -395,7 +395,7 @@ For recovery tools and model-specific cautions, see [device troubleshooting](./t
    - Should show `uid=0(root)`
 
 2. **Configure root manager:**
-   - Grant root only to trusted apps; follow the installed release's [authorization instructions](https://github.com/topjohnwu/Magisk/releases). Builds without interactive root prompts require granting access in the Superuser tab before an app calls `su`
+   - Grant root only to trusted apps; follow the installed release's [authorization instructions](https://github.com/topjohnwu/Magisk/releases/latest). Builds without interactive root prompts require granting access in the Superuser tab before an app calls `su`
    - Enable Zygisk only if a trusted module requires it; use one implementation
    - Configure DenyList if you want Magisk modifications reverted in selected processes; it is not a root-hiding guarantee
 

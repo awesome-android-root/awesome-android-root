@@ -174,7 +174,7 @@ Complete the [universal preparation checklist](./index.md#pre-rooting-checklist)
 **On Device:**
 
 1. **Magisk APK**
-   - Download: [Magisk GitHub](https://github.com/topjohnwu/Magisk/releases)
+   - Download: [Magisk GitHub](https://github.com/topjohnwu/Magisk/releases/latest)
    - Latest stable version
 
 2. **File Manager**
@@ -239,7 +239,7 @@ Check the phone's exact model, installed build and CSC/region in its software in
 
 **Step 2: Patch AP on the phone**
 
-1. Copy the original `AP_...tar.md5` to the phone and install the official [Magisk APK](https://github.com/topjohnwu/Magisk/releases).
+1. Copy the original `AP_...tar.md5` to the phone and install the official [Magisk APK](https://github.com/topjohnwu/Magisk/releases/latest).
 2. In Magisk, select **Install > Patch firmware / image > Select from storage**, then choose the AP tar. If the device has no boot ramdisk, select **Recovery Mode** as described in the [upstream guide](https://topjohnwu.github.io/Magisk/install.html#samsung-devices).
 3. Copy the resulting patched tar back with ADB, not MTP, which upstream warns can corrupt large files. Replace the example with the actual filename:
 

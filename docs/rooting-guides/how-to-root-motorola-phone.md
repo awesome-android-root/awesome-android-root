@@ -125,7 +125,7 @@ Complete the [universal preparation checklist](./index.md#pre-rooting-checklist)
 **On Device:**
 
 1. **Magisk APK**
-   - Download: [Magisk GitHub Releases](https://github.com/topjohnwu/Magisk/releases)
+   - Download: [Magisk GitHub Releases](https://github.com/topjohnwu/Magisk/releases/latest)
    - See [Magisk compatibility](./magisk-guide.md#compatibility) and upstream release notes for the current Android requirement
 
 2. **Motorola Account**

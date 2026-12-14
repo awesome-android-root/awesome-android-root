@@ -84,7 +84,7 @@ Unlocking the bootloader usually wipes data, weakens device security, and can br
 
 | Project | Authoritative requirements | Installation details |
 |---------|----------------------------|----------------------|
-| [Magisk](https://github.com/topjohnwu/Magisk) | [Upstream installation guide](https://topjohnwu.github.io/Magisk/install.html) and [release notes](https://github.com/topjohnwu/Magisk/releases) | Device-specific image/firmware patching; special Samsung workflow |
+| [Magisk](https://github.com/topjohnwu/Magisk) | [Upstream installation guide](https://topjohnwu.github.io/Magisk/install.html) and [release notes](https://github.com/topjohnwu/Magisk/releases/latest) | Device-specific image/firmware patching; special Samsung workflow |
 | [KernelSU](https://github.com/tiann/KernelSU) | [Installation requirements](https://kernelsu.org/guide/installation.html) and [release assets](https://github.com/tiann/KernelSU/releases) | Supported kernel/KMI, matching manager and installation mode |
 | KernelSU variants | Each fork's current README and releases; see [variant selection](./kernelsu-guide.md#kernelsu-variants) | Kernel and manager compatibility are not interchangeable across forks |
 | [APatch](https://github.com/bmax121/APatch) | [Supported versions/configuration](https://github.com/bmax121/APatch#supported-versions) and [install requirements](https://github.com/AndroidPatch/APatchDocs/blob/main/docs/install.md#install-requirements) | Kernel-containing `boot.img`, supported architecture/kernel configuration |
@@ -127,7 +127,7 @@ A full reboot ends active temporary root, but files and settings changed during 
 
 **Best default.** Magisk is the most mature and widely documented root solution: MagiskSU, Magisk modules, MagiskBoot, and optional Zygisk for code in app processes.
 
-**Choose a channel deliberately:** stable ![Magisk stable](https://img.shields.io/github/v/release/topjohnwu/Magisk?label=stable) or the beta line ![Magisk including betas](https://img.shields.io/github/v/release/topjohnwu/Magisk?include_prereleases&label=incl.%20betas). Check the [release notes](https://github.com/topjohnwu/Magisk/releases) for Android and Zygisk support. The current app can patch supported firmware packages and grants superuser access ahead of time rather than showing interactive root prompts.
+**Choose a channel deliberately:** stable ![Magisk stable](https://img.shields.io/github/v/release/topjohnwu/Magisk?label=stable) or the beta line ![Magisk including betas](https://img.shields.io/github/v/release/topjohnwu/Magisk?include_prereleases&label=incl.%20betas). Check the [release notes](https://github.com/topjohnwu/Magisk/releases/latest) for Android and Zygisk support. The current app can patch supported firmware packages and grants superuser access ahead of time rather than showing interactive root prompts.
 
 **Use Magisk when:**
 - You are rooting for the first time.
@@ -261,7 +261,7 @@ Pick **no root** if banking, wallet, enterprise, or anti-cheat reliability matte
 Magisk for most users. KernelSU for GKI power users. KernelSU Next or SukiSU Nova for non-GKI kernels. APatch for KernelPatch use cases.
 
 **Is Magisk still maintained?**
-Yes. Compare the stable ![Magisk stable](https://img.shields.io/github/v/release/topjohnwu/Magisk?label=stable) and beta-inclusive ![Magisk including betas](https://img.shields.io/github/v/release/topjohnwu/Magisk?include_prereleases&label=incl.%20betas) channels with the [release notes](https://github.com/topjohnwu/Magisk/releases) before updating.
+Yes. Compare the stable ![Magisk stable](https://img.shields.io/github/v/release/topjohnwu/Magisk?label=stable) and beta-inclusive ![Magisk including betas](https://img.shields.io/github/v/release/topjohnwu/Magisk?include_prereleases&label=incl.%20betas) channels with the [release notes](https://github.com/topjohnwu/Magisk/releases/latest) before updating.
 
 **Does Android 17 change the choice?**
 Check each project's release notes and the actual device kernel. Magisk supports Android 17 Zygisk in releases that include that change; KernelSU LKM support depends on the KMI and architecture. APatch's documented kernel ceiling is 6.12, so devices using 6.18 are out of scope.

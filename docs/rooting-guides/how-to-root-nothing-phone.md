@@ -127,7 +127,7 @@ Complete the [universal preparation checklist](./index.md#pre-rooting-checklist)
 **On Device:**
 
 1. **Magisk APK**
-   - Download: [Magisk GitHub](https://github.com/topjohnwu/Magisk/releases)
+   - Download: [Magisk GitHub](https://github.com/topjohnwu/Magisk/releases/latest)
 
 ### Device Preparation
 
