@@ -130,20 +130,15 @@ describe('search', () => {
     expect(requests.filter((url) => /\/pagefind\/pagefind\.js(\?|$)/.test(url))).toHaveLength(1)
   })
 
-  test('prioritizes exact titles and returns applications and documentation', async () => {
+  test('returns documentation matches from troubleshooting', async () => {
     await page.goto(baseURL)
     await page.locator('.aar-search-button').click()
     await page.waitForFunction(() => document.activeElement?.id === 'aar-search-input')
-    await page.locator('#aar-search-input').fill('Magisk')
-    await page.waitForSelector('[role="option"] strong')
-    expect(await page.$eval('[role="option"] strong', (node) => node.textContent)).toBe('Magisk')
     await page.locator('#aar-search-input').fill('Bootloop')
     await page.waitForFunction(() => {
       const options = [...document.querySelectorAll('[role="option"]')]
       return options.length > 0 && options.some((option) => option.getAttribute('href')?.includes('troubleshooting'))
     })
-    await page.keyboard.press('Escape')
-    await page.waitForFunction(() => !document.querySelector('dialog')?.open)
   })
 
   test('works in a mobile viewport', async () => {

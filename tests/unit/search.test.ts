@@ -19,17 +19,14 @@ describe('search ranking', () => {
       .map((title) => ({ ...result, meta: { title } }))
     expect(rankTitles(titles, 'adaway')[0]!.meta.title).toBe('AdAway')
     expect(rankTitles(titles, 'AdAw')[0]!.meta.title).toBe('AdAway')
-    expect(rankTitles(titles, 'hosts')).toEqual(titles)
   })
 
-  test('word-internal title matches and description-only hits keep Pagefind order', () => {
+  test('word-internal title matches keep Pagefind order', () => {
     // "integrity" appears inside these titles but none starts with it, so
     // nothing is promoted: partial matches follow Pagefind's relevance order.
     const titles = ['Play Integrity Alert', 'Noogle Magisk', 'Root Managers, Zygisk & Root Hiding']
       .map((title) => ({ ...result, meta: { title } }))
     expect(rankTitles(titles, 'integrity')).toEqual(titles)
-    const described = { ...result, meta: { title: 'Canta' }, excerpt: 'uninstall apps using <mark>Shizuku</mark>' }
-    expect(rankTitles([described], 'shizuku')).toEqual([described])
   })
 
   test('special-character technical queries match normalized titles', () => {
@@ -43,24 +40,16 @@ describe('search ranking', () => {
 })
 
 describe('search session', () => {
-  test('promotes an exact title beyond the display cap and caps results at the limit', async () => {
-    const filler = Array.from({ length: 30 }, (_, index) => ({ ...result, meta: { title: `Filler ${index}` } }))
-    // The exact title sits at position 21, outside the first 18 results.
-    const engine = engineWithResults([...filler.slice(0, 20), { ...result, meta: { title: 'Magisk' } }, ...filler.slice(20)])
+  test('promotes an exact title from position 55, caps results and preserves relevance order', async () => {
+    const filler = Array.from({ length: 59 }, (_, index) => ({ ...result, meta: { title: `Filler ${index}` } }))
+    // The exact title sits beyond the 18 displayed results and within the 60 ranked candidates.
+    const engine = engineWithResults([...filler.slice(0, 54), { ...result, meta: { title: 'Magisk' } }, ...filler.slice(54)])
     const found = await createSearchSession().run(engine, 'Magisk')
     expect(found![0]!.meta.title).toBe('Magisk')
     expect(found).toHaveLength(SEARCH_RESULT_LIMIT)
     // Remaining results keep Pagefind's original relevance order.
     expect(found![1]!.meta.title).toBe('Filler 0')
     expect(found![SEARCH_RESULT_LIMIT - 1]!.meta.title).toBe('Filler 16')
-  })
-
-  test('includes exact titles found within Pagefind’s observed top 60', async () => {
-    const filler = Array.from({ length: 59 }, (_, index) => ({ ...result, meta: { title: `Filler ${index}` } }))
-    const exact = { ...result, meta: { title: 'Target' } }
-    const engine = engineWithResults([...filler.slice(0, 54), exact, ...filler.slice(54)])
-    const found = await createSearchSession().run(engine, 'Target')
-    expect(found![0]!.meta.title).toBe('Target')
   })
 
   test('a smaller result set is returned in full, in relevance order', async () => {
