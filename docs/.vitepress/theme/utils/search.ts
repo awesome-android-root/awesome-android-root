@@ -23,7 +23,7 @@ export const SEARCH_RESULT_LIMIT = 18
 /** Candidates ranked before truncation. Exact-title matches observed in the
  * top 60 for queries with hundreds of hits, so the pool ranks well beyond the
  * display cap without fetching anything close to the whole corpus. */
-const RANK_POOL = SEARCH_RESULT_LIMIT * 2 + 12
+const RANK_POOL = 60
 
 /** Isolate loader state so a late failed import cannot evict a fresh Retry. */
 export function createPagefindLoader(importModule: (path: string) => Promise<PagefindBrowser>) {

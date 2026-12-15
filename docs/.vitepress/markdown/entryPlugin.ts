@@ -1,12 +1,9 @@
 import type MarkdownIt from 'markdown-it'
-import { CHIP_LABELS, entryAnchor, parseEntryLine } from '../shared/entries.ts'
+import { CHIP_LABELS, describeEntry, entryAnchor, parseEntryLine } from '../shared/entries.ts'
 
 const DIRECTORY = 'apps-and-modules/'
 const isDirectoryPage = (path?: string): path is string =>
   path?.startsWith(DIRECTORY) === true && path !== `${DIRECTORY}index.md`
-
-const chipLabels = (rest: string): string[] =>
-  [...rest.matchAll(/`(FOSS|Proprietary|\[M\]|\[K\]|\[A\]|\[LSP\])`/g)].map((match) => CHIP_LABELS[match[1] ?? ''] ?? '')
 
 /**
  * One pass over a category page: insert the filter bar, then give each entry
@@ -34,21 +31,33 @@ export function entryPlugin(md: MarkdownIt): void {
       if (item.type !== 'list_item_open' || !item.map) continue
       const entry = parseEntryLine(lines[item.map[0]] ?? '')
       if (!entry) continue
+      const described = describeEntry(entry)
 
       const id = entryAnchor(entry.rawName, entry.url)
       if (seen.has(id)) throw new Error(`Duplicate search anchor ${id} in ${path}`)
       seen.add(id)
 
-      const chips = chipLabels(entry.rest)
+      const tags = described.tags
+      const chips = tags.flatMap((tag) => CHIP_LABELS[tag] ? [CHIP_LABELS[tag]] : [])
       item.attrJoin('class', 'directory-entry')
       item.attrSet('id', id)
       item.attrSet('data-pagefind-ignore', 'all')
       item.attrSet('data-frameworks', chips.join(' '))
       item.attrSet('data-license', chips.find((chip) => chip === 'FOSS' || chip === 'Proprietary') ?? '')
 
-      const inline = tokens[index + 1]?.type === 'paragraph_open' ? tokens[index + 2] : undefined
-      for (const child of inline?.children ?? []) {
-        const label = child.type === 'code_inline' ? CHIP_LABELS[child.content] : undefined
+      const children = tokens[index + 1]?.type === 'paragraph_open' ? tokens[index + 2]?.children ?? [] : []
+      const badgeTokens = new Set<number>()
+      let tagIndex = tags.length - 1
+      for (let childIndex = children.length - 1; childIndex >= 0 && tagIndex >= 0; childIndex--) {
+        const child = children[childIndex]
+        if (child?.type !== 'code_inline') continue
+        if (child.content !== tags[tagIndex]) break
+        badgeTokens.add(childIndex)
+        tagIndex--
+      }
+      for (const [childIndex, child] of children.entries()) {
+        if (!badgeTokens.has(childIndex)) continue
+        const label = CHIP_LABELS[child.content]
         if (!label) continue
         child.type = 'html_inline'
         child.content = `<span class="entry-chip entry-chip--${label.toLowerCase()}">${label}</span>`
