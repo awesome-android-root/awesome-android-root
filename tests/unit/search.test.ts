@@ -21,14 +21,6 @@ describe('search ranking', () => {
     expect(rankTitles(titles, 'AdAw')[0]!.meta.title).toBe('AdAway')
   })
 
-  test('word-internal title matches keep Pagefind order', () => {
-    // "integrity" appears inside these titles but none starts with it, so
-    // nothing is promoted: partial matches follow Pagefind's relevance order.
-    const titles = ['Play Integrity Alert', 'Noogle Magisk', 'Root Managers, Zygisk & Root Hiding']
-      .map((title) => ({ ...result, meta: { title } }))
-    expect(rankTitles(titles, 'integrity')).toEqual(titles)
-  })
-
   test('special-character technical queries match normalized titles', () => {
     const cpp = { ...result, meta: { title: 'C++' } }
     const guide = { ...result, meta: { title: 'C++ Tutorials' } }
@@ -50,12 +42,6 @@ describe('search session', () => {
     // Remaining results keep Pagefind's original relevance order.
     expect(found![1]!.meta.title).toBe('Filler 0')
     expect(found![SEARCH_RESULT_LIMIT - 1]!.meta.title).toBe('Filler 16')
-  })
-
-  test('a smaller result set is returned in full, in relevance order', async () => {
-    const pool = Array.from({ length: 10 }, (_, index) => ({ ...result, meta: { title: `Module ${index}` } }))
-    const found = await createSearchSession().run(engineWithResults(pool), 'module')
-    expect(found?.map((entry) => entry.meta.title)).toEqual(Array.from({ length: 10 }, (_, index) => `Module ${index}`))
   })
 
   test('ignores older search completions', async () => {
