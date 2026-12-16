@@ -84,6 +84,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 
 - **[⭐ ChromeXt](https://github.com/JingMatrix/ChromeXt)** - UserScript and DevTools support for Chromium-based and WebView-based browsers. `FOSS` `[LSP]`
 - **[BetterVia](https://github.com/JiGuroLGC/BetterVia)** - Changes Via browser whitelist, screenshot protection, components and themes. `FOSS` `[LSP]`
+- **[Chrome Download Router](https://github.com/thd2020/download-router)** - Embeds a local and Google Drive download destination picker with live cloud sync, ask-every-time prompts, and fixed-destination routing inside Mobile Chrome. `FOSS` `[LSP]`
 - **[EdgeX](https://github.com/SoClear/EdgeX)** - Adds UI tweaks and functional changes to Microsoft Edge on Android. `FOSS` `[LSP]`
 - **[FoldDevtools](https://github.com/achyuki/FoldDevtools)** - Enables Chrome DevTools debugging for Android WebViews. `FOSS` `[LSP]`
 - **[Fxxk-MiBrowser](https://github.com/DuhMatt/Fxxk-MiBrowser)** - Redirects forced Xiaomi Browser links to the system default browser. `FOSS` `[LSP]`
