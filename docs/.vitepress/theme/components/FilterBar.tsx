@@ -138,7 +138,7 @@ export default defineComponent(() => {
         </button>
       </div>
       <div class="filter-meta">
-        <p class="filter-visually-hidden filter-count" role="status" aria-live="polite">{!ready.value ? 'Loading filters' : `${count.value} of ${total.value} results`}</p>
+        <p class="filter-count" role="status" aria-live="polite">{!ready.value ? 'Loading filters' : `${count.value} of ${total.value} results`}</p>
         <div class="filter-active">
           {activeFilters.value.map((filter) => (
             <button type="button" class="filter-current" title={`Remove ${filter}`} aria-label={`Remove ${filter} filter`} onClick={() => removeFilter(filter)}>
@@ -155,7 +155,7 @@ export default defineComponent(() => {
         <header class="filter-dialog-header"><div><h2 id="filter-dialog-title">Filter entries</h2><p id="filter-dialog-description">Choose the tags that match your setup.</p></div><button type="button" onClick={() => dialog.value?.close()}>Done</button></header>
         <fieldset><legend>Framework <span>Match any</span></legend><div class="filter-options">{FRAMEWORKS.map((framework) => <label class="filter-chip"><input type="checkbox" checked={frameworks.value.includes(framework)} onChange={(event) => { frameworks.value = (event.currentTarget as HTMLInputElement).checked ? [...frameworks.value, framework] : frameworks.value.filter((item) => item !== framework) }} />{framework}</label>)}</div></fieldset>
         <label class="filter-license">License<select value={license.value} onChange={(event) => { license.value = (event.currentTarget as HTMLSelectElement).value }}><option value="">Any license</option><option value="FOSS">FOSS</option><option value="Proprietary">Proprietary</option></select></label>
-        <footer class="filter-dialog-footer"><button type="button" disabled={!hasFilters.value} onClick={clear}>Clear filters</button></footer>
+        <footer class="filter-dialog-footer"><span class="filter-dialog-count" role="status" aria-live="polite">{!ready.value ? 'Loading filters' : `${count.value} of ${total.value} results`}</span><button type="button" disabled={!hasFilters.value} onClick={clear}>Clear filters</button></footer>
       </div>
     </dialog>
   </>

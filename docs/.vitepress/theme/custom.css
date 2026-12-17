@@ -152,10 +152,6 @@ html.dark {
   outline-offset: 1px;
 }
 
-.filter-search svg, .filter-search input {
-  flex: none;
-}
-
 .filter-search svg, .filter-trigger svg, .filter-pin svg {
   width: 16px;
   height: 16px;
@@ -163,9 +159,11 @@ html.dark {
 }
 
 .filter-search input {
-  width: 100%;
+  flex: 1 1 auto;
+  width: auto;
   min-width: 0;
   min-height: 42px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--vp-c-text-1);
@@ -229,6 +227,13 @@ html.dark {
   gap: var(--space-2) var(--space-3);
   min-height: 20px;
   padding: var(--space-2) var(--space-1) 0;
+}
+
+.vp-doc .filter-count {
+  margin: 0;
+  color: var(--vp-c-text-2);
+  font-size: var(--type-1);
+  font-variant-numeric: tabular-nums;
 }
 
 .filter-active {
@@ -422,12 +427,17 @@ html.dark {
 .filter-dialog-footer {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
   border-top: 1px solid var(--vp-c-divider);
   padding-top: var(--space-2);
   color: var(--vp-c-text-2);
   font-size: var(--type-2);
   font-variant-numeric: tabular-nums;
+}
+
+.filter-dialog-count {
+  min-width: 0;
 }
 
 .filter-dialog-footer button:disabled {
