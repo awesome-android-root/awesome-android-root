@@ -74,6 +74,7 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 ## Wi-Fi & Mobile Data
 
 - **[Airplane Scheduler](https://github.com/probecat/airplane-scheduler-app)** - Schedules airplane mode and optional Wi-Fi changes using root or Shizuku. `FOSS` | [🌱](https://f-droid.org/packages/io.github.probecat.airplanescheduler/)
+- **[Captive Hotspot](https://github.com/Onlineraider/Captivehotspot)** - Adds a captive portal login to the system hotspot with per-device data limits, blacklists and optional VPN tethering. `FOSS`
 - **[ColorOS Wi-Fi Sense](https://github.com/mazemingw/coloros-wifi-sense)** - Disconnects from Wi-Fi after a configurable countdown when the signal stays below a set threshold, with optional Fluid Cloud alerts. `FOSS` `[M]` `[K]`
 - **[Data SIM Switcher](https://github.com/jksalcedo/data-sim-switcher)** - Quick Settings tile that switches the default mobile data SIM on dual-SIM devices through a root service started only for the tap, with no daemon or phone-state permissions. Android 7+. `FOSS`
 - **[Hotspot Monitor](https://github.com/justakhi/hotspot-monitor)** - Monitors hotspot clients with per-device speeds, app and domain usage and history reports, and adds per-device telemetry when root is granted. Read-only and offline; the source is under the PolyForm Noncommercial license, which restricts commercial use. `Proprietary`

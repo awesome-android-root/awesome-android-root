@@ -192,6 +192,7 @@ A built-in Android component that lets apps display web pages or web-based conte
 
 ### NothingOS
 
+- **[NothingLayer](https://github.com/Ak1o-T/NothingLayer)** - Applies frosted glass blur across SystemUI and the launcher, with an icon generator and toggleable tweaks on Nothing OS 5. `FOSS` `[LSP]`
 - **[NothingTweaks](https://github.com/RevealedSoulEven/NothingTweaks)** - Customizes the Nothing OS status bar and adds gestures such as double-tap to sleep. `FOSS` `[LSP]`
 
 ### One UI (Samsung)
@@ -202,6 +203,7 @@ A built-in Android component that lets apps display web pages or web-based conte
 - **[OneLab](https://github.com/pigerzhu/OneLab)** - One UI feature extensions and foldable app adaptations for Samsung devices. `FOSS` `[LSP]`
 - **[OneUI Settings Hook](https://github.com/HeheJuice/OneUI-Settings-Hook)** - Customizes One UI Settings with a redesigned software-info page, privacy masking and app clone options. Closed source, APK only; One UI 7 to 9. `Proprietary` `[LSP]`
 - **[S23 Enhancer](https://github.com/FoxxoOwO/s23-ultimate)** - Unlocks gated camera, display and call-recording features and adds System UI tweaks on the Galaxy S23 Ultra (One UI 9). `FOSS` `[LSP]`
+- **[S23 Ultra Tweaks](https://github.com/dtechterminal/s23-ultra-tweaks)** - Enables newer Galaxy features on the S23 Ultra (One UI 9), including AirDrop, Wi-Fi 7, a 6 GHz hotspot, battery health and call recording; runtime-only and reverted on reboot. `FOSS` `[K]`
 - **[Samsung Dex Standalone Mode](https://github.com/supermarsx/magisk-samsung-dex-standalone-mode)** - Enables Samsung DeX standalone mode systemlessly. `FOSS` `[M]`
 - **[Veilo](https://github.com/AurelioMo/veilo)** - Applies glass-style surfaces to the One UI 9 control centre, notifications, volume panel and Dynamic Island. `Proprietary` `[LSP]`
 

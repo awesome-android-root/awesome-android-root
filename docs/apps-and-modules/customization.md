@@ -139,5 +139,6 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 - **[Lite Blur Control Center For HyperOS2](https://github.com/fakerieh/Lite-Blur-Control-Center-For-HyperOS2)** - Adds a lighter blur effect to the HyperOS 2 Control Center. `FOSS` `[M]`
 - **[Monetify](https://github.com/KaeruShi/Monetify)** - Applies dynamic colors and icon packs to supported apps on Android 12+. `FOSS` `[LSP]`
 - **[MonoIcon](https://github.com/Jerrey-liang/MonoIcon)** - Redraws HyperOS app icons as monochrome icons that follow the wallpaper color scheme on Android 15 and newer. `FOSS` `[LSP]`
+- **[OFlow](https://github.com/Kostubet/OFlow)** - Adds frosted and liquid glass to ColorOS launcher icons, folders, widgets and the dock; early development. `FOSS` `[LSP]`
 - **[Project Themer](https://play.google.com/store/apps/details?id=com.drsants.eggproject)** - Provides tools and features for rooted devices. `Proprietary` `[M]`
 - **[SplashScreenAdvanced](https://github.com/jichuo1/SplashScreenAdvanced/blob/main/README_EN.md)** - Customizes Android's native splash screen: icons, backgrounds, duration and per-app overrides. `FOSS` `[LSP]`
