@@ -166,7 +166,7 @@ export default defineComponent({
           onClick={(event) => { if (event.target === dialog.value) close() }}
         >
           <div class="search-panel">
-            <div class="search-controls">
+            <search class="search-controls">
               <label for="aar-search-input" class="search-label">Search</label>
               <input
                 id="aar-search-input" ref={input} value={query.value}
@@ -179,7 +179,7 @@ export default defineComponent({
               />
               {query.value && <button type="button" aria-label="Reset search" onClick={() => { query.value = ''; input.value?.focus() }}>Clear</button>}
               <button type="button" aria-label="Close search" onClick={close}>Esc</button>
-            </div>
+            </search>
             <p class="search-status" role="status" aria-live="polite">{statusMessage()}</p>
             <ul id="aar-search-results" role="listbox" aria-label="Search results" hidden={!groupedResults.value.length} aria-busy={status.value === 'loading'}>
               {groupedResults.value.map(resultItem)}

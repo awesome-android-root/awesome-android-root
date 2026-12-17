@@ -7,7 +7,8 @@
 .aar-search-dialog .search-controls { display: flex; align-items: center; gap: 8px; }
 .aar-search-dialog .search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .aar-search-dialog input { box-sizing: border-box; width: 100%; min-width: 0; padding: 12px; border: 2px solid var(--vp-c-brand-1); border-radius: 6px; font-size: 16px; background: var(--vp-c-bg-soft); color: var(--vp-c-text-1); }
-.aar-search-dialog button { padding: 4px; color: var(--vp-c-text-2); font-size: 12px; }
+.aar-search-dialog input:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
+.aar-search-dialog button { min-width: 32px; min-height: 32px; padding: 4px 8px; color: var(--vp-c-text-2); font-size: 12px; cursor: pointer; }
 .aar-search-dialog .search-status { padding: 12px 0; font-size: 13px; color: var(--vp-c-text-2); white-space: normal; }
 .aar-search-dialog ul { list-style: none; margin: 0; padding: 0; }
 .aar-search-dialog li { margin-bottom: 8px; border: 1px solid var(--vp-c-divider); border-radius: 6px; }

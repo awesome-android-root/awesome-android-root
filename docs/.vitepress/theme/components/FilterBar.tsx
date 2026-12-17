@@ -122,7 +122,7 @@ export default defineComponent(() => {
 
   return () => <>
     <p class="directory-legend">Chips show frameworks and licenses. A star marks a recommended entry. <a href={withBase('/apps-and-modules/#glossary')}>Read the glossary</a>.</p>
-    <div class={['directory-filter', { 'directory-filter--pinned': pinned.value }]} aria-label="Filter entries">
+    <div class={['directory-filter', { 'directory-filter--pinned': pinned.value }]} role="group" aria-label="Filter entries">
       <div class="filter-toolbar">
         <label class="filter-search"><span class="filter-visually-hidden">Filter entries by name or description</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
@@ -150,12 +150,12 @@ export default defineComponent(() => {
       </div>
       {ready.value && total.value > 0 && count.value === 0 && <p class="filter-empty" role="status">No matches. <button type="button" onClick={clear}>Clear filters.</button></p>}
     </div>
-    <dialog id="directory-filter-dialog" ref={dialog} class="filter-dialog" aria-labelledby="filter-dialog-title" onClose={() => { dialogOpen.value = false }} onClick={(event) => { if (event.target === dialog.value) dialog.value?.close() }}>
+    <dialog id="directory-filter-dialog" ref={dialog} class="filter-dialog" closedby="any" aria-labelledby="filter-dialog-title" aria-describedby="filter-dialog-description" onClose={() => { dialogOpen.value = false }} onClick={(event) => { if (event.target === dialog.value) dialog.value?.close() }}>
       <div class="filter-dialog-content">
-        <div class="filter-dialog-header"><div><strong id="filter-dialog-title">Filter entries</strong><p>Choose the tags that match your setup.</p></div><button type="button" onClick={() => dialog.value?.close()}>Done</button></div>
+        <header class="filter-dialog-header"><div><h2 id="filter-dialog-title">Filter entries</h2><p id="filter-dialog-description">Choose the tags that match your setup.</p></div><button type="button" onClick={() => dialog.value?.close()}>Done</button></header>
         <fieldset><legend>Framework <span>Match any</span></legend><div class="filter-options">{FRAMEWORKS.map((framework) => <label class="filter-chip"><input type="checkbox" checked={frameworks.value.includes(framework)} onChange={(event) => { frameworks.value = (event.currentTarget as HTMLInputElement).checked ? [...frameworks.value, framework] : frameworks.value.filter((item) => item !== framework) }} />{framework}</label>)}</div></fieldset>
         <label class="filter-license">License<select value={license.value} onChange={(event) => { license.value = (event.currentTarget as HTMLSelectElement).value }}><option value="">Any license</option><option value="FOSS">FOSS</option><option value="Proprietary">Proprietary</option></select></label>
-        <div class="filter-dialog-footer"><button type="button" disabled={!hasFilters.value} onClick={clear}>Clear filters</button></div>
+        <footer class="filter-dialog-footer"><button type="button" disabled={!hasFilters.value} onClick={clear}>Clear filters</button></footer>
       </div>
     </dialog>
   </>
