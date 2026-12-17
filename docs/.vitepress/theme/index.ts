@@ -6,7 +6,7 @@ import './custom.css'
 import FilterBar from './components/FilterBar.tsx'
 import DocExtras from './components/DocExtras.tsx'
 import StepChecklist from './components/StepChecklist.tsx'
-import PwaReload from './PwaReload.tsx'
+import OfflineNotice from './OfflineNotice.tsx'
 import BackToTop from './BackToTop.tsx'
 import StoreLink from './components/StoreLink.tsx'
 import ThemeToggle from './components/ThemeToggle.tsx'
@@ -53,7 +53,7 @@ export default {
       'nav-bar-content-after': () => [h(ThemeToggle)],
       'home-hero-info-before': () => h(HeroKicker),
       'layout-bottom': () => [
-        h(PwaReload),
+        h(OfflineNotice),
         h(BackToTop),
         h(WebMcp)
       ]

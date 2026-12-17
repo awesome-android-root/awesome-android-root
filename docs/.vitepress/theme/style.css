@@ -119,17 +119,6 @@ html.dark {
 }
 
 
-@media (min-width: 48rem) {
-  .VPNavBarSearchButton {
-    --vp-c-bg-alt: var(--vp-c-bg-soft);
-    border: 1px solid var(--vp-c-divider);
-  }
-
-  .VPNavBarSearchButton:hover {
-    border-color: var(--vp-c-brand-1);
-  }
-}
-
 /* Appearance toggle */
 .VPNavBarAppearance,
 .VPNavScreenAppearance,
@@ -811,18 +800,8 @@ input:disabled {
  * Documentation Content Styling
  * -------------------------------------------------------------------------- */
 
-/* Remove borders from inline code and badges */
+/* Remove borders and shadows from inline code and badges. */
 .vp-doc code {
-  border: none !important;
-}
-
-.vp-doc a code {
-  border: none !important;
-}
-
-/* Clean styling for inline elements */
-.vp-doc p code,
-.vp-doc li code {
   border: none !important;
   box-shadow: none !important;
 }
