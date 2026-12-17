@@ -54,6 +54,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 - **[GMS Flags Reborn](https://github.com/polodarb/GMS-Flags-Reborn)** - Views and overrides Google Phenotype feature flags in supported Google apps; requires root. `FOSS` `[LSP]`
 - **[GText](https://github.com/comewhy/com.comewhy.gtext)** - Replaces text that other apps display, using exact-match or regular-expression rules, including launcher app names and system UI text; an overlay lets you tap a word on screen to make a rule. Android 14 to 17. `Proprietary` `[LSP]`
 - **[Index Record](https://github.com/zimya/index_record)** - Archives posts viewed in Zhihu, Weibo, Tieba, Douban, X, Threads, Reddit, Bluesky and other apps by hooking their network traffic, keeping local snapshots with reading history and diffs. `FOSS` `[LSP]`
+- **[InstaGlass](https://github.com/maciasdav/InstaGlass)** - Adds a floating liquid-glass bar and lens effects over Instagram's feed, videos and tab navigation. `FOSS` `[LSP]`
 - **[ivLyrics Android](https://github.com/ivLis-Studio/ivLyrics-Android)** - Shows synced Spotify lyrics with translation and pronunciation as a standalone app or LSPosed/LSPatch module. `Proprietary` `[LSP]`
 - **[KeyFlux](https://github.com/NawafCode/KeyFlux)** - Customizes Gboard with hidden features and clipboard enhancements. `FOSS` `[LSP]`
 - **[KGPT](https://github.com/eluea/KGPT)** - Integrates generative AI such as ChatGPT into the keyboard. `FOSS` `[LSP]`

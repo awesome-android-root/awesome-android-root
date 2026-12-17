@@ -57,6 +57,7 @@ Browse Android terminals, ADB and debugging tools, developer utilities, Linux en
 
 - **[AA Experiments](https://github.com/HighwindBR/AA-Experiments)** - Lists the hidden experiment flags inside the installed Android Auto app and lets you change their values, without patching or reinstalling it. `FOSS` `[LSP]`
 - **[AndroidSpect](https://github.com/thecybersandeep/androidspect)** - Live runtime audit for installed Android apps, serves a browser dashboard. `FOSS` `[LSP]`
+- **[AppErrorTracker](https://github.com/KitsunePie/AppErrorTracker)** - Captures app crashes into an on-device error history with configurable alerts, replacing the system crash dialog. Android 7+. `FOSS` `[LSP]`
 - **[Bluetooth Hook](https://github.com/jingyu233/bluetoothhook#english)** - Injects virtual BLE devices into Bluetooth scan results for app debugging. `FOSS` `[LSP]`
 - **[Covalent](https://github.com/PalmDevs/covalent)** - Modification framework for React Native apps that runs custom Hermes bytecode before the app's own, forces DevSupport on and exposes React Native DevTools for live inspection and editing. Targets React Native 0.86.3 with Hermes V1. `FOSS` `[LSP]`
 - **[Dhizuku API for Xposed](https://github.com/iamr0s/Dhizuku-API-Xposed)** - Adds Dhizuku support to apps. `FOSS` `[LSP]`
@@ -108,10 +109,12 @@ Frida allows you to inject your own scripts into black box processes, enabling y
 
 ## Hardware & Sensors
 
+- **[BootStick](https://github.com/muhammadaasim/bootstick)** - Boots a PC from ISO images stored on the phone by presenting it as a USB drive or CD-ROM; needs root for mounting. `FOSS`
 - **[GyroHook Project](https://github.com/AFan4724/GyroHook)** - Modifies Android gyroscope sensor data. `FOSS` `[LSP]`
 - **[HID Gadget Module](https://github.com/kelexine/hid-gadget-module)** - Enables USB Human Interface Device emulation. `FOSS` `[M]`
 - **[Input Leaf](https://github.com/anasvhora284/input-leaf)** - Android client for Input Leap and compatible Deskflow setups that shares a PC's keyboard and mouse with a phone or tablet over Wi-Fi/LAN. Android 8.0+, no root required. `FOSS`
 - **[Lifeline](https://github.com/techbysakh963/Lifeline)** - Repairs a broken PC over a USB cable with your own AI (Claude, ChatGPT, Gemini or an API key): SSH through USB tethering, the phone as a USB keyboard that sees the screen through its camera (BIOS, GRUB), or booting the PC from ISOs stored on the phone. Every change on the PC needs your approval; keyboard and boot modes need USB HID / mass-storage gadget support in the kernel. `FOSS`
+- **[MSD](https://github.com/chenxiaolong/MSD)** - Emulates mass storage devices over USB so computers can mount CD-ROM and disk images from the phone. `FOSS` `[M]` `[K]`
 - **[OnePlus Flash Control](https://github.com/Bartixxx32/Opflashcontrol-app)** - Controls the brightness of dual-tone and quad-tone OnePlus LED flashes. `FOSS`
 - **[Open Headunit](https://github.com/andreknieriem/open-headunit)** - Turns an Android phone or tablet into an Android Auto receiver over a USB wireless dongle, Wi-Fi Direct or a headunit hotspot. Root is optional and only needed to re-enable Android Auto's wireless startup receiver on 17.4 and newer. `FOSS` | [▶️](https://play.google.com/store/apps/details?id=com.andrerinas.headunitrevived)
 - **[USB HID Client](https://github.com/Arian04/android-hid-client)** - Uses an Android device as a USB keyboard and mouse. `FOSS` | [🌱](https://apt.izzysoft.de/packages/me.arianb.usb_hid_client)
