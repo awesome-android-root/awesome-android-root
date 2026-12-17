@@ -60,6 +60,7 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 - **[NoVPNDetect Enhanced](https://github.com/BlueCat300/NoVPNDetectEnhanced/)** - Hides VPN status from selected apps by intercepting system APIs; some low-level detection methods are not covered. `FOSS` `[LSP]`
 - **[SAM](https://github.com/5MayRain/SAM)** - Magisk module combining SmartDNS, AdGuardHome and mihomo. `FOSS` `[M]` `[K]`
 - **[Shellscaled](https://github.com/KyuubiRan/Shellscaled)** - Runs Tailscale's tailscaled daemon natively on rooted Android. `FOSS` `[M]` `[K]`
+- **[SSQ (声声柒代理)](https://github.com/qiqi66013-spec/ClickFloat)** - Runs mihomo as a KernelSU module with a WebUI for subscription management, node latency tests, per-app TUN routing, and Telegram proxy injection. Requires KernelSU and arm64. `FOSS` `[K]`
 - **[Surfing](https://github.com/GitMetaio/Surfing)** - Runs Clash/Mihomo, sing-box, V2Ray, Xray or Hysteria proxy services. `FOSS` `[M]` `[K]` `[A]`
 - **[Tailscale-android-cli](https://github.com/anasfanani/tailscale-android-cli)** - Provides a Tailscale command-line interface for Android. `FOSS`
 - **[tailscale-bindhosts](https://github.com/PEMessage/tailscale-bindhosts)** - Writes Tailscale MagicDNS names into the system hosts file through bindhosts so peer names resolve for Magisk, KernelSU and APatch Tailscale modules. `FOSS` `[M]` `[K]` `[A]`
