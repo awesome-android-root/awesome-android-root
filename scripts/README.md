@@ -172,24 +172,33 @@ bun run test:browser    # search, filter and WebMCP smoke tests; uses installed 
 bun run check           # all of the above checks, including build/browser tests
 ```
 
+`bun run check` runs the independent `typecheck`, `test` and `lint` steps
+concurrently through Bun's native `bun run --parallel`, then runs the build and
+the `test:llms`/`test:browser` steps that depend on its output. A failure in any
+parallel step fails the whole command.
+
 There is no separate ESLint or formatting configuration. Keep existing style and
 use `git diff --check`.
 
 ### Native Bun typechecking
 
 All project/CI typechecks use **`bun check`**, not the standalone `tsc` command.
-Bun 1.4.5 embeds TypeScript **7.0.2** semantics and standard-library types; verify
+Bun 1.5.0 embeds TypeScript **7.1.2** semantics and standard-library types; verify
 with `bun -p process.versions.typescript`. No direct `typescript` dependency is
 needed: Bun includes the checker and standard-library declarations. Editors use
 their own TypeScript installation, whose version can differ from Bun's; use the
 reported version when investigating editor/CLI differences. There is no older
 compiler/alias or `vue-tsc` fallback.
 
-The command is `bun check --no-script -p tsconfig.<environment>.json`.
+The command is `bun check --no-script --incremental -p tsconfig.<environment>.json`.
 `--no-script` matters here: this repository already has a `check` package script
 for the **full** validation pipeline. Without the flag, `bun check` would run
 that script rather than the built-in checker, causing recursion from typecheck.
 Keep `bun run check` for the full pipeline and `bun run typecheck` for types only.
+`--incremental` stores the result beside each tsconfig as
+`tsconfig.<environment>.bun-check.tsbuildinfo` (gitignored) and rechecks only
+what changed, so a warm run takes single-digit milliseconds instead of redoing
+every file. A cold run, such as CI, behaves like a normal full check.
 
 `bun test --check` is useful for test-local checks, but not a replacement for all
 four configurations: it only follows test files and their imports, which need
@@ -463,7 +472,7 @@ The standalone Markdown-it runtime dependency was removed: use the shared
 VitePress renderer instead of introducing Markdown-it 15 beside VitePress's 14.x
 pipeline. Its latest 14.x type declarations are retained for token/plugin types.
 
-Bun's TypeScript 7.0.2-compatible checker checks all custom code directly; the former 6.0.3/vue-tsc
+Bun's TypeScript 7.1.2-compatible checker checks all custom code directly; the former 6.0.3/vue-tsc
 compatibility exception was removed by the Vue TSX port described above. Bun
-1.4.5 and Node 26 remain on stable releases. GitHub Actions use major version
+1.5.0 and Node 26 remain on stable releases. GitHub Actions use major version
 tags such as `@v7` rather than commit SHAs or point releases.
