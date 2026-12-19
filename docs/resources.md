@@ -201,6 +201,7 @@ Browser-based flashers use WebUSB/Web Serial in Chrome or Edge. No desktop insta
 | Brand | Official Source | Alternative | Notes |
 |:------|:----------------|:------------|:------|
 | **Google Pixel** | [Factory Images](https://developers.google.com/android/images) | [OTA Images](https://developers.google.com/android/ota) | Direct from Google |
+| **OPPO** | [ColorOS Assistant (India)](https://support.oppo.com/in/software-update/) | [FindMyROM](https://findmyrom.com/brands/oppo) | OPPO provides a PC update tool. The independent firmware index lists builds by model and region. Device pages may require browser verification. |
 | **Samsung** | Samsung update servers via [samloader](https://github.com/topjohnwu/samloader-rs) | [Bifrost](https://github.com/zacharee/Bifrost), [Frija](https://github.com/SlackingVeteran/frija) | Match model and CSC/region |
 | **Xiaomi** | [MIUI/HyperOS ROM](https://c.mi.com/global/miuidownload/index) | [XM Firmware Updater](https://xmfirmwareupdater.com/) | Fastboot & Recovery |
 | **OnePlus** | [OnePlus Support](https://service.oneplus.com/) | [OS Updater](https://github.com/oxygen-updater/os-updater) (formerly Oxygen Updater) | payload.bin format |
