@@ -4,7 +4,7 @@
   "description": "A curated collection of 850+ Android root apps, Magisk, KernelSU, APatch and LSPosed modules, with step-by-step rooting guides.",
   "private": true,
   "license": "MIT",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "author": {
     "name": "awesome-android-root",
     "url": "https://github.com/awesome-android-root"
@@ -24,8 +24,8 @@
     "check:links": "bun scripts/check-links.ts",
     "test": "bun test tests/unit",
     "index:build": "bun scripts/app-entries.ts",
-    "check": "bun run typecheck && bun run test && bun run lint && bun run docs:build && bun run test:llms && bun run test:browser",
-    "typecheck": "bun check --no-script -p tsconfig.browser.json && bun check --no-script -p tsconfig.tools.json && bun check --no-script -p tsconfig.worker.json && bun check --no-script -p tsconfig.tests.json",
+    "check": "bun run --parallel typecheck test lint && bun run docs:build && bun run test:llms && bun run test:browser",
+    "typecheck": "bun check --no-script --incremental -p tsconfig.browser.json && bun check --no-script --incremental -p tsconfig.tools.json && bun check --no-script --incremental -p tsconfig.worker.json && bun check --no-script --incremental -p tsconfig.tests.json",
     "test:browser": "bun test tests/browser.spec.ts",
     "test:search": "bun test tests/browser.spec.ts -t '^search '",
     "test:filter": "bun test tests/browser.spec.ts -t '^directory filters '",
@@ -60,17 +60,17 @@
     "vitepress"
   ],
   "devDependencies": {
-    "@lucide/vue": "^1.93.0",
-    "@types/bun": "^1.4.5",
+    "@lucide/vue": "^1.94.0",
+    "@types/bun": "^1.5.0",
     "@types/markdown-it": "^14.2.0",
     "@vite-pwa/vitepress": "^2.0.6",
     "magicast": "^0.5.5",
     "pagefind": "^1.6.0",
-    "puppeteer-core": "^26.2.0",
+    "puppeteer-core": "^26.3.0",
     "vite": "^8.4.4",
     "vitepress": "2.0.0-alpha.21",
     "vitepress-plugin-llms": "1.15.0",
-    "vue": "^3.5.47"
+    "vue": "^3.5.48"
   },
   "engines": {
     "node": ">=26"

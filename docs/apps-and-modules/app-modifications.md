@@ -60,6 +60,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 - **[KGPT](https://github.com/eluea/KGPT)** - Integrates generative AI such as ChatGPT into the keyboard. `FOSS` `[LSP]`
 - **[LSpot](https://codeberg.org/dapsvi/LSpot)** - Blocks ads in Spotify by intercepting OkHttp requests to ad endpoints. `FOSS` `[LSP]`
 - **[MiFitnessAdAway](https://github.com/hao1196561270/MiFitnessAdAway)** - Removes ads from Xiaomi Mi Fitness 3.0+. `FOSS` `[LSP]`
+- **[Niagara Outdated Fix](https://github.com/anemia004/niagara-outdated-fix)** - Suppresses the outdated-build update prompt in Niagara Launcher so older working APKs can keep running on legacy Android devices. `FOSS` `[LSP]`
 - **[NSG Tweaks](https://github.com/h3nnes/nsg-tweaks)** - Extends NSG (QuickTest) with additional columns, rows, signaling tools, and log-replay improvements. Current releases support qtrun v4.8.14, not the Google Play version. `FOSS` `[LSP]`
 - **[Nuke](https://github.com/dartcv/Nuke)** - Adds feature extensions, interface customization and ad filtering to QQ, WeChat and Douyin. Closed source. `Proprietary` `[LSP]`
 - **[Oplati Name Fix](https://github.com/atorixa/oplati-name-fix)** - Rewrites the name and avatar initials that the Oplati (by.lwo.oplati) app displays, without touching the account, server data or app data. Works with Vector and LSPosed on KernelSU, APatch or Magisk. `FOSS` `[LSP]`
@@ -85,6 +86,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 
 - **[⭐ ChromeXt](https://github.com/JingMatrix/ChromeXt)** - UserScript and DevTools support for Chromium-based and WebView-based browsers. `FOSS` `[LSP]`
 - **[BetterVia](https://github.com/JiGuroLGC/BetterVia)** - Changes Via browser whitelist, screenshot protection, components and themes. `FOSS` `[LSP]`
+- **[Chrome Download Router](https://github.com/thd2020/download-router)** - Embeds a local and Google Drive download destination picker with live cloud sync, ask-every-time prompts, and fixed-destination routing inside Mobile Chrome. `FOSS` `[LSP]`
 - **[EdgeX](https://github.com/SoClear/EdgeX)** - Adds UI tweaks and functional changes to Microsoft Edge on Android. `FOSS` `[LSP]`
 - **[FoldDevtools](https://github.com/achyuki/FoldDevtools)** - Enables Chrome DevTools debugging for Android WebViews. `FOSS` `[LSP]`
 - **[Fxxk-MiBrowser](https://github.com/DuhMatt/Fxxk-MiBrowser)** - Redirects forced Xiaomi Browser links to the system default browser. `FOSS` `[LSP]`
