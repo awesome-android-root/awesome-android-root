@@ -54,11 +54,13 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 - **[GMS Flags Reborn](https://github.com/polodarb/GMS-Flags-Reborn)** - Views and overrides Google Phenotype feature flags in supported Google apps; requires root. `FOSS` `[LSP]`
 - **[GText](https://github.com/comewhy/com.comewhy.gtext)** - Replaces text that other apps display, using exact-match or regular-expression rules, including launcher app names and system UI text; an overlay lets you tap a word on screen to make a rule. Android 14 to 17. `Proprietary` `[LSP]`
 - **[Index Record](https://github.com/zimya/index_record)** - Archives posts viewed in Zhihu, Weibo, Tieba, Douban, X, Threads, Reddit, Bluesky and other apps by hooking their network traffic, keeping local snapshots with reading history and diffs. `FOSS` `[LSP]`
+- **[InstaGlass](https://github.com/maciasdav/InstaGlass)** - Adds a floating liquid-glass bar and lens effects over Instagram's feed, videos and tab navigation. `FOSS` `[LSP]`
 - **[ivLyrics Android](https://github.com/ivLis-Studio/ivLyrics-Android)** - Shows synced Spotify lyrics with translation and pronunciation as a standalone app or LSPosed/LSPatch module. `Proprietary` `[LSP]`
 - **[KeyFlux](https://github.com/NawafCode/KeyFlux)** - Customizes Gboard with hidden features and clipboard enhancements. `FOSS` `[LSP]`
 - **[KGPT](https://github.com/eluea/KGPT)** - Integrates generative AI such as ChatGPT into the keyboard. `FOSS` `[LSP]`
 - **[LSpot](https://codeberg.org/dapsvi/LSpot)** - Blocks ads in Spotify by intercepting OkHttp requests to ad endpoints. `FOSS` `[LSP]`
 - **[MiFitnessAdAway](https://github.com/hao1196561270/MiFitnessAdAway)** - Removes ads from Xiaomi Mi Fitness 3.0+. `FOSS` `[LSP]`
+- **[Niagara Outdated Fix](https://github.com/anemia004/niagara-outdated-fix)** - Suppresses the outdated-build update prompt in Niagara Launcher so older working APKs can keep running on legacy Android devices. `FOSS` `[LSP]`
 - **[NSG Tweaks](https://github.com/h3nnes/nsg-tweaks)** - Extends NSG (QuickTest) with additional columns, rows, signaling tools, and log-replay improvements. Current releases support qtrun v4.8.14, not the Google Play version. `FOSS` `[LSP]`
 - **[Nuke](https://github.com/dartcv/Nuke)** - Adds feature extensions, interface customization and ad filtering to QQ, WeChat and Douyin. Closed source. `Proprietary` `[LSP]`
 - **[Oplati Name Fix](https://github.com/atorixa/oplati-name-fix)** - Rewrites the name and avatar initials that the Oplati (by.lwo.oplati) app displays, without touching the account, server data or app data. Works with Vector and LSPosed on KernelSU, APatch or Magisk. `FOSS` `[LSP]`

@@ -1,5 +1,5 @@
 /* Kept in the DOM so the live region exists before a status change. */
-.pwa-toast {
+.offline-notice {
   position: fixed;
   bottom: 20px;
   left: 50%;
@@ -15,7 +15,7 @@
   min-width: 300px;
 }
 
-.pwa-toast--hidden {
+.offline-notice--hidden {
   width: 1px;
   height: 1px;
   min-width: 0;
@@ -27,36 +27,36 @@
   white-space: nowrap;
 }
 
-.pwa-toast--offline {
+.offline-notice--offline {
   background: var(--warn-soft);
   color: var(--warn);
   border-color: var(--warn);
   animation: slideUp 0.3s ease-out;
 }
 
-.pwa-toast--offline .pwa-toast__icon {
+.offline-notice--offline .offline-notice__icon {
   color: var(--warn);
 }
 
-.pwa-toast__content {
+.offline-notice__content {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.pwa-toast__icon {
+.offline-notice__icon {
   flex-shrink: 0;
   color: var(--vp-c-brand);
 }
 
-.pwa-toast__message {
+.offline-notice__message {
   flex: 1;
   font-size: 14px;
   line-height: 1.4;
   color: var(--vp-c-text-1);
 }
 
-.pwa-toast--offline .pwa-toast__message {
+.offline-notice--offline .offline-notice__message {
   color: var(--warn);
 }
 
@@ -73,7 +73,7 @@
 
 /* Mobile responsive */
 @media (max-width: 640px) {
-  .pwa-toast {
+  .offline-notice {
     bottom: 10px;
     left: 10px;
     right: 10px;
@@ -82,7 +82,7 @@
     width: auto;
   }
 
-  .pwa-toast--hidden {
+  .offline-notice--hidden {
     left: 0;
     right: auto;
     width: 1px;
@@ -101,14 +101,14 @@
 }
 
 /* Dark mode adjustments */
-.dark .pwa-toast {
+.dark .offline-notice {
   background: var(--vp-c-bg-elv);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 /* Reduce motion */
 @media (prefers-reduced-motion: reduce) {
-  .pwa-toast--offline {
+  .offline-notice--offline {
     animation: none;
   }
 }

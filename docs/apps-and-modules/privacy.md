@@ -40,11 +40,13 @@ Find Android privacy tools for access control, tracking protection, app isolatio
 - **[DeviceSpoofLab-Hooks](https://github.com/yubunus/DeviceSpoofLab-Hooks)** - Spoofs device identifiers, build properties, telephony, network, locale and WebView surfaces inside scoped app processes. `FOSS` `[LSP]`
 - **[DoppId](https://github.com/andrielc/doppid)** - Gives selected apps their own `android_id`, advertising ID, app set ID and Widevine device ID, at the settings file and Binder level, while every other app keeps the real values. `FOSS` `[M]` `[K]`
 - **[Geergit](https://github.com/pyshivam/geergit-discussion)** - Changes device identifiers visible to apps. `Proprietary` `[LSP]`
+- **[Hide My Device](https://github.com/Xposed-Modules-Repo/io.github.imkamaran.hidemydevice)** - Spoofs device, Wi-Fi, SIM and advertising identifiers for selected apps on Android 8.1+. `FOSS` `[LSP]`
 - **[HideMyAndroid](https://github.com/Xposed-Modules-Repo/com.wowsoftware.hidemyandroid/)** - Provides profile isolation and device spoofing. `Proprietary` `[LSP]`
 - **[MAC Editor for Android](https://github.com/jqssun/android-mac-editor)** - Changes the Wi-Fi MAC address on Android. `FOSS` `[LSP]`
 - **[MACsposed](https://github.com/DavidBerdik/MACsposed)** - Adds support for MAC Address spoofing to Android 12 through 15. `Proprietary` `[LSP]`
 - **[Mantle](https://github.com/get-mantle/Mantle)** - Masks hardware IDs, advertising IDs, build properties, carrier and SIM data, Wi-Fi and Bluetooth MAC addresses, and location per app. `Proprietary` `[LSP]`
 - **[Mantle Verify](https://github.com/get-mantle/Mantle-Verify)** - Companion diagnostics app that shows the device, network and account identifiers regular apps can read, and confirms which spoofed values are active. `Proprietary`
+- **[Opusetta](https://github.com/ShintoKosei/Opusetta)** - Spoofs region and environment signals per app, including SIM, timezone, language, location, device model, Android ID and Wi-Fi data. `FOSS` `[LSP]`
 - **[Privacy Kit](https://github.com/Xposed-Modules-Repo/com.sal.privacykit)** - Per-app Android identifier spoofing for LSPosed. `Proprietary` `[LSP]`
 - **[Privacy Kit Lite](https://github.com/Mohithash/privacy-kit-lite)** - Local-only per-app Android identifier spoofing with configurable LSPosed runtime hooks. `FOSS` `[LSP]` | [🌱](https://f-droid.org/en/packages/com.sal.privacykit.lite/)
 - **[SpoofMyDevice](https://github.com/BuSung-dev/SpoofMyDevice)** - Builds, saves and applies spoofed Android device profiles to selected apps. `FOSS` `[LSP]`

@@ -1,6 +1,5 @@
 import { defineComponent, ref, watchPostEffect } from 'vue'
-import { Moon } from '@lucide/vue'
-import { Sun } from '@lucide/vue'
+import { Moon, Sun } from '@lucide/vue'
 import { useData } from 'vitepress'
 import './ThemeToggle.css'
 

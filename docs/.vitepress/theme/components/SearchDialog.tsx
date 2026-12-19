@@ -108,6 +108,11 @@ export default defineComponent({
       await router.go(result.url)
     }
 
+    function selectResult(index: number) {
+      selected.value = index
+      document.getElementById(`search-result-${index}`)?.scrollIntoView({ block: 'nearest' })
+    }
+
     function keyboard(event: KeyboardEvent) {
       if (event.isComposing) return
       const count = groupedResults.value.length
@@ -115,10 +120,13 @@ export default defineComponent({
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault()
         const direction = event.key === 'ArrowDown' ? 1 : -1
-        selected.value = selected.value < 0
+        const next = selected.value < 0
           ? (direction === 1 ? 0 : count - 1)
           : (selected.value + direction + count) % count
-        document.getElementById(`search-result-${selected.value}`)?.scrollIntoView({ block: 'nearest' })
+        selectResult(next)
+      } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault()
+        selectResult(event.key === 'Home' ? 0 : count - 1)
       } else if (event.key === 'Enter') {
         // Enter without an arrow selection intentionally opens the first result.
         event.preventDefault()
@@ -149,7 +157,7 @@ export default defineComponent({
               if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
               event.preventDefault()
               void navigate(result)
-            }} onFocus={() => { selected.value = index }}>
+            }} onFocus={() => { selected.value = index }} onPointerenter={() => { selected.value = index }}>
             <span class="search-category">{resultCategory(result)}</span><strong>{result.meta.title || result.url}</strong>
             {/* Pagefind's excerpt is HTML-escaped by its API, with only mark tags added. */}
             <span class="search-excerpt" innerHTML={result.excerpt} />
@@ -166,7 +174,7 @@ export default defineComponent({
           onClick={(event) => { if (event.target === dialog.value) close() }}
         >
           <div class="search-panel">
-            <div class="search-controls">
+            <search class="search-controls">
               <label for="aar-search-input" class="search-label">Search</label>
               <input
                 id="aar-search-input" ref={input} value={query.value}
@@ -179,7 +187,7 @@ export default defineComponent({
               />
               {query.value && <button type="button" aria-label="Reset search" onClick={() => { query.value = ''; input.value?.focus() }}>Clear</button>}
               <button type="button" aria-label="Close search" onClick={close}>Esc</button>
-            </div>
+            </search>
             <p class="search-status" role="status" aria-live="polite">{statusMessage()}</p>
             <ul id="aar-search-results" role="listbox" aria-label="Search results" hidden={!groupedResults.value.length} aria-busy={status.value === 'loading'}>
               {groupedResults.value.map(resultItem)}

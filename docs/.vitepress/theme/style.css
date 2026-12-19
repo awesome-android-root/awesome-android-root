@@ -119,17 +119,6 @@ html.dark {
 }
 
 
-@media (min-width: 48rem) {
-  .VPNavBarSearchButton {
-    --vp-c-bg-alt: var(--vp-c-bg-soft);
-    border: 1px solid var(--vp-c-divider);
-  }
-
-  .VPNavBarSearchButton:hover {
-    border-color: var(--vp-c-brand-1);
-  }
-}
-
 /* Appearance toggle */
 .VPNavBarAppearance,
 .VPNavScreenAppearance,
@@ -729,30 +718,6 @@ img {
     padding: 1.5rem 1rem;
   }
   
-  /* Search modal optimization */
-  .VPLocalSearchBox {
-    padding: 12px;
-  }
-  
-  .VPLocalSearchBox .backdrop {
-    background: var(--vp-c-bg);
-  }
-  
-  .VPLocalSearchBox input {
-    font-size: 16px; /* Prevent iOS zoom */
-    padding: 12px 16px;
-    min-height: 44px;
-  }
-  
-  .VPLocalSearchBox .result-item {
-    min-height: 48px;
-    padding: 12px 16px;
-  }
-  
-  .VPLocalSearchBox .close-button {
-    min-width: 44px;
-    min-height: 44px;
-  }
 }
 
 @media (max-width: 480px) {
@@ -791,22 +756,34 @@ img {
   }
 }
 
-/* Focus states for keyboard navigation. Use the same soft brand-tinted ring as
-   the filter UI so focus treatment is consistent across the site. */
-.journey-btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vp-c-brand-1) 22%, transparent);
+/* Focus states for keyboard navigation. Solid brand outlines stay above the
+   non-text contrast minimum in both themes. */
+.journey-btn:focus-visible,
+.community-card:focus-visible,
+.landing-features .feature-card:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
 }
 
 .community-card:focus-visible {
-  outline: none;
   border-color: var(--vp-c-brand-1);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vp-c-brand-1) 22%, transparent);
 }
 
-.landing-features .feature-card:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vp-c-brand-1) 22%, transparent);
+/* Pointer affordance for native controls that resets often leave as default. */
+button:not(:disabled),
+summary,
+select,
+input[type='checkbox']:not(:disabled),
+input[type='radio']:not(:disabled),
+label:has(> input[type='checkbox']:not(:disabled)),
+label:has(> input[type='radio']:not(:disabled)) {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled {
+  cursor: not-allowed;
 }
 
 /* High contrast mode support */
@@ -823,18 +800,8 @@ img {
  * Documentation Content Styling
  * -------------------------------------------------------------------------- */
 
-/* Remove borders from inline code and badges */
+/* Remove borders and shadows from inline code and badges. */
 .vp-doc code {
-  border: none !important;
-}
-
-.vp-doc a code {
-  border: none !important;
-}
-
-/* Clean styling for inline elements */
-.vp-doc p code,
-.vp-doc li code {
   border: none !important;
   box-shadow: none !important;
 }
@@ -954,7 +921,7 @@ img {
   text-decoration: none;
   padding: 4px 8px;
   border-radius: 4px;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 .vp-doc p a[href*="#table-of-contents"]:hover {
