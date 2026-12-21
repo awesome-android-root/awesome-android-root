@@ -215,6 +215,7 @@ A feature that lets modules inject code into Android's Zygote process for system
 </details>
 
 - **[⭐ Zygisk Next](https://github.com/Dr-TSNG/ZygiskNext)** - Provides a standalone Zygisk implementation for root managers and a WebUI. `Proprietary` `[M]` `[K]` `[A]`
+- **[NekoZygisk](https://github.com/uivie/NekoZygisk)** - Standalone Zygisk implementation with Zero-IPC fast-path, per-app gaming stealth overrides and a Material 3 Expressive WebUI. `FOSS` `[M]` `[K]` `[A]` 
 - **[NeoZygisk](https://github.com/JingMatrix/NeoZygisk)** - Loads Zygisk modules using ptrace injection, with per-app mount isolation and trace-cleaning features. `FOSS` `[M]` `[K]` `[A]`
 - **[NyaZygisk](https://github.com/HSSkyBoy/NyaZygisk)** - Loads Magisk Zygisk and Zygisk Next API modules in one ptrace-based implementation, with HyperOS runtime support and a WebUI. `FOSS` `[M]` `[K]` `[A]`
 - **[OnyxZygisk](https://github.com/OnyxZygisk/OnyxZygisk/)** - Loads Zygisk modules using ptrace, with a WebUI, hot-swappable FN modules and a denylist. `FOSS` `[M]` `[K]` `[A]`
