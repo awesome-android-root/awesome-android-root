@@ -84,6 +84,7 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 - **[Network Switch](https://github.com/aunchagaonkar/NetworkSwitch#installation)** - Changes 4G and 5G network modes. `FOSS` | [🌱](https://apt.izzysoft.de/packages/com.supernova.networkswitch)
 - **[Nothing EUICC Force Enabler](https://github.com/reindex-ot/nothing-euicc#note-english)** - Forcibly enables eSIM on Nothing devices that do not officially support it. `FOSS` `[M]`
 - **[QCOM Band Menu](https://github.com/Fronsipswu/qcom-band-menu)** - Locks a Qualcomm phone to chosen network types and 4G/5G bands, and shows the serving cell, carrier aggregation and neighbour cells the modem reports. Root required. `FOSS`
+- **[Qualcomm AirDrop](https://github.com/Th0rgal/qualcomm-airdrop)** - Exchanges files with iPhones and Macs through Apple AirDrop (AWDL) on rooted Qualcomm phones. `FOSS` `[M]` `[K]`
 - **[VirtualAP](https://github.com/ravindu644/VirtualAP)** - Creates a Wi-Fi access point with a static gateway and selectable upstream on rooted Android. `FOSS`
 - **[WiFi Password Manager](https://github.com/Khh-vu/wifi-password-manager)** - Manages saved Wi-Fi networks and passwords using root or Shizuku. `FOSS` | [🌱](https://apt.izzysoft.de/packages/io.github.wifi_password_manager)
 - **[WiFi Password Viewer for MMRL](https://github.com/Googlers-Repo/wpd)** - Displays saved Wi-Fi passwords in MMRL using WebUI X. `FOSS`

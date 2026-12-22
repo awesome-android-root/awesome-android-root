@@ -24,6 +24,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 - **[Lucky Patcher](https://www.luckypatchers.com/)** - App patcher and modifier (use with caution). `Proprietary`
 - **[NexAlloy](https://github.com/NexAlloy/NexAlloy)** - Applies Morphe and ReVanced-based patches to supported apps, including YouTube. Requires root. `FOSS` `[LSP]`
 - **[NexFusion](https://github.com/a092devs/NexFusion)** - Applies runtime patches to supported apps without modifying or re-signing APKs. `FOSS` `[LSP]`
+- **[NexFusion Extras](https://github.com/a092devs/NexFusion-Extras)** - Adds extra patch bundles for more apps to NexFusion, installed and updated inside its manager. Requires NexFusion, root and LSPosed. `FOSS`
 - **[ReVanced](https://revanced.app/)** - Patches apps such as YouTube and Spotify to add features and customizations. `FOSS`
 - **[ReVanced Extended](https://github.com/NoName-exe/revanced-extended)** - Builds patched YouTube and YouTube Music apps for root and non-root installations. `FOSS` `[M]` `[K]`
 - **[ReVanced Magisk Module by j-hc](https://github.com/j-hc/revanced-magisk-module)** - Builds patched app modules and non-root APKs using ReVanced or compatible patches. `FOSS` `[M]` `[K]`
@@ -175,6 +176,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 - **[WeChat Auxiliary](https://github.com/HdShare/WAuxiliary_Public)** - WeChat client tweaks and customization. `Proprietary` `[LSP]`
 - **[WeChatTablet](https://github.com/Xposed-Modules-Repo/top.hookvip.wxtablet)** - Enables the tablet interface and features in the WeChat mobile app. `Proprietary` `[LSP]`
 - **[Wren](https://github.com/Xposed-Modules-Repo/top.haif.xposed)** - WeChat feature enhancements for chat and media. `Proprietary` `[LSP]`
+- **[ZilinVchat](https://github.com/zilinhero/ZilinVchat)** - Adds anti-revoke, message forwarding, voice saving, precise message times and chat export to WeChat; only registered WeChat builds are hooked. `FOSS` `[LSP]`
 
 ### Weibo
 

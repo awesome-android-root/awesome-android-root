@@ -65,6 +65,7 @@ Browse Android terminals, ADB and debugging tools, developer utilities, Linux en
 - **[DuckPolicy](https://github.com/Xposed-Modules-Repo/com.strawing.duckdevicepolicy)** - Makes apps see no device-policy restrictions on your own device. `Proprietary` `[LSP]`
 - **[KSUPatcher](https://github.com/AkuaTech/ksupatcher)** - Patches boot images for KernelSU or KernelSU-Next on device, including flashing to the inactive slot to survive OTA updates. `FOSS`
 - **[Nano for Android NDK](https://github.com/Magisk-Modules-Repo/nano-ndk)** - Installs the nano text editor for Android, with temporary use from custom recovery. `FOSS` `[M]`
+- **[ProjectDozG Tools](https://github.com/Dai-doz/ProjectDozG-Tools)** - Builds the ProjectDozG One UI custom ROM from stock Samsung firmware through a GitHub Actions workflow or a local script. `FOSS`
 - **[Py2Droid](https://github.com/Mrakorez/py2droid)** - Installs Python 3 and its standard library on Android. `FOSS` `[M]` `[A]`
 - **[SELinux Permissive](https://github.com/evdenis/selinux_permissive)** - Switches SELinux to permissive mode. `FOSS` `[M]`
 - **[SQLite3 for Android](https://github.com/rojenzaman/sqlite3-magisk-module)** - Provides a statically linked `sqlite3` binary for arm64-v8a, armeabi-v7a, x86 and x86_64. `Proprietary` `[M]`
@@ -124,6 +125,7 @@ Frida allows you to inject your own scripts into black box processes, enabling y
 ## Linux Environments
 
 - **[⭐ Droidspaces](https://github.com/ravindu644/Droidspaces-OSS)** - Runs Linux environments on Android with init system support. `FOSS`
+- **[_patchHarmony](https://github.com/Dere3046/_patchHarmony)** - Provides out-of-tree kernel modules that add the namespace and IPC features stock GKI kernels lack, so container runtimes like DroidSpaces run without rebuilding the kernel. `FOSS` `[M]`
 - **[AnCLI](https://github.com/AHLLX/AnCLI)** - Manages a systemless Ubuntu PRoot container and installs or wraps CLI tools such as Claude Code and OpenCode. `FOSS` `[M]` `[K]` `[A]`
 - **[Boot Nethunter](https://github.com/cipherswami/boot-nethunter)** - Starts an existing Kali NetHunter chroot from Termux. `FOSS`
 - **[Chroot Distro](https://github.com/Magisk-Modules-Alt-Repo/chroot-distro)** - Installs GNU/Linux distributions in a chroot on Android. `FOSS` `[M]` `[A]`
@@ -138,6 +140,7 @@ Frida allows you to inject your own scripts into black box processes, enabling y
 - **[⭐ Termux](https://github.com/termux/termux-app)** - Provides a terminal emulator and installable command-line packages for Android. `FOSS` | [🌱](https://f-droid.org/en/packages/com.termux)
 - **[Android 16 Linux Terminal VM Persistence](https://github.com/DigijEth/VM_Magisk_Module)** - Keeps the Android Linux terminal running in the background. `FOSS` `[M]`
 - **[aShell You](https://github.com/DP-Hridayan/aShellYou)** - Android shell utility app with Material Design 3 UI, letting you run ADB, root and shell commands. `FOSS` | [🌱](https://apt.izzysoft.de/fdroid/index/apk/in.hridayan.ashell)
+- **[Brutal Busybox](https://github.com/feravolt/Busybox-brutal)** - Ships a BusyBox 1.39 build with 469 applets optimized for Android as one multiarch module for Magisk or KernelSU Next. `FOSS` `[M]` `[K]`
 - **[ReTerminal](https://github.com/RohitKushvaha01/ReTerminal)** - Material 3 terminal emulator built on Termux's TerminalView, with multiple sessions, virtual keys and Alpine Linux support. `FOSS`
 - **[ssh-ksu](https://github.com/jtnqr/ssh-ksu)** - Statically compiled musl builds of OpenSSH, Bash, rsync, tmux, htop and nano for KernelSU and Magisk, running the SSH daemon in an isolated mount namespace with a WebUI for logs, config and host keys. `FOSS` `[M]` `[K]`
 - **[TermRover CF Access](https://github.com/xboto/termrover-cfaccess)** - Adds Cloudflare Access hosts, RSA SHA-2 user keys, custom terminal themes and analytics blocking to the TermRover SSH client. Scoped to TermRover. `FOSS` `[LSP]`
