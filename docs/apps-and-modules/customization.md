@@ -109,6 +109,7 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 - **[Rotation Suggestions Closed](https://github.com/Astoritin/RotationSuggestionsClosed)** - Hides the rotation suggestion button when the screen rotates. `FOSS` `[M]` `[A]`
 
 ## Status Bar & Navigation
+  * [Bar-6](https://github.com/arcanosatan666/Bar-6) - Customizes Android's status bar with iOS 27, HyperOS, One UI and realme UI-inspired styles. Uses Shizuku for privileged operations. `Proprietary`
 
 - **[BatteryRemapper](https://github.com/Dhangofa/BatteryRemapper)** - Customizes the status-bar battery percentage. `FOSS` `[LSP]`
 - **[Duo Status Bar](https://github.com/kvmy666/duoStatusBar)** - Turns the battery, Wi-Fi and signal icons into one smooth, Apple-style element. `FOSS` `[LSP]`
