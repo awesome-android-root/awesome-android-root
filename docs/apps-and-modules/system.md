@@ -80,7 +80,7 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 - **[Castro - system info](https://play.google.com/store/apps/details?id=com.itemstudio.castro)** - Shows detailed device information and monitoring tools. `Proprietary`
 - **[Device Info HW](https://play.google.com/store/apps/details?id=ru.andr7e.deviceinfohw)** - A hardware and software information app for Android devices. `Proprietary`
 - **[Infamick Script](https://github.com/Infamousmick/Infamick-script/)** - Provides access to system information and settings. `FOSS` `[M]` `[A]`
-- **[VD Google](https://github.com/VD171/VD-Google)** - Shows locally stored Google RCS, Wallet and Play Integrity information without network access. `FOSS` `[M]` `[K]` `[A]`
+- **[VD Google](https://github.com/VD171/VD-Google)** - Shows locally stored Google RCS and Wallet information without network access. `FOSS` `[M]` `[K]` `[A]`
 
 
 ## System Tweaks
