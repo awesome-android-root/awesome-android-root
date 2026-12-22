@@ -44,6 +44,7 @@ Find Android ad blockers, DNS filters and hosts-file tools, including apps and r
 - **[Magisk Ad Blocking Module](https://github.com/pantsufan/Magisk-Ad-Blocking-Module)** - Blocks ads using a systemless hosts file. `FOSS` `[M]`
 - **[Marketing Notification Blocker](https://github.com/lm060719/io.mo.mnblocker)** - Blocks marketing and spam push notifications. `FOSS` `[LSP]`
 - **[Re-Malwack](https://github.com/ZG089/Re-Malwack)** - Blocks ads, malware and trackers using a configurable hosts file. `FOSS` `[M]` `[A]`
+- **[ReMinMinGuard](https://github.com/Pratyush-M/ReMinMinGuard)** - Blocks in-app ads by hooking ad SDK methods, with per-app auto, blacklist and whitelist modes and optional WebView URL filtering. Needs root, one Zygisk provider and LSPosed with the System Framework in scope. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[StevenBlock](https://github.com/mikropsoft/StevenBlock)** - Blocks ads, trackers and malware using a systemless hosts file and configurable blocklists. `FOSS` `[M]` `[A]`
 - **[Systemless Hosts for KernelSU](https://github.com/symbuzzer/systemless-hosts-KernelSU-module)** - Provides the systemless hosts file that AdAway and similar blockers need on KernelSU and APatch. `FOSS` `[K]` `[A]`
 
