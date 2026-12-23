@@ -4,7 +4,16 @@ import { createMarkdownRenderer } from 'vitepress'
 import { close, createIndex } from 'pagefind'
 import { markdownOptions } from '../docs/.vitepress/markdown/index.ts'
 import { entryAnchor, FRAMEWORK_LABELS } from '../docs/.vitepress/shared/entries.ts'
-import { parseEntries } from './app-entries.ts'
+import { loadParsedEntries } from './app-entries.ts'
+import { mapWithConcurrency } from './concurrency.ts'
+
+/**
+ * Pagefind calls in flight at once. Profiling the build showed concurrent
+ * `addHTMLFile` calls are safe (the WASM backend executes each call
+ * atomically and queues the rest) and faster than awaiting every file
+ * sequentially; 4 is deliberately conservative for a WASM-backed API.
+ */
+export const PAGEFIND_CONCURRENCY = 4
 
 /** Labels Pagefind indexes for a framework tag; `[LSP]` also names Xposed. */
 const FRAMEWORK_SEARCH_LABELS: Readonly<Record<string, string>> = {
@@ -100,12 +109,13 @@ async function writeSearchIndex(outputPath: string, outDir: string, srcDir: stri
   }
   const excludedFiles = new Set<string>()
   const entryTargets = new Map<string, Set<string>>()
-  let pages = 0
-  let entries = 0
 
   try {
     // Explicit clean URLs, not Pagefind's default .html URLs. All paths remain
     // base-relative; the browser supplies VitePress's base via Pagefind.options.
+    // Reading, claiming and anchor bookkeeping happen synchronously first; only
+    // the Pagefind calls themselves run through the concurrency pool.
+    const pageJobs: { file: string; url: string; html: string }[] = []
     for (const file of await readdir(outDir, { recursive: true })) {
       if (!file.endsWith('.html') || file === '404.html') continue
       const source = join(srcDir, file.replace(/\.html$/, '.md'))
@@ -131,14 +141,26 @@ async function writeSearchIndex(outputPath: string, outDir: string, srcDir: stri
           [...html.matchAll(/<li\b[^>]*\sid="(app-[^"]+)"/g)].map((match) => match[1] ?? '')
         ))
       }
+      pageJobs.push({ file, url, html })
+    }
+    await mapWithConcurrency(pageJobs, PAGEFIND_CONCURRENCY, async ({ file, url, html }) => {
       const result = await index.addHTMLFile({ url, content: html })
       check(result)
       if (result.file.url !== url) throw new Error(`Pagefind changed URL ${url} to ${result.file.url}`)
       if (result.file.uniqueWords === 0) throw new Error(`Empty search page: ${file}`)
-      pages++
-    }
+    })
+    const pages = pageJobs.length
 
-    for (const { fileName, page, records } of parseEntries()) {
+    // Entry records come from the `index:build` cache written just before this
+    // VitePress build, so the category files are parsed once per build, not
+    // again here. A bare `vitepress build` (no cache, or a stale one) falls
+    // back to a fresh parse inside loadParsedEntries.
+    const parsedEntries = loadParsedEntries(
+      join(srcDir, '..', '.cache', 'app-entries.json'),
+      join(srcDir, 'apps-and-modules')
+    )
+    const entryJobs: { url: string; content: string }[] = []
+    for (const { fileName, page, records } of parsedEntries) {
       if (page === 'index') continue
       const targetFile = `apps-and-modules/${fileName.replace(/\.md$/, '.html')}`
       if (excludedFiles.has(targetFile)) continue
@@ -154,15 +176,18 @@ async function writeSearchIndex(outputPath: string, outDir: string, srcDir: stri
         const title = escapeHtml(record.name)
         // Preserve Pagefind's default h1 title weight (7), rather than globally
         // boosting all directory pages. Description/aliases remain normal text.
-        const result = await index.addHTMLFile({
+        entryJobs.push({
           url,
           content: `<html lang="en"><body><article class="vp-doc"><h1 data-pagefind-meta="title">${title}</h1><p>${renderer.renderInline(record.description)}</p><p data-pagefind-weight="0.5">${escapeHtml(page.replace(/-/g, ' '))} ${escapeHtml(record.indexSection)} ${frameworks}</p><p data-pagefind-weight="0.5">${escapeHtml(developerTerms(record.url))}</p></article></body></html>`
         })
-        check(result)
-        if (result.file.url !== url || result.file.uniqueWords === 0) throw new Error(`Invalid Pagefind entry result for ${url}`)
-        entries++
       }
     }
+    await mapWithConcurrency(entryJobs, PAGEFIND_CONCURRENCY, async ({ url, content }) => {
+      const result = await index.addHTMLFile({ url, content })
+      check(result)
+      if (result.file.url !== url || result.file.uniqueWords === 0) throw new Error(`Invalid Pagefind entry result for ${url}`)
+    })
+    const entries = entryJobs.length
     for (const [file, ids] of entryTargets) {
       if (ids.size) throw new Error(`Rendered entries missing from search in ${file}: ${[...ids].join(', ')}`)
     }

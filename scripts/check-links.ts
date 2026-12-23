@@ -8,7 +8,13 @@ import { markdownOptions } from '../docs/.vitepress/markdown/index.ts'
 
 export interface Link { href: string; line: number }
 export interface MarkdownLinks { anchors: Set<string>; links: Link[] }
-export interface LinkCheckResult { checked: number; errors: string[] }
+export interface LinkCheckResult {
+  /** Internal links actually resolved (external links are skipped, never counted here). */
+  checked: number
+  /** External links seen and skipped by this internal checker. */
+  externalSkipped: number
+  errors: string[]
+}
 
 /** Root-relative files VitePress generates in the build output, not source or public files. */
 export const GENERATED_SITE_FILES: ReadonlySet<string> = new Set(['/sitemap.xml'])
@@ -134,9 +140,13 @@ export async function checkLinks(docs: string, base = '/', extraLinks: readonly 
     .toSorted()
   const errors: string[] = []
   let checked = 0
+  let externalSkipped = 0
 
   const verify = (location: string, href: string, source: string) => {
-    if (isExternalHref(href)) return
+    // External links are not resolved here and must not inflate the checked
+    // count; they are reported separately (and validated by
+    // scripts/check-external-links.ts in its own runs).
+    if (isExternalHref(href)) { externalSkipped++; return }
     checked++
     let parts: HrefParts
     try {
@@ -164,14 +174,14 @@ export async function checkLinks(docs: string, base = '/', extraLinks: readonly 
   }
   const rootSource = join(docs, 'index.md')
   for (const { location, href } of extraLinks) verify(location, href, rootSource)
-  return { checked, errors }
+  return { checked, externalSkipped, errors }
 }
 
 if (import.meta.main) {
   const base = process.env.SITE_BASE || '/'
   const { nav, sidebar } = await import('../docs/.vitepress/site/sidebar.ts')
   const result = await checkLinks(resolve(import.meta.dirname, '../docs'), base, navigationLinks(nav, sidebar, base))
-  console.log(`checked ${result.checked} internal Markdown, nav, and sidebar links`)
+  console.log(`checked ${result.checked} internal Markdown, nav, and sidebar links (skipped ${result.externalSkipped} external)`)
   if (result.errors.length) {
     for (const error of result.errors) console.error(error)
     process.exitCode = 1

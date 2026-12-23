@@ -50,6 +50,9 @@ description: "[not a link](missing.md)"
     const result = await checkLinks(root, '/android-root/')
     expect(result.errors).toEqual([])
     expect(result.checked).toBe(9)
+    // The heading API link and the AdAway entry link are external: skipped
+    // here (reported separately), never counted as checked internal links.
+    expect(result.externalSkipped).toBe(2)
   })
 })
 

@@ -40,6 +40,25 @@
   Cache-Control: no-cache
   Content-Type: application/json; charset=UTF-8
 
+# -------------------------------------------------------------------------------
+# AI-facing outputs - regenerated on every deploy and consumed by agents, so
+# they must revalidate instead of serving a stale copy from the CDN edge.
+# The splat greedily matches nested per-page Markdown copies (`/*.md` covers
+# both `/faqs.md` and `/rooting-guides/magisk-guide.md`).
+# -------------------------------------------------------------------------------
+/llms.txt
+  Cache-Control: no-cache
+
+/llms-full.txt
+  Cache-Control: no-cache
+
+/page-index.json
+  Cache-Control: no-cache
+  Content-Type: application/json; charset=UTF-8
+
+/*.md
+  Cache-Control: no-cache
+
 # -----------------------------------------------------------------------------
 # VitePress hashed assets - filename includes content hash → immutable.
 # 1-year TTL + immutable = zero revalidation cost from Cloudflare edge.
