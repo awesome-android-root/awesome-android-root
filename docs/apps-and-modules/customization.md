@@ -134,7 +134,6 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 - **[Global Icon Pack](https://github.com/RichardLuo0/global-icon-pack-android)** - Applies icon packs across supported apps. `FOSS` `[LSP]`
 - **[HyperBackground](https://github.com/Solomonstery/HyperBackground)** - Customizes backgrounds, cards and device-info display in HyperOS 3 and 4 Settings and system apps. Android 13 and newer. `FOSS` `[LSP]`
 - **[HyperLight](https://github.com/KiminonawaResa/HyperLight#english)** - Adds highlight blur effects to the HyperOS 3 launcher, notification shade and Control Center. `FOSS` `[LSP]`
-- **[HyperOS MTZ Studio](https://github.com/GloriousApps/HyperOS-MTZ-Studio)** - MTZ theme workspace for HyperOS: import, translate, convert, compose and apply themes, with an optional root module for native MTZ import. `Proprietary`
 - **[Iconify](https://github.com/Mahmud0808/Iconify)** - Customizes system UI elements on Android 12+ Pixel and AOSP-based ROMs using root. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[LiquidVivo](https://github.com/Sleep-jay/LiquidVivo)** - Adjusts blur, transparency and liquid glass effects across vivo OriginOS System UI. `FOSS` `[LSP]`
 - **[Lite Blur Control Center For HyperOS2](https://github.com/fakerieh/Lite-Blur-Control-Center-For-HyperOS2)** - Adds a lighter blur effect to the HyperOS 2 Control Center. `FOSS` `[M]`
