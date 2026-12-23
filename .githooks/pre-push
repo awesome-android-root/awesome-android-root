@@ -1,0 +1,17 @@
+#!/bin/sh
+# Fast local checks before pushing: internal links/anchors and entry lint.
+# Both are network-free and finish in about a second, so they catch the most
+# common failed-CI causes locally. Enable once per clone with:
+#
+#   bun run hooks:setup        # git config core.hooksPath .githooks
+#
+# Bypass in an emergency with `git push --no-verify`.
+set -e
+
+if ! command -v bun >/dev/null 2>&1; then
+  echo "pre-push: bun is required for the link/entry checks; install it (see .bun-version) or push with --no-verify" >&2
+  exit 1
+fi
+
+bun run check:links
+bun run lint:entries

@@ -15,8 +15,58 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  quality:
+    name: Quality checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          # Full history so the changed-external-links check can diff the PR
+          # against its base SHA.
+          fetch-depth: 0
+          # Nothing in this job authenticates to git; keep the token out of
+          # the local git config while scripts run.
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+
+      # No dependency cache step: a cold `bun install --frozen-lockfile`
+      # measured at most 1s across the 25 pre-change hosted runs that had no
+      # cache step, while restoring ~/.bun/install/cache cost 3-6s (median 5s)
+      # plus save time whenever bun.lock changed. bun.lock +
+      # --frozen-lockfile keep installs reproducible without it. Duplicating
+      # this ~1s install in the build job is cheaper than the wall-clock the
+      # parallel checks below save.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Independent checks run concurrently in one runner: internal links,
+      # all four typecheck environments (each has its own
+      # *.bun-check.tsbuildinfo, so parallel runs cannot clash) and the unit
+      # tests do not depend on each other or on the VitePress build.
+      # Entry lint is intentionally not repeated here: docs:build's
+      # index:build step now exits nonzero on lint errors, so the build job
+      # gates on it without a second parse of the category files.
+      - name: Internal links, typecheck and unit tests (parallel)
+        run: bun run --parallel check:links typecheck test
+
+      # Only URLs added/changed by the PR are fetched, so this is cheap and
+      # needs no baseline. Full audits run weekly (external-links.yml).
+      - name: Check external links added or changed in this PR
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bun run check:external -- --changed="$BASE_SHA"
+
   build:
     name: Build documentation
+    needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -41,39 +91,21 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # No dependency cache step: a cold `bun install --frozen-lockfile`
-      # measured at most 1s across the 25 pre-change hosted runs that had no
-      # cache step, while restoring ~/.bun/install/cache cost 3-6s (median 5s)
-      # plus save time whenever bun.lock changed. bun.lock +
-      # --frozen-lockfile keep installs reproducible without it.
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # Internal links first: content changes are the common pull request, so
-      # the cheapest high-signal check fails fastest. It runs before the build
-      # and the deploy step, so deployment stays gated on link validation.
-      - name: Check internal links
-        run: bun run check:links
-
-      - name: Typecheck all environments with Bun
-        run: bun run typecheck
-
-      - name: Test custom code with Bun
-        run: bun run test
-
-      - name: Lint entries
-        run: bun run lint:entries
-
+      # index:build inside docs:build lints the entries (exiting nonzero on
+      # errors) and caches the parsed records for the Pagefind indexer, so
+      # linting is gated here without a duplicate parse.
       - name: Build documentation
         run: bun run docs:build
 
-      - name: Validate llms.txt, llms-full.txt and Markdown copies
-        run: bun run test:llms
-
-      # ubuntu-latest includes Google Chrome. puppeteer-core uses that binary;
-      # do not download Chromium or install its OS packages for this test.
-      - name: Smoke-test built site in installed Chrome
-        run: bun run test:browser
+      # Both suites read the finished build independently (the browser suite
+      # serves it, the llms suite reads files from disk), so run them
+      # concurrently. ubuntu-latest includes Google Chrome, which
+      # puppeteer-core uses; do not download Chromium or install OS packages.
+      - name: Validate built outputs (llms and browser, parallel)
+        run: bun run --parallel test:llms test:browser
 
       # Deploy the validated workspace directly. A second runner and artifact
       # upload/download only repeated checkout/runtime/cache setup.

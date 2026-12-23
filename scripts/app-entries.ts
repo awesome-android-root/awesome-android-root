@@ -20,10 +20,16 @@
  * It also regenerates the count page and JSON consumed by shields.io badges:
  * docs/count.md and docs/public/count.json.
  *
- * With --check (`bun run lint:entries`) nothing is written: the exit code is
- * nonzero on lint errors. Without it (`bun run index:build`) lint findings are
- * reported and the index and count outputs are generated; the site build runs
- * this command automatically.
+ * With --check (`bun run lint:entries`) nothing is written. In both modes the
+ * exit code is nonzero on lint errors, so the site build (`bun run
+ * index:build`, inside `docs:build`) fails on bad entries and CI needs no
+ * separate lint step. Warnings are reported but do not fail.
+ *
+ * The non-check mode also writes the parsed records to the build-only cache
+ * `.cache/app-entries.json` (git-ignored). The Pagefind indexer
+ * (`scripts/search-index.ts`) reads that cache instead of parsing every
+ * category file a second time during the VitePress build, so a build parses
+ * the entries once: here.
  */
 import {
   describeEntry,
@@ -38,14 +44,17 @@ import type {
   ParsedFile,
   ParsedRecord
 } from '../docs/.vitepress/shared/entries.ts'
-import { readFileSync, readdirSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const DIR = join(ROOT, 'docs', 'apps-and-modules')
 const OUT_FILE = join(ROOT, 'docs', 'public', 'app-index.json')
 const COUNT_PAGE = join(ROOT, 'docs', 'count.md')
 const COUNT_JSON = join(ROOT, 'docs', 'public', 'count.json')
+
+/** Build-only cache of the parsed records, consumed by the search indexer. */
+export const ENTRIES_CACHE_FILE = join(ROOT, '.cache', 'app-entries.json')
 
 const FENCE_RE = /^\s*(?:```|~~~)/u
 const HEADING_RE = /^(#{2,4})\s+(.+?)\s*$/u
@@ -60,14 +69,14 @@ const FRAMEWORK_COUNTERS: Readonly<Record<FrameworkTag, keyof Counts>> = {
 // ---- Parsing ----------------------------------------------------------------
 
 /** Parse one category page into records and the lint/search headings it needs. */
-function parseFile(fileName: string): ParsedRecord[] {
-  const file = relative(ROOT, join(DIR, fileName)).replaceAll('\\', '/')
+function parseFile(fileName: string, dir: string = DIR): ParsedRecord[] {
+  const file = relative(ROOT, join(dir, fileName)).replaceAll('\\', '/')
   const records: ParsedRecord[] = []
   let section: string | null = null
   let indexSection = ''
   let inFence = false
 
-  readFileSync(join(DIR, fileName), 'utf8').split('\n').forEach((line, index) => {
+  readFileSync(join(dir, fileName), 'utf8').split('\n').forEach((line, index) => {
     // Example entries inside code fences are documentation, not entries.
     if (FENCE_RE.test(line)) { inFence = !inFence; return }
     if (inFence) return
@@ -88,15 +97,59 @@ function parseFile(fileName: string): ParsedRecord[] {
   return records
 }
 
-export function parseEntries(): ParsedFile[] {
-  return readdirSync(DIR)
+export function parseEntries(entriesDir: string = DIR): ParsedFile[] {
+  return readdirSync(entriesDir)
     .filter((fileName) => fileName.endsWith('.md'))
     .toSorted()
     .map((fileName) => ({
       fileName,
       page: fileName.replace(/\.md$/, ''),
-      records: parseFile(fileName)
+      records: parseFile(fileName, entriesDir)
     }))
+}
+
+// ---- Parsed-records cache -----------------------------------------------------
+// `index:build` parses the category files once and caches the records here;
+// the Pagefind indexer loads them from the cache (falling back to a fresh
+// parse when there is no cache or a category file is newer than the cache,
+// e.g. a bare `vitepress build` without `index:build`).
+
+/** Write the parsed records to the build-only cache. */
+export function writeEntriesCache(files: readonly ParsedFile[], cacheFile: string = ENTRIES_CACHE_FILE): void {
+  mkdirSync(dirname(cacheFile), { recursive: true })
+  writeFileSync(cacheFile, `${JSON.stringify(files)}\n`)
+}
+
+/** The cached parsed records, or null when missing or not a `ParsedFile[]`. */
+export function readEntriesCache(cacheFile: string = ENTRIES_CACHE_FILE): ParsedFile[] | null {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(cacheFile, 'utf8'))
+    if (!Array.isArray(parsed)) return null
+    return parsed.every((file) => typeof file === 'object' && file !== null
+      && typeof (file as ParsedFile).fileName === 'string'
+      && typeof (file as ParsedFile).page === 'string'
+      && Array.isArray((file as ParsedFile).records))
+      ? parsed as ParsedFile[]
+      : null
+  } catch { return null }
+}
+
+/**
+ * Parsed records for build stages after `index:build`: the cache when it is
+ * present and at least as new as every category file, otherwise a fresh parse.
+ */
+export function loadParsedEntries(cacheFile: string = ENTRIES_CACHE_FILE, entriesDir: string = DIR): ParsedFile[] {
+  const cached = readEntriesCache(cacheFile)
+  if (cached) {
+    try {
+      const cacheMtime = statSync(cacheFile).mtimeMs
+      const newestSource = readdirSync(entriesDir)
+        .filter((fileName) => fileName.endsWith('.md'))
+        .reduce((newest, fileName) => Math.max(newest, statSync(join(entriesDir, fileName)).mtimeMs), 0)
+      if (newestSource <= cacheMtime) return cached
+    } catch { /* fall through to a fresh parse */ }
+  }
+  return parseEntries(entriesDir)
 }
 
 // ---- Lint -------------------------------------------------------------------
@@ -284,12 +337,15 @@ if (import.meta.main) {
   const { index, pages, counts } = collect(files)
   if (process.argv.includes('--check')) {
     // Check-only: never write generated artifacts.
-    if (errors) process.exitCode = 1
   } else {
+    writeEntriesCache(files)
     await Promise.all([
       Bun.write(OUT_FILE, serializeIndex(index)),
       Bun.write(COUNT_PAGE, countPage(pages, counts)),
       Bun.write(COUNT_JSON, countJson(counts))
     ])
   }
+  // Errors fail both modes: `index:build` gating `docs:build` makes a separate
+  // CI lint step (and its second parse) unnecessary. Warnings never fail.
+  if (errors) process.exitCode = 1
 }

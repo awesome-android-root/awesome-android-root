@@ -17,7 +17,10 @@ if (await Bun.file(join(ROOT, '.git', 'shallow')).exists()) {
     cwd: ROOT,
     stdin: 'inherit',
     stdout: 'inherit',
-    stderr: 'inherit'
+    stderr: 'inherit',
+    // Fail fast instead of hanging on a credential prompt when the shallow
+    // clone's remote asks for credentials in a non-interactive build.
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }
   })
   if (exitCode !== 0) {
     console.warn('warning: could not unshallow the repository; lastUpdated may be incomplete')

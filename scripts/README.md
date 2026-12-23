@@ -49,11 +49,20 @@ shields.io dynamic JSON endpoint, for example:
 [![Apps & Modules](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fawesome-android-root.xyz%2Fcount.json&query=%24.total&label=apps%20%26%20modules&color=blue&logo=android&style=for-the-badge)](https://awesome-android-root.xyz/apps-and-modules/)
 ```
 
-The default generation command (`bun run index:build`) reports lint findings
-without failing and writes the index plus both count outputs.
-`bun run lint:entries` passes `--check`, which writes nothing and exits nonzero
-on lint errors. A stale generated index is not checked into source control; the
-next site build always regenerates it from the current entries.
+The default generation command (`bun run index:build`) writes the index plus
+both count outputs and the build-only parsed-records cache
+`.cache/app-entries.json` (git-ignored). Lint errors exit nonzero in both
+modes, so the `docs:build` chain fails on bad entries and CI needs no separate
+`lint:entries` step (which would parse everything again);
+`bun run lint:entries` passes `--check`, which writes nothing and is the fast
+local/pre-push form. A stale generated index is not checked into source
+control; the next site build always regenerates it from the current entries.
+
+The Pagefind indexer (`search-index.ts`) loads the parsed records from that
+cache instead of parsing the category files again during the VitePress build;
+`loadParsedEntries()` falls back to a fresh parse when the cache is missing or
+older than a category file (a bare `vitepress build` without `index:build`).
+One build therefore parses the entries once instead of three times.
 
 `/count` and `/count.json` stay published for maintainers and badges, but the
 count page is not linked from the nav, sidebar or other pages, and is excluded
@@ -133,8 +142,10 @@ error, and an unknown landing icon fails the build.
 
 Fetches full git history when `.git/shallow` is present, because VitePress needs
 it to compute `lastUpdated`. A failed fetch only logs a warning; the build still
-proceeds with the history available. Run through `docs:build`, which calls it
-before regenerating the index.
+proceeds with the history available. The fetch runs with
+`GIT_TERMINAL_PROMPT=0` so a remote that asks for credentials fails fast
+instead of hanging a non-interactive build. Run through `docs:build`, which
+calls it before regenerating the index.
 
 ## check-links.ts
 
@@ -148,12 +159,44 @@ index pages and `SITE_BASE` are supported. Fenced/inline code, frontmatter and
 external URLs are skipped. Real public asset files are checked, including missing
 `/images/` assets that the old checker silently accepted. Target pages are parsed
 once and cached; errors include source file/line and exit nonzero. No built site,
-network or Python installation is required.
+network or Python installation is required. The reported `checked` count only
+counts internal links actually resolved; skipped external links are reported
+separately as `externalSkipped` (and validated by `check-external-links.ts`).
 
 ### Usage
 
 ```bash
 bun run check:links
+```
+
+## check-external-links.ts
+
+Validates the external URLs used by Apps & Modules entries — the link-rot
+check the internal checker deliberately does not do. It collects every unique
+entry URL (primary and store links) with `parseEntries()` from
+`app-entries.ts`, then checks each with bounded concurrency (default 12),
+`HEAD` first with a `GET` fallback for hosts that refuse HEAD, a 15s timeout,
+retries on 429/5xx and network errors, and a 24h-TTL result cache in
+`.cache/external-link-cache.json`. Results are classified `ok`, `broken`
+(definitive 4xx such as 404/410), `blocked` (401/403/429 after retries — the
+host refuses bots, which does not prove the link is dead) or `error`
+(network/timeout/DNS). Broken and errored URLs exit nonzero; blocked ones are
+reported but never fail a run on their own.
+
+Modes: a full audit by default (the weekly `external-links.yml` workflow,
+which opens/updates a single tracking issue and closes it once clean), and
+`--changed=<base>` for pull requests, which diffs `docs/apps-and-modules/`
+against the base SHA and checks only URLs added or changed in the PR. Useful
+flags: `--json-out=<path>` writes the machine-readable report (scheduled
+audits consume it), `--report-only` exits 0 despite findings, `--no-cache`
+disables the result cache, and `--concurrency`/`--timeout`/`--retries`/
+`--cache-ttl` tune the run.
+
+### Usage
+
+```bash
+bun run check:external                              # every entry URL (slow, networked)
+bun run check:external -- --changed=<base-sha>      # only URLs this PR adds/changes
 ```
 
 ## TypeScript and validation
@@ -163,19 +206,25 @@ run `bun install`. `bun.lock` is tracked; use `bun install --frozen-lockfile`
 when you want the install to fail instead of changing it.
 
 ```bash
-bun run typecheck       # native Bun checks, separate runtime environments
+bun run typecheck       # native Bun checks, separate runtime environments (run in parallel)
 bun run test            # unit tests in tests/unit (entries, icons, links, LLM outputs, Markdown, MCP, middleware, search, SEO)
 bun run lint            # internal links and entry lint (blocking on errors)
+bun run check:external  # external entry URLs over the network (changed-only in PR CI, full weekly)
 bun run docs:build      # generate counts, render VitePress, then index Pagefind
 bun run test:llms       # llms.txt, llms-full.txt and Markdown copies in the build (no browser)
 bun run test:browser    # search, filter and WebMCP smoke tests; uses installed Google Chrome
 bun run check           # all of the above checks, including build/browser tests
+bun run hooks:setup     # opt in to the .githooks/pre-push fast checks for this clone
 ```
 
 `bun run check` runs the independent `typecheck`, `test` and `lint` steps
 concurrently through Bun's native `bun run --parallel`, then runs the build and
-the `test:llms`/`test:browser` steps that depend on its output. A failure in any
-parallel step fails the whole command.
+the `test:llms`/`test:browser` steps (also in parallel) that depend on its
+output. A failure in any parallel step fails the whole command. The four
+typecheck environments write separate `*.bun-check.tsbuildinfo` files, so
+`bun run typecheck` runs them in parallel too. `.githooks/pre-push` (enabled
+once per clone with `bun run hooks:setup`) runs the network-free
+`check:links` + `lint:entries` pair before pushing.
 
 There is no separate ESLint or formatting configuration. Keep existing style and
 use `git diff --check`.
@@ -283,17 +332,25 @@ observed run each, including the dependency-cache save then in use, not an SLA
 or controlled VitePress performance benchmark. Compare with pre-trim run
 `45876641490`; full job timestamps, not the sum of parallel jobs, define total.
 
-Current architecture: a single `Build documentation` job runs internal-link
-validation first, then typechecks, unit tests, entry lint, the production
-build, LLM output tests and the full browser suite (search, directory filters
-and WebMCP), and only then deploys, so every check gates deployment. The old
-standalone `Check internal links` job was folded into it after repository
-settings confirmed there are no required status checks to preserve (classic
-branch protection returns 404 "Branch not protected" and the active ruleset
-only blocks branch deletion and non-fast-forward pushes). The dependency cache
-step was removed: across 25 successful runs a cold
+Current architecture: two jobs. `Quality checks` runs internal links,
+typechecks (all four environments in parallel), unit tests and — on pull
+requests — only the external entry URLs the PR adds or changes, all in
+parallel inside one runner. `Build documentation` (which `needs` the quality
+job) runs the production build — whose `index:build` step lints the entries
+and caches the parsed records for Pagefind, so there is no separate lint
+parse — then the LLM and browser suites in parallel, and only then deploys,
+so every check gates deployment. The duplicated `bun install` (~1s) in the
+second job is the accepted cost of the split; with no artifact
+upload/download, the build job still deploys its own validated workspace
+directly. Repository settings have no required status checks to preserve
+(classic branch protection returns 404 "Branch not protected" and the active
+ruleset only blocks branch deletion and non-fast-forward pushes). The
+dependency cache step was removed: across 25 successful runs a cold
 `bun install --frozen-lockfile` finished in at most 1s while restoring
 `~/.bun/install/cache` cost 3-6s (median 5s), so the cache was a net loss.
+Link rot in long-standing entries is covered separately by the weekly
+full-audit workflow (`.github/workflows/external-links.yml`), which reports
+through a tracking issue rather than a deployment.
 
 Measured baseline for the previous serialized/cache architecture (same 25
 successful runs on `main`, 2026-11-30 to 2026-12-01): first job start to last
@@ -320,11 +377,17 @@ not adopting it here are its current integration/loading model and our entry/MCP
 requirements, not a claim of incompatibility. See
 [the source-reviewed pros and cons](PAGEFIND-DECISION.md).
 The index is written to the ignored `docs/.vitepress/dist/pagefind/` directory.
-Every build verifies that all synthetic entry URLs match unique, rendered app
-anchors and that those list items carry Pagefind's category-exclusion attribute.
-Each rendered entry ID must be consumed exactly once by the shared entry parser.
-Excluded category pages do not leak synthetic entries into search. Category
-introductions/headings remain searchable; app lists are not indexed twice.
+Entry records are read from the `.cache/app-entries.json` cache written by
+`index:build` (see `app-entries.ts` above), not re-parsed here. Pages and
+synthetic entries are added to Pagefind through a bounded pool of 4 concurrent
+`addHTMLFile` calls — profiling showed concurrent calls are safe with this
+WASM-backed API and measurably faster than awaiting 900+ files one by one,
+with identical output counts. Every build verifies that all synthetic entry
+URLs match unique, rendered app anchors and that those list items carry
+Pagefind's category-exclusion attribute. Each rendered entry ID must be
+consumed exactly once by the shared entry parser. Excluded category pages do
+not leak synthetic entries into search. Category introductions/headings
+remain searchable; app lists are not indexed twice.
 
 Output is written to `.pagefind-staging` and published as `pagefind/` only after
 successful indexing and service cleanup, and only after the complete validated

@@ -17,9 +17,14 @@ Install the versions pinned in `.bun-version` and `.nvmrc`, then validate with t
 
 ```bash
 bun install
+bun run hooks:setup  # optional, once per clone: pre-push hook with the fast checks below
 bun run lint   # internal links, assets, anchors, entry format and badges
 bun run check  # typechecks, unit tests, lint, production build, LLM and browser tests
 ```
+
+The optional pre-push hook (`.githooks/pre-push`) runs `bun run lint` before
+every push so internal-link and entry-format mistakes fail locally instead of
+in CI; bypass it with `git push --no-verify` when you really mean it.
 
 `bun run check` needs Google Chrome, or `CHROMIUM_PATH` pointing to a compatible Chromium binary. Run `bun run docs:dev` to preview the site locally. See [`scripts/README.md`](scripts/README.md) for individual commands, subpath deployments, and the search tests.
 
