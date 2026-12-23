@@ -332,17 +332,19 @@ observed run each, including the dependency-cache save then in use, not an SLA
 or controlled VitePress performance benchmark. Compare with pre-trim run
 `45876641490`; full job timestamps, not the sum of parallel jobs, define total.
 
-Current architecture: two jobs. `Quality checks` runs internal links,
-typechecks (all four environments in parallel), unit tests and — on pull
-requests — only the external entry URLs the PR adds or changes, all in
-parallel inside one runner. `Build documentation` (which `needs` the quality
-job) runs the production build — whose `index:build` step lints the entries
-and caches the parsed records for Pagefind, so there is no separate lint
-parse — then the LLM and browser suites in parallel, and only then deploys,
-so every check gates deployment. The duplicated `bun install` (~1s) in the
-second job is the accepted cost of the split; with no artifact
-upload/download, the build job still deploys its own validated workspace
-directly. Repository settings have no required status checks to preserve
+Current architecture: one `Build documentation` job with parallel steps
+inside it. Internal links, typechecks (all four environments in parallel),
+unit tests and — on pull requests — only the external entry URLs the PR adds
+or changes run concurrently; then the production build (whose `index:build`
+step lints the entries and caches the parsed records for Pagefind, so there
+is no separate lint parse); then the LLM and browser suites in parallel; and
+only then deployment, so every check gates it and the job still deploys its
+own validated workspace directly, with no artifact upload/download.
+Splitting this into dependent `quality` and `build` jobs was measured slower
+end-to-end (a 50s single-job run became a 57s two-job span: dependent jobs
+serialize checkout/setup/provisioning instead of overlapping), so the
+parallelism lives inside the job instead. Repository settings have no
+required status checks to preserve
 (classic branch protection returns 404 "Branch not protected" and the active
 ruleset only blocks branch deletion and non-fast-forward pushes). The
 dependency cache step was removed: across 25 successful runs a cold

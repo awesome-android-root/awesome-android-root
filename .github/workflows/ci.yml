@@ -14,59 +14,14 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# One job, parallel steps: a quality -> build job split was measured slower
+# end-to-end on hosted runners (50s single job vs 57s span) because dependent
+# jobs serialize checkout/setup/provisioning instead of overlapping. The
+# independent checks therefore run concurrently inside this job (below),
+# which keeps the parallel gains without the second runner.
 jobs:
-  quality:
-    name: Quality checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          # Full history so the changed-external-links check can diff the PR
-          # against its base SHA.
-          fetch-depth: 0
-          # Nothing in this job authenticates to git; keep the token out of
-          # the local git config while scripts run.
-          persist-credentials: false
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: .bun-version
-
-      # No dependency cache step: a cold `bun install --frozen-lockfile`
-      # measured at most 1s across the 25 pre-change hosted runs that had no
-      # cache step, while restoring ~/.bun/install/cache cost 3-6s (median 5s)
-      # plus save time whenever bun.lock changed. bun.lock +
-      # --frozen-lockfile keep installs reproducible without it. Duplicating
-      # this ~1s install in the build job is cheaper than the wall-clock the
-      # parallel checks below save.
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      # Independent checks run concurrently in one runner: internal links,
-      # all four typecheck environments (each has its own
-      # *.bun-check.tsbuildinfo, so parallel runs cannot clash) and the unit
-      # tests do not depend on each other or on the VitePress build.
-      # Entry lint is intentionally not repeated here: docs:build's
-      # index:build step now exits nonzero on lint errors, so the build job
-      # gates on it without a second parse of the category files.
-      - name: Internal links, typecheck and unit tests (parallel)
-        run: bun run --parallel check:links typecheck test
-
-      # Only URLs added/changed by the PR are fetched, so this is cheap and
-      # needs no baseline. Full audits run weekly (external-links.yml).
-      - name: Check external links added or changed in this PR
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: bun run check:external -- --changed="$BASE_SHA"
-
   build:
     name: Build documentation
-    needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -74,6 +29,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
+          # Full history for VitePress lastUpdated and for diffing the PR
+          # against its base SHA in the changed-external-links check.
           fetch-depth: 0
           # Nothing in this job authenticates to git; keep the token out of
           # the local git config while scripts run.
@@ -91,8 +48,31 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      # No dependency cache step: a cold `bun install --frozen-lockfile`
+      # measured at most 1s across 25 pre-change hosted runs, while restoring
+      # ~/.bun/install/cache cost 3-6s (median 5s). bun.lock +
+      # --frozen-lockfile keep installs reproducible without it.
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      # Independent checks run concurrently in one runner: internal links,
+      # all four typecheck environments (each has its own
+      # *.bun-check.tsbuildinfo, so parallel runs cannot clash) and the unit
+      # tests do not depend on each other or on the VitePress build.
+      # Entry lint is intentionally not repeated here: docs:build's
+      # index:build step now exits nonzero on lint errors, so the build
+      # gates on it without a second parse of the category files.
+      - name: Internal links, typecheck and unit tests (parallel)
+        run: bun run --parallel check:links typecheck test
+
+      # Only URLs added/changed by the PR are fetched, so this is cheap and
+      # needs no baseline. Full audits run weekly (external-links.yml).
+      - name: Check external links added or changed in this PR
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bun run check:external -- --changed="$BASE_SHA"
+
 
       # index:build inside docs:build lints the entries (exiting nonzero on
       # errors) and caches the parsed records for the Pagefind indexer, so
