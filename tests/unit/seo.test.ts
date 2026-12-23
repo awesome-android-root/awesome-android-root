@@ -16,11 +16,9 @@ test('the maintainer-only count page is noindex and kept out of the sitemap', as
 
 test('AI-facing build outputs revalidate instead of serving stale CDN copies', () => {
   const headers = readFileSync(join(resolve(import.meta.dirname, '../..'), 'docs/public/_headers'), 'utf8')
-  const noCache = new RegExp('^(/[^\\n]*\\n(?:  [^\\n]*\\n)*?  Cache-Control: no-cache(?:\\n|$))', 'gm')
-  const patterns = [...headers.matchAll(noCache)].map((match) => match[1]!.split('\n')[0])
   // Generated per deploy and consumed by agents: llms index/bundle, the
-  // WebMCP page index and every per-page Markdown copy.
+  // WebMCP page index and every per-page Markdown copy (`/*.md` splat).
   for (const pattern of ['/llms.txt', '/llms-full.txt', '/page-index.json', '/*.md']) {
-    expect(patterns).toContain(pattern)
+    expect(headers).toContain(`${pattern}\n  Cache-Control: no-cache`)
   }
 })
