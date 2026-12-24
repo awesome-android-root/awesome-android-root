@@ -37,6 +37,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 
 - **[⭐ GPhotosUnlimited](https://github.com/Rev4N1/GPhotosUnlimited)** - Spoofs a Pixel identity in Google Photos to change backup eligibility; verify storage usage with Google. `FOSS` `[M]` `[K]` `[A]`
 - **[1DM+ M3 Expressive Theme](https://github.com/Xposed-Modules-Repo/io.github.freesol916.idmtheme)** - Adds wallpaper-based colors and customizable rounded dialogs to 1DM+. `Proprietary` `[LSP]`
+- **[AA Keyboard Unlock](https://github.com/Jon2G/AA_keyboard_unlock)** - Unlocks the Android Auto on-screen keyboard while driving by spoofing a parked vehicle state. `FOSS` `[LSP]`
 - **[AA Mods](https://github.com/ImNoammm/aa-mods)** - Adds launcher start, a recents button, phone apps on the car screen and microG without telemetry to Android Auto using Vector. `FOSS` `[LSP]`
 - **[AM++](https://github.com/Zennmn/AM-plus-plus/blob/main/README.en.md)** - Apple Music enhancements: tablet dual-pane player, lyric blur and custom lyric fonts, TTML lyric injection, song title correction and Liquid Glass navigation. `FOSS` `[LSP]`
 - **[AmznKiller](https://github.com/hxreborn/amznkiller)** - Hides sponsored content and ads in the Amazon Shopping app. `FOSS` `[LSP]`
@@ -106,6 +107,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 
 - **[BBZQ](https://github.com/HSSkyBoy/BBZQ)** - Removes Bilibili ads and adds link-cleaning, copy and download controls on Android 9+. `FOSS` `[LSP]`
 - **[Bili2233](https://github.com/ch6vip/lsposed-bili-sponsorblock)** - Skips or mutes SponsorBlock segments during playback in the Bilibili international client using community segment data. `FOSS` `[LSP]`
+- **[BiliAdSkip](https://github.com/alei2020/BiliAdSkip)** - Skips splash, rewarded and playable ads in Bilibili and WeChat mini-programs while keeping rewards. `FOSS` `[LSP]`
 - **[Bilibili Innocent Lab](https://github.com/jichuo1/Bilibili_Innocent_Lab)** - Filters Bilibili ads and content and adds playback, copy and interface controls. `FOSS` `[LSP]`
 
 ### Discord
@@ -176,6 +178,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 - **[WeChat Auxiliary](https://github.com/HdShare/WAuxiliary_Public)** - WeChat client tweaks and customization. `Proprietary` `[LSP]`
 - **[WeChatTablet](https://github.com/Xposed-Modules-Repo/top.hookvip.wxtablet)** - Enables the tablet interface and features in the WeChat mobile app. `Proprietary` `[LSP]`
 - **[Wren](https://github.com/Xposed-Modules-Repo/top.haif.xposed)** - WeChat feature enhancements for chat and media. `Proprietary` `[LSP]`
+- **[WXEntry](https://github.com/Xposed-Modules-Repo/io.github.vividbeacon43.wxentry)** - Adds chat, anti-recall and interface features to WeChat 8.0.81 (China) and 8.0.80 (Play). `Proprietary` `[LSP]`
 - **[ZilinVchat](https://github.com/zilinhero/ZilinVchat)** - Adds anti-revoke, message forwarding, voice saving, precise message times and chat export to WeChat; only registered WeChat builds are hooked. `FOSS` `[LSP]`
 
 ### Weibo

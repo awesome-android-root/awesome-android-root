@@ -173,12 +173,14 @@ Since Google's mid-2025 changes, `DEVICE_INTEGRITY` requires a **locked bootload
 - **[Shamiko](https://github.com/LSPosed/LSPosed.github.io/releases)** - Hides Magisk root from detection. `Proprietary` `[M]`
 - **[Specter](https://github.com/dpejoh/specter)** - Unified Play Integrity and root hiding stack for Android. Successor of Yurikey. `FOSS` `[M]` `[K]` `[A]`
 - **[TEESimulator-RS](https://github.com/Enginex0/TEESimulator-RS)** - Fork of TEESimulator with native Rust certificate generation, key persistence, and AOSP-compliant attestation behavior. `FOSS` `[M]` `[K]` `[A]`
+- **[Tosya](https://github.com/Rouyashiki/Tosya)** - Enforces Hide My Applist rules at the kernel level to block UID and package-directory leaks. `FOSS` `[K]` `[A]`
 - **[Tricky Addon – Update Target List](https://github.com/KOWX712/Tricky-Addon-Update-Target-List)** - KSU WebUI to configure TrickyStore's `target.txt`. `FOSS` `[K]` `[A]`
 - **[TrickyStore](https://github.com/5ec1cff/TrickyStore)** - Modifies the Android key attestation certificate chain using a keybox. `Proprietary` `[M]` `[K]`
 - **[TrickyStore OSS](https://github.com/beakthoven/TrickyStoreOSS)** - Modifies Android key attestations using an optional keybox and configurable target apps. `FOSS` `[M]`
 - **[UID Filter](https://github.com/longze777/UID-)** - Filters getpriority UID checks for selected apps using Zygisk on arm64 Android 13+. `FOSS`
 - **[YuriKey](https://github.com/dpejoh/yurikey)** - Configures keybox-based attestation with Tricky Store or TEESimulator for Play Integrity. `FOSS` `[M]` `[K]` `[A]`
 - **[Zygisk Assistant](https://github.com/snake-4/Zygisk-Assistant)** - Hides root on KernelSU, Magisk and APatch using Zygisk. `FOSS` `[M]` `[K]` `[A]`
+- **[zygisk_iohide](https://github.com/ymceric1/zygisk_iohide)** - Hides `/proc/self/io` counters from selected apps using eBPF kprobes. `FOSS` `[M]` `[K]` `[A]`
 
 ---
 
