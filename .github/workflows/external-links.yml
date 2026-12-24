@@ -88,20 +88,52 @@ jobs:
               return
             }
 
+            const cell = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
+            const autolink = (url) => `<${String(url).replace(/[<>|]/g, (char) => encodeURIComponent(char))}>`
             const lines = [
               marker,
-              '## Broken external entry links',
+              '## External link audit',
               '',
-              `Weekly audit of every unique entry URL found **${failures.length}** broken or unreachable link(s) ` +
-                `(${report.broken.length} broken, ${report.errors.length} errors, ${report.blocked.length} blocked/inconclusive out of ${report.total} checked).`,
+              `Checked at ${report.checkedAt} in [this run](${runUrl}). Fix or remove broken links; this issue ` +
+                'is closed automatically by the next clean audit.',
               '',
-              `Checked at ${report.checkedAt} in [this run](${runUrl}). Fix or remove each link, then this issue ` +
-                'is closed automatically by the next clean audit. Blocked (401/403/429) responses are not listed ' +
-                'as broken: the host may simply refuse bots.',
-              ''
+              '| Metric | Count |',
+              '| :--- | ---: |',
+              `| URLs tested | ${report.total} |`,
+              `| Passed | ${report.ok} |`,
+              `| Broken | ${report.broken.length} |`,
+              `| Errors | ${report.errors.length} |`,
+              `| Blocked (inconclusive) | ${report.blocked.length} |`,
+              '',
+              `### Broken and unreachable links (${failures.length})`,
+              '',
+              '| Result | URL | Status | Details | Locations |',
+              '| :--- | :--- | ---: | :--- | :--- |'
             ]
             for (const failure of failures) {
-              lines.push(`- [ ] ${failure.kind}: ${failure.url} (${failure.message}) — ${failure.locations || 'see report'}`)
+              lines.push(
+                `| ${failure.kind === 'broken' ? 'Broken' : 'Error'} | ${autolink(failure.url)} | ` +
+                `${failure.status ?? 'n/a'} | ${cell(failure.message)} | ${cell(failure.locations || 'see report')} |`
+              )
+            }
+            if (report.blocked.length > 0) {
+              lines.push(
+                '',
+                '<details>',
+                `<summary>Blocked or inconclusive links (${report.blocked.length})</summary>`,
+                '',
+                'Blocked responses (401/403/429) are not treated as broken: the host may simply refuse bots.',
+                '',
+                '| URL | Status | Details | Locations |',
+                '| :--- | ---: | :--- | :--- |'
+              )
+              for (const entry of report.blocked) {
+                lines.push(
+                  `| ${autolink(entry.url)} | ${entry.status ?? 'n/a'} | ${cell(entry.message)} | ` +
+                  `${cell(entry.locations || 'see report')} |`
+                )
+              }
+              lines.push('', '</details>')
             }
             let body = lines.join('\n')
             if (body.length > 60000) body = body.slice(0, 60000) + '\n\n_Truncated; see the workflow log/report for the full list._\n'
