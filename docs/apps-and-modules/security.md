@@ -55,6 +55,7 @@ Find Android security tools, including firewalls, access controls and system mon
 - **[Custom Certificates](https://github.com/YujiaCheng1996/custom-certificates)** - Adds custom certificates to the system trust store. `FOSS` `[M]` `[K]`
 - **[Custos](https://github.com/E1DIGITALPF/Custos)** - Keeps USB on charging only and shuts ADB down on rooted phones, and adds a panic mode started by pressing volume down 5 times. Requires root with Magisk; prototype tested on Android 13. `FOSS`
 - **[deadhand](https://github.com/VD171/deadhand)** - Irreversibly wipes the device through a crypto-shred and factory reset when Volume Down and Volume Up are held together; ships disarmed and in dry-run mode. `FOSS` `[M]` `[K]` `[A]`
+- **[FacePass](https://github.com/axiom-fn/FacePass)** - Lets selected apps authenticate with ColorOS 17 face unlock. `Proprietary` `[LSP]`
 - **[Flag Secure Patcher](https://github.com/j-hc/FlagSecurePatcher)** - Patches services jars on-device to disable screenshot restrictions and listeners. `FOSS` `[M]`
 - **[FLAG_SECURE-next](https://github.com/Dev97633/FLAG_SECURE-next)** - Disables FLAG_SECURE globally, allowing secure windows to be screenshotted and recorded. `FOSS` `[LSP]`
 - **[FreeUnlock](https://github.com/TheWhiteDog9487/FreeUnlock)** - Disables Android's 72-hour requirement to unlock with a password. Weakens screen-lock security; state resets on reboot. `FOSS` `[LSP]`
