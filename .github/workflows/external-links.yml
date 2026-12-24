@@ -51,6 +51,7 @@ jobs:
           script: |
             const fs = require('fs')
             const marker = '<!-- external-links-audit -->'
+            const apiHeaders = { 'X-GitHub-Api-Version': '2026-03-10' }
             const title = 'Broken external entry links'
             const report = JSON.parse(fs.readFileSync('external-link-report.json', 'utf8'))
             const failures = [
@@ -63,7 +64,8 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               state: 'open',
-              per_page: 100
+              per_page: 100,
+              headers: apiHeaders
             })
             const previous = issues.find((issue) => issue.body?.includes(marker))
 
@@ -73,14 +75,16 @@ jobs:
                   owner: context.repo.owner,
                   repo: context.repo.repo,
                   issue_number: previous.number,
-                  body: `All entry URLs passed in the [latest audit](${runUrl}); closing this tracking issue.`
+                  body: `All entry URLs passed in the [latest audit](${runUrl}); closing this tracking issue.`,
+                  headers: apiHeaders
                 })
                 await github.rest.issues.update({
                   owner: context.repo.owner,
                   repo: context.repo.repo,
                   issue_number: previous.number,
                   state: 'closed',
-                  state_reason: 'completed'
+                  state_reason: 'completed',
+                  headers: apiHeaders
                 })
               }
               await core.summary.addRaw(`No broken external entry links found (${report.total} checked).`).write()
@@ -143,14 +147,16 @@ jobs:
                 repo: context.repo.repo,
                 issue_number: previous.number,
                 title,
-                body
+                body,
+                headers: apiHeaders
               })
             } else {
               await github.rest.issues.create({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 title,
-                body
+                body,
+                headers: apiHeaders
               })
             }
             await core.summary.addRaw(`Opened/updated "${title}": ${failures.length} broken or unreachable entry URL(s).`).write()

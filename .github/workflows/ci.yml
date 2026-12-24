@@ -128,6 +128,7 @@ jobs:
         with:
           script: |
             const marker = '<!-- cloudflare-preview-link -->'
+            const apiHeaders = { 'X-GitHub-Api-Version': '2026-03-10' }
             const url = process.env.PREVIEW_URL?.trim()
             if (!url) throw new Error('Wrangler did not provide a Cloudflare Pages preview URL.')
 
@@ -136,7 +137,8 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              per_page: 100
+              per_page: 100,
+              headers: apiHeaders
             })
             const previous = comments.find((comment) =>
               comment.user?.type === 'Bot' && comment.body?.includes(marker)
@@ -147,13 +149,15 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 comment_id: previous.id,
-                body
+                body,
+                headers: apiHeaders
               })
             } else {
               await github.rest.issues.createComment({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: context.issue.number,
-                body
+                body,
+                headers: apiHeaders
               })
             }
