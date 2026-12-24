@@ -6,8 +6,9 @@
  * so link rot in the entries themselves was invisible. This script closes
  * that gap by checking every unique URL used by an entry (collected with
  * `parseEntries()` from `app-entries.ts`) over the network, with bounded
- * concurrency, HEAD-then-GET requests, retries on 429/5xx, and a short-TTL
- * on-disk cache so repeat local runs do not re-hit every URL.
+ * concurrency, a single HEAD probe with GET fallback, retries on GET for
+ * 429/5xx/network errors, and a short-TTL on-disk cache so repeat local runs
+ * do not re-hit every URL.
  *
  * Modes:
  *   (default)   Full audit of every entry URL. Used by the weekly scheduled
@@ -170,9 +171,10 @@ async function requestWithRetries(
 }
 
 /**
- * Check one URL: HEAD first (cheap), GET to confirm any non-OK HEAD result
- * (several hosts reject HEAD outright), retrying 429/5xx and transient
- * network errors within each method.
+ * Check one URL: one cheap HEAD probe first, then GET to confirm any non-OK
+ * HEAD result (several hosts reject HEAD outright), retrying 429/5xx and
+ * transient network errors on GET. Retrying HEAD before falling back to GET
+ * only delayed the GET that decides the outcome.
  */
 export async function checkExternalLink(url: string, options: CheckLinkOptions = {}): Promise<LinkResult> {
   const resolved = {
@@ -182,7 +184,7 @@ export async function checkExternalLink(url: string, options: CheckLinkOptions =
     sleep: options.sleep ?? defaultSleep
   }
   const counter = { attempts: 0 }
-  const head = await requestWithRetries(url, 'HEAD', resolved, counter)
+  const head = await requestWithRetries(url, 'HEAD', { ...resolved, retries: 0 }, counter)
   if (head.status !== null && head.status >= 200 && head.status < 400) {
     return { url, outcome: 'ok', status: head.status, message: `HTTP ${head.status}`, attempts: counter.attempts, cached: false }
   }
@@ -292,16 +294,25 @@ export async function checkExternalLinks(
     try { saveLinkCache(cacheFile, fresh, nowMs, cache) } catch { /* a cache write must never fail the check */ }
   }
 
-  const byOutcome = (outcome: LinkOutcome) => results.filter((result) => result.outcome === outcome)
+  const broken: LinkResult[] = []
+  const blocked: LinkResult[] = []
+  const errors: LinkResult[] = []
+  let ok = 0
+  for (const result of results) {
+    if (result.outcome === 'ok') ok++
+    else if (result.outcome === 'broken') broken.push(result)
+    else if (result.outcome === 'blocked') blocked.push(result)
+    else errors.push(result)
+  }
   return {
     checkedAt: new Date(nowMs).toISOString(),
     mode: options.mode ?? 'all',
     base: options.base ?? null,
     total: results.length,
-    ok: byOutcome('ok').length,
-    broken: byOutcome('broken'),
-    blocked: byOutcome('blocked'),
-    errors: byOutcome('error'),
+    ok,
+    broken,
+    blocked,
+    errors,
     results
   }
 }

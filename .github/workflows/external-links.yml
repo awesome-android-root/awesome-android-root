@@ -37,14 +37,13 @@ jobs:
         with:
           bun-version-file: .bun-version
 
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
+      # The checker imports only local modules and Bun/Node builtins, so this
+      # job skips `bun install` and runs the script directly.
       # --report-only: broken URLs are written to the JSON report and become
       # an issue below; they must not fail a deploy-shaped job. Blocked
       # (401/403/429) responses are reported separately as inconclusive.
       - name: Audit every external entry link
-        run: bun run check:external -- --report-only --json-out=external-link-report.json
+        run: bun scripts/check-external-links.ts --report-only --json-out=external-link-report.json
 
       - name: Open or update the broken-links tracking issue
         uses: actions/github-script@v9
