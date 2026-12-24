@@ -105,22 +105,34 @@ export interface FetchResponseLike {
   status: number
   headers: { get(name: string): string | null }
   body?: { cancel(): Promise<void> | void } | null
+  text?: () => Promise<string>
 }
 
 export type FetchFn = (url: string, init: {
-  method: 'HEAD' | 'GET'
+  method: 'HEAD' | 'GET' | 'POST'
   signal: AbortSignal
   redirect: 'follow'
   headers: Record<string, string>
+  body?: string
 }) => Promise<FetchResponseLike>
 
 const defaultFetch: FetchFn = (url, init) => fetch(url, init)
+
+export type GithubRepoOutcome = 'ok' | 'missing' | 'unknown'
+
+export interface GithubRepoStatus {
+  outcome: GithubRepoOutcome
+  status: number | null
+  message: string
+}
 
 export interface CheckLinkOptions {
   timeoutMs?: number
   retries?: number
   fetchFn?: FetchFn
   sleep?: (ms: number) => Promise<void>
+  /** Batched GitHub repository lookup results, keyed by lowercased `owner/name`. */
+  githubRepos?: ReadonlyMap<string, GithubRepoStatus>
 }
 
 const defaultSleep = (ms: number): Promise<void> => new Promise((resolveSleep) => { setTimeout(resolveSleep, ms) })
@@ -170,6 +182,130 @@ async function requestWithRetries(
   return last
 }
 
+const GITHUB_API_VERSION = '2026-03-10'
+const GITHUB_GRAPHQL_BATCH_SIZE = 50
+const GITHUB_NON_REPO_ROOTS = new Set([
+  'apps', 'collections', 'enterprise', 'events', 'explore', 'features', 'issues',
+  'login', 'marketplace', 'new', 'notifications', 'orgs', 'pricing', 'pulls',
+  'search', 'settings', 'sponsors', 'topics', 'trending', 'users'
+])
+
+export interface GithubRepoRef {
+  owner: string
+  name: string
+  /** Lowercased `owner/name` used as lookup key. */
+  key: string
+  /** True for the repository landing page, false for deeper paths. */
+  isRoot: boolean
+}
+
+/** Parse `github.com/owner/repo[/...]` into a repository reference. */
+export function parseGithubRepo(url: string): GithubRepoRef | null {
+  let parsed: URL
+  try { parsed = new URL(url) } catch { return null }
+  if (parsed.hostname !== 'github.com' && parsed.hostname !== 'www.github.com') return null
+  const segments = parsed.pathname.split('/').filter(Boolean)
+  if (segments.length < 2) return null
+  const owner = segments[0]!
+  const name = segments[1]!.replace(/\.git$/i, '')
+  if (!owner || !name || GITHUB_NON_REPO_ROOTS.has(owner.toLowerCase())) return null
+  return { owner, name, key: `${owner}/${name}`.toLowerCase(), isRoot: segments.length === 2 }
+}
+
+interface RequestDefaults {
+  timeoutMs: number
+  retries: number
+  fetchFn: FetchFn
+  sleep: (ms: number) => Promise<void>
+}
+
+/**
+ * Batch-check repository existence through GitHub's GraphQL API. This avoids
+ * hundreds of HTML requests that GitHub rate-limits (429) from shared runner
+ * IPs, and uses far fewer API points than one REST request per repository.
+ */
+export async function checkGithubRepos(
+  repos: readonly GithubRepoRef[],
+  token: string,
+  options: RequestDefaults,
+  counter: { attempts: number } = { attempts: 0 }
+): Promise<Map<string, GithubRepoStatus>> {
+  const unique = [...new Map(repos.map((repo) => [repo.key, repo])).values()]
+  const statuses = new Map<string, GithubRepoStatus>()
+  const headers = {
+    'user-agent': USER_AGENT,
+    accept: 'application/vnd.github+json',
+    authorization: `Bearer ${token}`,
+    'content-type': 'application/json',
+    'x-github-api-version': GITHUB_API_VERSION
+  }
+
+  for (let start = 0; start < unique.length; start += GITHUB_GRAPHQL_BATCH_SIZE) {
+    const chunk = unique.slice(start, start + GITHUB_GRAPHQL_BATCH_SIZE)
+    const fields = chunk.map((repo, index) =>
+      `r${index}: repository(owner: ${JSON.stringify(repo.owner)}, name: ${JSON.stringify(repo.name)}) { nameWithOwner }`
+    )
+    const body = JSON.stringify({ query: `query {\n${fields.join('\n')}\n}` })
+    let status: number | null = null
+    let text = ''
+    let error: string | null = null
+    for (let attempt = 0; attempt <= options.retries; attempt++) {
+      counter.attempts++
+      try {
+        const response = await options.fetchFn('https://api.github.com/graphql', {
+          method: 'POST',
+          signal: AbortSignal.timeout(options.timeoutMs),
+          redirect: 'follow',
+          headers,
+          body
+        })
+        status = response.status
+        text = typeof response.text === 'function' ? await response.text() : ''
+        if (!isRetryableStatus(response.status) || attempt === options.retries) break
+      } catch (caught) {
+        status = null
+        error = caught instanceof Error ? caught.message : String(caught)
+        if (attempt === options.retries) break
+      }
+      await options.sleep(retryDelayMs(null, attempt, Date.now()))
+    }
+
+    if (status !== 200) {
+      const fallback: GithubRepoStatus = {
+        outcome: 'unknown',
+        status,
+        message: status !== null ? `GitHub API HTTP ${status}` : (error ?? 'GitHub API request failed')
+      }
+      for (const repo of chunk) statuses.set(repo.key, fallback)
+      continue
+    }
+
+    let data: Record<string, unknown> | null = null
+    try {
+      const parsed: unknown = JSON.parse(text)
+      if (typeof parsed === 'object' && parsed !== null) {
+        const candidate = (parsed as { data?: unknown }).data
+        if (typeof candidate === 'object' && candidate !== null && !Array.isArray(candidate)) {
+          data = candidate as Record<string, unknown>
+        }
+      }
+    } catch { /* fall through to unknown */ }
+
+    for (const [index, repo] of chunk.entries()) {
+      if (!data) {
+        statuses.set(repo.key, { outcome: 'unknown', status, message: 'GitHub API returned invalid JSON' })
+      } else if (data[`r${index}`] === null) {
+        statuses.set(repo.key, { outcome: 'missing', status: 404, message: 'GitHub repository not found' })
+      } else if (data[`r${index}`]) {
+        statuses.set(repo.key, { outcome: 'ok', status: 200, message: 'HTTP 200' })
+      } else {
+        statuses.set(repo.key, { outcome: 'unknown', status, message: 'GitHub API returned no repository data' })
+      }
+    }
+  }
+  return statuses
+}
+
 /**
  * Check one URL: one cheap HEAD probe first, then GET to confirm any non-OK
  * HEAD result (several hosts reject HEAD outright), retrying 429/5xx and
@@ -184,6 +320,16 @@ export async function checkExternalLink(url: string, options: CheckLinkOptions =
     sleep: options.sleep ?? defaultSleep
   }
   const counter = { attempts: 0 }
+  if (options.githubRepos) {
+    const repo = parseGithubRepo(url)
+    const status = repo ? options.githubRepos.get(repo.key) : undefined
+    if (repo && status?.outcome === 'missing') {
+      return { url, outcome: 'broken', status: status.status, message: status.message, attempts: 0, cached: false }
+    }
+    if (repo && status?.outcome === 'ok' && repo.isRoot) {
+      return { url, outcome: 'ok', status: status.status, message: status.message, attempts: 0, cached: false }
+    }
+  }
   const head = await requestWithRetries(url, 'HEAD', { ...resolved, retries: 0 }, counter)
   if (head.status !== null && head.status >= 200 && head.status < 400) {
     return { url, outcome: 'ok', status: head.status, message: `HTTP ${head.status}`, attempts: counter.attempts, cached: false }
@@ -267,6 +413,8 @@ export interface CheckExternalLinksOptions extends CheckLinkOptions {
   cacheFile?: string | null
   cacheTtlMs?: number
   now?: () => number
+  /** Token for batched GitHub repository checks (GITHUB_TOKEN or a PAT). */
+  githubToken?: string | null
 }
 
 export async function checkExternalLinks(
@@ -286,7 +434,25 @@ export async function checkExternalLinks(
       results.push({ url: entry.url, outcome: hit.outcome, status: hit.status, message: hit.message, attempts: 0, cached: true })
     } else toCheck.push(entry)
   }
-  const fresh = await mapWithConcurrency(toCheck, options.concurrency ?? DEFAULT_CONCURRENCY, (entry) => checkExternalLink(entry.url, options))
+  const githubRepos = new Map<string, GithubRepoStatus>()
+  if (options.githubToken) {
+    const refs = toCheck.map((entry) => parseGithubRepo(entry.url)).filter((repo): repo is GithubRepoRef => repo !== null)
+    if (refs.length > 0) {
+      const checked = await checkGithubRepos(refs, options.githubToken, {
+        timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+        retries: options.retries ?? DEFAULT_RETRIES,
+        fetchFn: options.fetchFn ?? defaultFetch,
+        sleep: options.sleep ?? defaultSleep
+      })
+      for (const [key, status] of checked) githubRepos.set(key, status)
+    }
+  }
+  const checkOptions: CheckLinkOptions = githubRepos.size > 0 ? { ...options, githubRepos } : options
+  const fresh = await mapWithConcurrency(
+    toCheck,
+    options.concurrency ?? DEFAULT_CONCURRENCY,
+    (entry) => checkExternalLink(entry.url, checkOptions)
+  )
   results.push(...fresh)
   results.sort((a, b) => a.url.localeCompare(b.url))
 
@@ -444,7 +610,8 @@ if (import.meta.main) {
         timeoutMs: cli.timeoutMs,
         retries: cli.retries,
         cacheTtlMs: cli.cacheTtlMs,
-        cacheFile: cli.cacheFile
+        cacheFile: cli.cacheFile,
+        githubToken: process.env.GITHUB_TOKEN || process.env.GH_TOKEN || null
       })
       const scope = cli.mode === 'changed' ? `changed vs ${cli.base}` : 'all'
       console.log(`checked ${report.total} unique external entry URLs (${scope}): ${report.ok} ok, ${report.broken.length} broken, ${report.blocked.length} blocked, ${report.errors.length} errors`)

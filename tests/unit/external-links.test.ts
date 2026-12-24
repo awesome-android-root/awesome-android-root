@@ -85,3 +85,31 @@ test('whole-set check caps concurrency and separates broken from ok', async () =
   expect(report).toMatchObject({ total: 6, ok: 5, errors: [] })
   expect(report.broken.map((result) => result.url)).toEqual(['https://example.org/broken'])
 })
+
+test('batches GitHub repository checks through GraphQL when a token is provided', async () => {
+  const calls: Array<{ url: string; method: string; auth: string | undefined }> = []
+  const fetchFn: FetchFn = async (url, init) => {
+    calls.push({ url, method: init.method, auth: init.headers.authorization })
+    if (url === 'https://api.github.com/graphql') {
+      const query = (JSON.parse(init.body ?? '{}') as { query?: string }).query ?? ''
+      const data: Record<string, unknown> = {}
+      for (const match of query.matchAll(/r(\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\)/g)) {
+        data[`r${match[1]}`] = match[3] === 'missing' ? null : { nameWithOwner: `${match[2]}/${match[3]}` }
+      }
+      return { status: 200, headers: { get: () => null }, body: null, text: async () => JSON.stringify({ data }) }
+    }
+    return { status: 200, headers: { get: () => null }, body: null }
+  }
+  const entries: EntryUrl[] = [
+    { url: 'https://github.com/acme/tool', locations: ['f:1'] },
+    { url: 'https://github.com/acme/missing', locations: ['f:2'] },
+    { url: 'https://github.com/acme/tool/blob/main/README.md', locations: ['f:3'] }
+  ]
+  const report = await checkExternalLinks(entries, { fetchFn, cacheFile: null, githubToken: 'test-token' })
+  expect(report.ok).toBe(2)
+  expect(report.broken.map((result) => result.url)).toEqual(['https://github.com/acme/missing'])
+  expect(report.broken[0]?.status).toBe(404)
+  expect(calls[0]).toEqual({ url: 'https://api.github.com/graphql', method: 'POST', auth: 'Bearer test-token' })
+  expect(calls.some((call) => call.url === 'https://github.com/acme/tool')).toBe(false)
+  expect(calls.some((call) => call.url === 'https://github.com/acme/tool/blob/main/README.md')).toBe(true)
+})

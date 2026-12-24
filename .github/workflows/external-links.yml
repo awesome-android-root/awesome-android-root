@@ -43,6 +43,8 @@ jobs:
       # an issue below; they must not fail a deploy-shaped job. Blocked
       # (401/403/429) responses are reported separately as inconclusive.
       - name: Audit every external entry link
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bun scripts/check-external-links.ts --report-only --json-out=external-link-report.json
 
       - name: Open or update the broken-links tracking issue
