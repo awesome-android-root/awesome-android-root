@@ -64,85 +64,52 @@ head:
 
 # SUSFS Root Hiding Guide
 
-SUSFS is a kernel-level hiding extension for KernelSU and its variants. Where a userspace module can only lie to apps it manages to hook, SUSFS changes what the kernel itself reports: hidden paths, hidden mounts, spoofed `stat` results, spoofed kernel version strings and cleaned-up AVC audit logs. This page covers what it does, how the two halves fit together, how to get it on your device, and how to verify it actually loaded.
+SUSFS is a kernel-level root hiding extension for KernelSU and its forks. A userspace module can only hide root from apps it hooks. SUSFS changes what the kernel reports: hidden paths and mounts, spoofed `stat` results, spoofed kernel strings and filtered AVC log entries.
 
-Requires an unlocked bootloader and root. Read the [KernelSU Guide](./kernelsu-guide.md) first if you have not rooted yet.
+Requires an unlocked bootloader and KernelSU-based root. Read the [KernelSU Guide](./kernelsu-guide.md) first. The upstream project describes SUSFS as experimental.
 
-## Quick Navigation
-
-- [What SUSFS Does](#what-susfs-does)
-- [How It Works](#how-it-works)
-- [Requirements](#requirements)
-- [Getting SUSFS](#getting-susfs)
-- [Configuring It](#configuring-it)
-- [Verifying It Works](#verifying-it-works)
-- [Troubleshooting](#troubleshooting)
-- [Links](#links)
-
-**Related Guides:**
-- [KernelSU Guide](./kernelsu-guide.md) - Installation, metamodules (including mountless options) and app profiles
-- [Root Hiding & Play Integrity](../apps-and-modules/root-management.md#root-hiding-play-integrity) - Module list and community tools
-- [Play Integrity and Banking Apps](../troubleshooting.md#play-integrity-and-banking-apps) - Attestation setup
-- [Root Framework Comparison](./root-framework-comparison.md) - KernelSU vs Magisk vs APatch
+**Related:** [Root Hiding & Play Integrity](../apps-and-modules/root-management.md#root-hiding-play-integrity) · [Play Integrity and Banking Apps](../troubleshooting.md#play-integrity-and-banking-apps) · [Root Framework Comparison](./root-framework-comparison.md)
 
 ---
 
-## What SUSFS Does
+## What SUSFS does
 
-SUSFS, short for a systemless filesystem hiding layer, is an addon for KernelSU that the upstream project describes as experimental. It does not grant root and it does not mount modules: it hides the traces root leaves behind. The behaviours it provides, as reported by its own feature list:
+| Behaviour | Effect |
+|-----------|--------|
+| Path hiding | Hides files and directories from listings and lookups |
+| Mount hiding | Hides module mounts from non-root processes |
+| kstat spoofing | `stat`, `statx` and `statfs` report the timestamps, inode and size of a chosen original file |
+| Map hiding | Removes injected libraries from `maps` views |
+| Kernel identity spoofing | Spoofs the `uname` release and build strings |
+| Open redirection | Opening one path returns the contents of another |
+| AVC log spoofing | Rewrites KernelSU-related SELinux contexts in the audit log |
+| Symbol and module hiding | Hides KernelSU and SUSFS symbols and can hide named kernel modules from `/proc/modules` |
 
-| Behaviour | What it hides or spoofs |
-|-----------|-------------------------|
-| Path hiding | Files and directories disappear from directory listings and lookups |
-| Mount hiding | Modules' mounts are hidden from non-root processes, and root's own mount view can be hidden entirely |
-| kstat spoofing | `stat`, `statx` and `statfs` results for a path report the timestamps, inode and size of the original |
-| Map hiding | Injected libraries and their `maps` entries are removed from a process's memory map view |
-| Kernel identity spoofing | `uname` release and build strings, plus `cmdline` / `bootconfig` contents |
-| Open redirection | Opening one path silently returns the contents of another file |
-| AVC log spoofing | KernelSU-related SELinux contexts are rewritten in the audit log |
-| Symbol and module hiding | KernelSU and SUSFS symbols are hidden from `kallsyms`, and named kernel modules can be dropped from `/proc/modules` |
-| Logging switch | Kernel-side SUSFS logging can be toggled on and off at runtime |
-
-**What it does not do:** it does not fix Play Integrity by itself, it does not hide your app list, and it does not make a rooted device indistinguishable from a stock one. Treat it as one layer. App Profiles, a Zygisk implementation and an attestation layer still matter, as described in the [KernelSU Guide](./kernelsu-guide.md#root-hiding-and-play-integrity).
+SUSFS does not fix Play Integrity, hide your app list, or make the device look stock. App profiles, a Zygisk implementation and attestation handling still matter. See [KernelSU Guide: root hiding](./kernelsu-guide.md#root-hiding-and-play-integrity).
 
 ---
 
-## How It Works
+## How it works
 
-SUSFS has two halves and both are required.
+SUSFS has two parts, and both are required.
 
-### Kernel side
+**Kernel side.** Patches add hooks to filesystem and process paths in the kernel and in KernelSU. Compile-time `CONFIG_KSU_SUSFS_*` options select the features. A kernel with only some options compiled in ignores commands for the rest.
 
-The kernel patches add hooks around filesystem and process paths in the kernel and in KernelSU itself. Since the 2.0 line these are inline hooks rather than kprobes, so SUSFS no longer depends on `KPROBES`, `KRETPROBES` or `HAVE_SYSCALL_TRACEPOINTS` being available, and the old `sus_su` mechanism was dropped. A set of `CONFIG_KSU_SUSFS_*` options controls which behaviours are compiled in, so a kernel can ship a subset: a device with only path hiding compiled in will silently ignore mount-hiding commands.
-
-### Userspace side
-
-A small tool called `ksu_susfs` lives in `/data/adb/ksu/bin/`. It talks to the kernel over KernelSU's supercall and is what you or a module actually run:
+**Userspace side.** The `ksu_susfs` tool, normally installed in `/data/adb/ksu/bin/`, sends commands to the kernel. Modules call it from boot scripts. Most modules also ship a WebUI, so you rarely run it by hand.
 
 ```bash
-ksu_susfs show version           # SUSFS version
-ksu_susfs show enabled_features  # which CONFIG_KSU_SUSFS_* options are compiled in
-ksu_susfs show variant           # patched kernel or loadable module
-
-ksu_susfs add_sus_path /data/local/tmp
-ksu_susfs add_sus_kstat_statically /system/etc/hosts
-ksu_susfs add_open_redirect /system/etc/hosts /data/adb/hosts
-ksu_susfs set_uname 6.1.75-android14-11-g16c5f6cd5e9b-ab12268515
-ksu_susfs enable_avc_log_spoofing 1
-ksu_susfs hide_sus_mnts_for_non_su_procs 1
+su -c 'ksu_susfs'   # prints available subcommands
 ```
 
-Run `ksu_susfs` with no arguments in a root shell for the full command list. Most users never type these: a module wraps them into boot scripts and a WebUI.
+### Userspace modules
 
-### The userspace modules
+Two community modules package `ksu_susfs` with rule sets:
 
-Two community modules ship the tool plus curated rule sets, so you get sensible defaults instead of an empty rule table:
-
-- **[SUSFS for KernelSU](https://github.com/sidex15/susfs4ksu-module)** - the well established option. Ships `ksu_susfs`, a config file and a WebUI, hides the usual suspects (root app folders, recovery folders, `/data/local/tmp` entries, `Android/data`, `Android/media`, `Android/obb`), and includes optional kernel string spoofing.
-- **[BRENE](https://github.com/rrr333nnn333/BRENE)** - a hardening-focused alternative. Beyond hiding it also hides traces left by custom kernels, font and Zygisk modules' map entries, and spoofs selected system properties, with settings surfaced in the Manager.
+- **[SUSFS for KernelSU](https://github.com/sidex15/susfs4ksu-module)** installs `ksu_susfs` and `sus_su` into `/data/adb/ksu`. It needs a kernel with a recent SUSFS release for effective hiding. The project recommends [bindhosts](https://github.com/bindhosts/bindhosts) for systemless hosts and documents its settings in the project wiki.
+- **[BRENE](https://github.com/rrr333nnn333/BRENE)** hides `/data/local/tmp`, the `Android/data`, `media` and `obb` folders on shared storage, rooted-app and custom-recovery folders, and suspicious mounts for non-su processes. It also spoofs selected system properties and the `su` tcontext in AVC logs. Check its README for supported SUSFS releases. Licensed AGPL-3.0.
 
 > [!WARNING]
-> Both modules apply aggressive hiding by default. Hiding a path also hides it from your own file managers and backup apps, which is the most common source of "my storage looks empty" reports. Start with the defaults, then add rules one at a time.
+> Hiding a path also hides it from file managers and backup apps. "Storage looks empty" is the most common report. Start with the defaults and add rules one at a time.
 
 ---
 
@@ -150,101 +117,72 @@ Two community modules ship the tool plus curated rule sets, so you get sensible 
 
 | Requirement | Detail |
 |-------------|--------|
-| Root | KernelSU, KernelSU-Next, SukiSU Nova or BakaSU. Magisk cannot use SUSFS |
-| SUSFS-capable kernel | Either compiled into the kernel, or loaded as a kernel module (see below) |
-| Matching KMI | Only for prebuilt kernels and prebuilt SUSFS modules |
-| Userspace module | Provides `ksu_susfs` and the rules; kernel alone does nothing by itself |
-| A metamodule, if you use mounted modules | KernelSU-Next, official KernelSU and BakaSU still need one for `/system` modules |
-| Backup and recovery plan | Root + kernel changes carry bootloop risk. Keep the stock image |
-
-Check what your current setup already reports. `KE` in the output means the feature is compiled in:
-
-```bash
-su -c 'ksu_susfs show version; ksu_susfs show enabled_features'
-# KernelSU-Next also has a built-in check:
-su -c 'ksud susfs support; ksud susfs features'
-```
+| Root | KernelSU, KernelSU-Next, or a fork that ships SUSFS support |
+| Kernel | SUSFS compiled in, or loaded as a kernel module (see below) |
+| Kernel match | Prebuilt kernels and modules must match your device's KMI |
+| Userspace module | Provides `ksu_susfs` and the rules. The kernel side alone changes nothing visible |
+| Metamodule | Needed if you use mounted modules. See the [KernelSU Guide](./kernelsu-guide.md) |
+| Recovery plan | Kernel changes can cause a bootloop. Keep a stock image available |
 
 ---
 
 ## Getting SUSFS
 
-You need a kernel that carries the patches. There are three practical routes.
+You need a kernel that carries the patches. There are three routes.
 
-### Option 1: Prebuilt community kernel
+### Option 1: Prebuilt kernel
 
-Fastest route. Community kernel projects build KernelSU or KernelSU-Next with SUSFS already patched in, for example the WildKernels GKI builds. Match the **KMI** and the kernel's security patch level to your device, flash it, then install the userspace module. See [Root Hiding & Play Integrity](../apps-and-modules/root-management.md#root-hiding-play-integrity) and the kernel build sources in [Resources](../resources.md) for current projects.
+Flash a kernel that already includes SUSFS for your KMI and security patch level, then install a userspace module. Check the kernel's release notes for its SUSFS version. Kernel projects are listed in [Resources](../resources.md) and [Root Hiding & Play Integrity](../apps-and-modules/root-management.md#root-hiding-play-integrity).
 
-### Option 2: Patch and build your own kernel
+### Option 2: Build your own kernel
 
-For control, or when no prebuilt kernel covers your device. Upstream keeps per kernel-version branches rather than one master branch, and the patch set changes between kernel lines:
+Upstream keeps a branch per kernel version. Use the branch that matches your kernel. The `master` branch is frozen at an older release.
 
-1. Clone official KernelSU at a release tag, and the matching SUSFS branch at a tag.
-2. Apply `10_enable_susfs_for_ksu.patch` inside the KernelSU directory and `50_add_susfs_in_kernel-<version>.patch` at the kernel root, then copy the patch set's `fs/susfs.c` and `include/linux/susfs.h` into place.
-3. Enable `CONFIG_KSU_SUSFS=y` and choose the `CONFIG_KSU_SUSFS_*` features you want in `defconfig` or the KernelSU Kconfig.
-4. Build using the target kernel's documented workflow (Google GKI artifacts or the appropriate DDK workflow for LKM builds). Verify the boot image's security patch level and the device's anti-rollback requirements before flashing.
-5. Flash, boot, install the userspace module.
+1. Clone the upstream repository at a release tag, then check out the SUSFS branch for your kernel version.
+2. Copy `10_enable_susfs_for_ksu.patch` into `KernelSU/` and apply it with `patch -p1` from that directory.
+3. Copy `50_add_susfs_in_kernel-<version>.patch`, `fs/susfs.c` and `include/linux/susfs.h` into the kernel tree. Apply the patch with `patch -p1` from the kernel root. Fix any failed hunks by hand.
+4. Enable `CONFIG_KSU` and `CONFIG_KSU_SUSFS`. Some SUSFS features are off by default. Enable the ones you need.
+5. Build with your kernel's documented workflow. Check the boot image's security patch level and anti-rollback requirements before flashing.
+6. Flash, boot, then install the userspace module.
 
-Upstream's README has the exact copy and patch commands, plus notes for `-dirty` version strings and spoofing `/proc/config.gz` with your stock config.
+The upstream README covers the exact copy commands and the `ksu_susfs` build script.
 
-::: warning CONDITIONAL GKI BUILD TROUBLESHOOTING
-The [community SUSFS build instructions](https://github.com/ENGRahsepar/susfs4ksu#readme) describe removing `common/android/abi_gki_protected_exports_aarch64` and `common/android/abi_gki_protected_exports_x86_64` for an **Android 14+ GKI build made from Google artifacts**, to address vendor modules such as Wi-Fi failing to work in that workflow. This is not a universal SUSFS installation step or an instruction for every Android 14+ phone, custom kernel or LKM build.
-
-These files participate in GKI ABI/export protection. Before modifying them, verify the target kernel's build instructions, the applicable SUSFS branch and the actual module-loading failure. Changing ABI protection can affect kernel/vendor-module compatibility; do not delete files simply because they exist. If the kernel maintainer does not document the workaround for your build, seek maintainer guidance first.
-:::
+> [!CAUTION]
+> Upstream lists `mnt_id_reorder` as a bootloop risk on non-GKI devices. Leave it disabled unless you have tested it on your device.
 
 ### Option 3: SUSFS as a loadable kernel module
 
-The newest route, and the reason SUSFS no longer forces a kernel rebuild on GKI devices. A loadable SUSFS module, commonly named `susfs_guard_lkm`, is loaded into a stock or lightly modified GKI kernel through `ksud insmod`, with the loader filling in symbol addresses from `kallsyms` at load time.
+A loadable module lets you add SUSFS to a GKI kernel without rebuilding it. [susfs4ksu-for-lkm](https://github.com/inforcqb/susfs4ksu-for-lkm) targets GKI 5.10 through 6.18 on arm64.
 
-- **KernelSU-Next** ships prebuilt SUSFS kernel modules for each KMI and manages them itself:
-  ```bash
-  ksud susfs load            # load for the detected KMI
-  ksud susfs unload
-  ksud susfs autoload enable # load automatically at post-fs-data
-  ksud susfs autoload status
-  ```
-  This is arm64 only. Set the fallback KMI if boot-time detection is unreliable.
-- **Other variants** The kernel modules themselves are published by [susfs4ksu-for-lkm](https://github.com/inforcqb/susfs4ksu-for-lkm).
+- On KernelSU devices: `ksud insmod /data/adb/loader/susfs_guard_lkm.ko`
+- On other devices: `susfs_insmod /data/adb/loader/susfs_guard_lkm.ko`
+- The release also ships a KernelSU module zip that selects the `.ko` matching the running kernel.
+- Rules are written to `/proc/susfs_*` control nodes. The interface is documented in [PROC_INTERFACES.md](https://github.com/inforcqb/susfs4ksu-for-lkm/blob/main/PROC_INTERFACES.md).
 
-You still need the userspace module from the previous section: the loadable kernel module provides the kernel half, not the rules.
+KernelSU-Next includes built-in SUSFS LKM loading for GKI 2.0 devices. See its documentation for the commands.
 
-> [!NOTE]
-> Loading a kernel module into a kernel it was not built for can panic the device. Match the KMI exactly, and prefer the prebuilt set that ships with your root manager.
+> [!CAUTION]
+> Use the `.ko` built for your exact KMI. A mismatched module can panic the kernel. Do not delete ABI or export-protection files to make a module load; they protect kernel and vendor module compatibility. Ask the kernel maintainer if a vendor module fails.
 
 ---
 
-## Configuring It
+## Configuring
 
-Install the userspace module through your manager's module installer and reboot. Then:
-
-- **Open the module's WebUI** (KernelSU Manager, module card) and work through the toggles: path hiding groups, mount hiding for non-root processes, kernel string spoofing, AVC log spoofing, logging.
-- **Settings live in files too.** SUSFS modules keep configuration and rule lists under `/data/adb`, so they can be backed up and diffed. Persistent rules belong there, because rules added by hand with `ksu_susfs` are lost on reboot.
-- **Add rules sparingly.** Hiding a path means hiding it from everything that does not have root, including your own tools and the apps you use daily.
-- **Keep logging on while tuning.** It makes the difference between "SUSFS is hiding this" and "SUSFS is not loaded" visible; turn it off once the setup is stable if you prefer a quieter log.
+1. Install the userspace module from your manager, then reboot.
+2. Open the module's WebUI or settings and enable the hiding groups you need. Keep logging on while you tune.
+3. Put persistent rules in the module's config files under `/data/adb`. Rules sent by hand with `ksu_susfs` are lost on reboot.
+4. Add rules one at a time. A hidden path disappears for every non-root process, including your own tools.
 
 ---
 
-## Verifying It Works
+## Verifying
 
-Do these in order. If step 2 fails, nothing later matters.
+Run these in order. If step 1 fails, the later steps will not tell you anything.
 
-1. **Is the kernel side present?**
-   ```bash
-   su -c 'ksu_susfs show version; ksu_susfs show variant'
-   su -c 'dmesg | grep -i susfs | tail -20'
-   ```
-   A missing binary means the userspace module is not installed; an error from the command means the kernel half is not patched or not loaded.
-2. **Which features are actually compiled in?**
-   ```bash
-   su -c 'ksu_susfs show enabled_features'
-   ```
-   Compare against what the kernel project advertised. A missing `CONFIG_...` is a kernel build question, not a configuration one.
-3. **Do the rules take effect?** List a hidden directory from a root shell and from a non-root context; the two should differ. The module description in your Manager usually shows the detected status too.
-4. **Do detectors agree?** Run a root detection app before and after, and test the app you actually care about rather than a demo checker. Hiding is app-specific: a bank may check for far more than paths and mounts.
-
-> [!TIP]
-> Detector results are a snapshot, not a verdict. Tools such as Duck Detector, Native Root Detector and Applist Detector are listed under [Root Detection & Testing](../apps-and-modules/root-management.md#root-detection-testing) if you want to see what leaks, and [Troubleshooting](../troubleshooting.md#play-integrity-and-banking-apps) covers the attestation side.
+1. **Userspace and kernel respond.** `su -c 'ksu_susfs'` prints usage. A missing binary means the userspace module is not installed. An error from a command means the kernel side is not patched or not loaded. Check kernel messages with `su -c 'dmesg | grep -i susfs | tail -20'`.
+2. **Features compiled in.** Use the feature or version subcommand shown in `ksu_susfs` usage. A missing `CONFIG_KSU_SUSFS_*` option is a kernel build issue, not a configuration issue.
+3. **Rules take effect.** List a hidden directory from a root shell and from a non-root context. The two outputs should differ.
+4. **Test the apps you use.** Run a detector before and after changes, then test the app you actually care about. A bank may check more than paths and mounts. Detector results are a snapshot, not a verdict. See [Root Detection & Testing](../apps-and-modules/root-management.md#root-detection-testing).
 
 ---
 
@@ -252,16 +190,16 @@ Do these in order. If step 2 fails, nothing later matters.
 
 | Symptom | Likely cause | Fix |
 |---------|--------------|-----|
-| `ksu_susfs: not found` | Userspace module missing or removed | Install the module, reboot |
-| Commands return an error, no version | Kernel is not SUSFS patched | Use a patched kernel or load the SUSFS kernel module |
-| Feature "supported" but nothing changes | Component not compiled into the kernel | Rebuild with the needed `CONFIG_KSU_SUSFS_*` options, or use a kernel that has them |
-| `ksud susfs` unusable | Non-arm64 device or wrong manager variant | Use a loader module instead, or a device-specific kernel |
-| Bootloop after installing | Kernel or rule set mismatch | Boot to safe mode, disable modules, reflash the stock or previous kernel |
-| Storage looks empty in file managers | Path hiding is hiding `/sdcard` entries | Allow root for the file manager, or reduce the hidden path set |
-| A module stopped mounting | Metamodule removal or uninstall | Reinstall a metamodule, then reinstall the module |
-| Banking app still refuses | Detection beyond kernel signals | Add app profiles, a hiding module and attestation; test the real app |
+| `ksu_susfs: not found` | Userspace module missing | Install the module and reboot |
+| Commands fail, no version output | Kernel not SUSFS-patched, or LKM not loaded | Use a patched kernel, or load the matching `.ko` |
+| Feature accepted, nothing changes | Feature not compiled into the kernel | Rebuild with the `CONFIG_KSU_SUSFS_*` option, or use a kernel that has it |
+| LKM fails to load | KMI or build mismatch | Use the `.ko` built for your exact KMI |
+| Bootloop after install | Kernel or rule mismatch | Boot to safe mode, disable modules, flash the stock or previous kernel |
+| Storage looks empty | Path hiding covers shared storage | Allow root for the file manager, or remove the path rule |
+| A module stopped mounting | Metamodule removed | Reinstall the metamodule, then the module |
+| App still detects root | Detection goes beyond kernel signals | Add app profiles and a hiding module, and handle attestation separately |
 
-Recovery basics live in the [KernelSU Guide](./kernelsu-guide.md#troubleshooting): safe mode with three volume-down presses right after the first boot screen, `ksud module disable` over ADB or recovery, and flashing the stock image as the last resort.
+Recovery steps are in the [KernelSU Guide: troubleshooting](./kernelsu-guide.md#troubleshooting).
 
 ---
 
@@ -269,11 +207,10 @@ Recovery basics live in the [KernelSU Guide](./kernelsu-guide.md#troubleshooting
 
 | Resource | Link |
 |----------|------|
-| SUSFS patches and tool (upstream) | [gitlab.com/simonpunk/susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu) |
+| SUSFS upstream (kernel patches and tool) | [gitlab.com/simonpunk/susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu) |
 | SUSFS for KernelSU (module) | [github.com/sidex15/susfs4ksu-module](https://github.com/sidex15/susfs4ksu-module) |
 | BRENE | [github.com/rrr333nnn333/BRENE](https://github.com/rrr333nnn333/BRENE) |
-| SUSFS LKM source | [github.com/inforcqb/susfs4ksu-for-lkm](https://github.com/inforcqb/susfs4ksu-for-lkm) |
-| KernelSU-Next (SUSFS kernel module management) | [github.com/KernelSU-Next/KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next) |
-| Build a KernelSU kernel | [kernelsu.org/guide/how-to-build.html](https://kernelsu.org/guide/how-to-build.html) |
+| SUSFS as a loadable module | [github.com/inforcqb/susfs4ksu-for-lkm](https://github.com/inforcqb/susfs4ksu-for-lkm) |
+| KernelSU-Next | [github.com/KernelSU-Next/KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next) |
 
-**Getting help:** include your device model, kernel release (`adb shell uname -r`), root variant, the output of `ksu_susfs show version` and `show enabled_features`, the userspace module you installed, and whether SUSFS came from the kernel or a loadable module.
+**When asking for help,** include your device model, kernel release (`adb shell uname -r`), root variant, the output of `ksu_susfs` usage and feature listing, the userspace module name, and whether SUSFS came from the kernel or a loadable module.
