@@ -42,7 +42,11 @@ head:
 
 Temporary root tools use a kernel exploit to grant root for the current boot on specific vulnerable builds. The bootloader stays locked, and a full reboot ends the session. This page covers device checks, running a session, modules and failures.
 
-For the tool and device directory, see [Temporary Root Solutions](./temporary-root-solutions.md). The [Awesome Temporary Root](https://awesome-temporary-root.pages.dev/) project ([GitHub](https://github.com/fynks/awesome-temporary-root)) maintains per-device support tables and loader instructions. Use it alongside the loader's own documentation.
+
+For the tool and device directory, see [Temporary Root Solutions](./temporary-root-solutions.md). 
+
+> [!TIP]
+> The [Awesome Temporary Root](https://awesome-temporary-root.pages.dev/) project ([GitHub](https://github.com/fynks/awesome-temporary-root)) maintains per-device support tables and loader instructions. Use it alongside the loader's own documentation.
 
 > [!CAUTION]
 > Back up your data and confirm how to reach recovery or download mode before you start. A failed exploit, an incompatible module or a failed recovery can cause crashes, bootloops or data loss. Do not downgrade or skip security updates to keep root.
