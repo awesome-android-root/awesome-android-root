@@ -33,6 +33,7 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 
 ## Network Tools
 
+- **[HttpSapsan](https://github.com/flesh91/httpsapsan)** - Captures, decrypts, edits and mocks the HTTP(S) requests of selected apps on the device. Works without root; root adds its certificate to the system store so more apps can be decrypted. `FOSS`
 - **[MagicNet](https://github.com/LIghtJUNction/MagicNet#english-summary)** - Enforces device-side network rules below the app layer rather than relying on apps to respect proxy settings. `FOSS` `[M]` `[K]` `[A]`
 - **[MultiRoute](https://github.com/Linoleic/MultiRoute)** - Routes selected apps through individual Wi-Fi, cellular or Ethernet connections using root. `FOSS` `[LSP]`
 - **[Netcut](https://github.com/rajnishsubedi0/Netcut)** - Cuts internet access for other devices on the local network through ARP spoofing, with ban, unban, protect and save lists. Requires root; use only on networks you own or are authorized to test. `FOSS`
