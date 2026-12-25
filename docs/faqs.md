@@ -67,7 +67,7 @@ Looking for troubleshooting? Visit our [Troubleshooting Guide](./troubleshooting
 - [Which Root Method Should I Use?](#which-root-method-should-i-use)
 
 ### Technical Questions
-- [Root Methods Comparison](#root-methods-comparison)
+- [Root Methods Comparison](#root-methods-comparison): [How do KernelSU and its forks differ?](#how-do-kernelsu-and-its-forks-differ) · [Why does Magisk v31+ no longer show root prompts?](#why-does-magisk-v31-no-longer-show-root-prompts)
 - [Bootloader and Security](#bootloader-and-security)
 - [Understanding Android Partitions](#understanding-android-partitions)
 - [OTA Updates and Root](#ota-updates-and-root)
@@ -245,6 +245,14 @@ For Xposed/`libxposed` ART hooking on any of the three persistent frameworks, pa
 
 **Guides:** [Magisk](./rooting-guides/magisk-guide.md) · [KernelSU](./rooting-guides/kernelsu-guide.md) · [APatch](./rooting-guides/apatch-guide.md) · [Vector / LSPosed](./rooting-guides/lsposed-guide.md) · [Temporary Root](./rooting-guides/root-without-unlocking-bootloader.md)
 
+### How do KernelSU and its forks differ?
+
+Official [KernelSU](https://github.com/tiann/KernelSU) focuses on GKI kernels using LKM mode and a clean baseline of App Profiles and metamodule support. Community forks such as [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next) and [SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) add alternative features such as broader kernel integration, SUSFS integration, or KPM kernel patch modules, while other forks target specific kernels or legacy setups. Kernel and manager compatibility are not interchangeable across forks; do not flash a kernel or install a manager from a different fork unless upstream documents support for it. See the [KernelSU variant selection table](./rooting-guides/kernelsu-guide.md#kernelsu-variants) and [KernelSU forks list](./apps-and-modules/root-management.md#kernelsu-forks).
+
+### Why does Magisk v31+ no longer show root prompts?
+
+Starting in Magisk v31 (supporting Headless System User Mode devices), Magisk removed reactive interactive `su` prompts. Instead of popping up a dialog when an app requests root, superuser access is now granted ahead of time directly in the **Superuser** tab of the Magisk app. Additionally, app hiding (package repackaging) was removed; because interactive prompts no longer require the app to stay installed at runtime, upstream suggests uninstalling the Magisk app after configuring superuser policies and modules if you want to hide it. See the [Magisk v31.1 release notes](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) and [Magisk guide](./rooting-guides/magisk-guide.md#initial-configuration).
+
 ---
 
 ### Bootloader and Security
@@ -278,6 +286,8 @@ Do not relock a rooted installation. A lock operation can wipe data and leave mi
 The standard Magisk, KernelSU and APatch installation paths require permission to boot modified images, normally through bootloader unlocking. Firmware-specific exploits can sometimes grant temporary privileges, but there is no general "no-unlock" method.
 
 Treat named exploits, CVE numbers and affected-patch claims as unverified until backed by the original disclosure and reproducible device-specific evidence. A locked bootloader does not make an exploit APK safe, and temporary root does not guarantee that banking apps, Knox services or attestation will remain unaffected. Do not stay on vulnerable firmware solely to retain root.
+
+**Safety note on real-world malware reuse:** Root exploits such as Dirty Frag (`CVE-2026-43284`) and GhostLock (`CVE-2026-43499`) have been observed in the wild in the **GhostBroker** Android malware family, distributed through the fake AuroraEx investment app ([ESET Research](https://www.eset.com/blog/en/research/trading-trouble-ghostbroker-roots-android-devices-darkswordbroker-targets-ios/)), and both vulnerabilities are addressed at the **5 November 2026** Android security patch level. Never sideload untrusted apps, and install security updates promptly rather than staying on vulnerable firmware.
 
 **Learn More:**
 - [Temporary Root Without Unlocking the Bootloader](./rooting-guides/root-without-unlocking-bootloader.md)
@@ -417,6 +427,7 @@ For recovery tools and model-specific cautions, see [device troubleshooting](./t
 1. **Debloat system:**
    - Identify packages before disabling them; keep a record and an undo path
    - Do not remove setup, telephony, update or security components blindly
+   - **Will ADB debloating survive a reboot?** Yes. `adb shell pm uninstall --user 0 <package>` and `adb shell pm disable-user --user 0 <package>` persist across reboots. The disabled or uninstalled package is removed only for user `0` (the primary profile), remains in the system partition, and may reappear as active after a factory reset or major OS update. Restore a package with `adb shell cmd package install-existing <package>` (or `pm enable` for disabled packages).
    - [Debloating Guide](./general-guides/android-apps-debloating.md)
 
 2. **Install useful modules (Magisk):**

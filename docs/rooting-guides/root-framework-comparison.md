@@ -192,7 +192,7 @@ No root framework can promise that banking, wallet, streaming, work-profile or a
 
 Root users install managers, modules, and tools as APKs, so Google's developer verification rollout matters:
 
-- Enforcement started **30 September 2026** in Brazil, Indonesia, Singapore, and Thailand, across Google Play and several OEM stores. Global expansion across certified devices is planned for **2027**.
+- Enforcement started **30 September 2026** in Brazil, Indonesia, Singapore, and Thailand, across Google Play and several OEM stores. Global rollout begins in **January 2027** in partnership with Google Play, Galaxy Store, Honor, Oppo, Xiaomi, Transsion, and Vivo, gradually expanding to all countries and installation sources on certified devices ([Android Developers Blog](https://developer.android.com/blog/posts/android-developer-verification-2027)).
 - In enforced regions, apps from unverified developers no longer install through the normal path. Two paths remain: **ADB installs are exempt**, and the "advanced flow" (Developer Options, allow apps from unverified developers, restart, one-time 24 hour wait) keeps normal sideloading working.
 - Custom ROMs without Google Play Services are not affected.
 

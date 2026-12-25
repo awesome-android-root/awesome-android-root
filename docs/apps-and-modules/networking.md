@@ -42,6 +42,8 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 
 ## VPN & Proxy
 
+- **[Android USB Gateway](https://github.com/shao-ye/android-usb-gateway)** - Turns a spare rooted Android 9 to 15 phone into a transparent proxy and anti-DNS-pollution gateway over USB, hotspot or mobile data using sing-box and Xray, without occupying Android's VPN slot. Source-available under the non-commercial MITNC-1.0 license. `Proprietary` `[M]` `[K]` `[A]`
+- **[android-ai-gateway](https://github.com/dev-nagisa/android-ai-gateway)** - Runs Tailscale and the New API gateway on a rooted arm64 phone so other tailnet devices can access intranet AI models through one OpenAI-compatible address. Requires Magisk. Source-available under a non-commercial license. `Proprietary` `[M]`
 - **[AsteriskBOX](https://github.com/Asterisk4Magisk/AsteriskBOX)** - Runs sing-box with VPN and root-based traffic-routing options. `FOSS`
 - **[AsteriskMETA](https://github.com/Asterisk4Magisk/AsteriskMETA)** - Runs Mihomo with VPN and root-based traffic-routing options. `FOSS`
 - **[AsteriskNG](https://github.com/Asterisk4Magisk/AsteriskNG)** - Runs Xray with VPN and root-based traffic-routing options. `FOSS`
