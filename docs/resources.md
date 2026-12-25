@@ -160,6 +160,7 @@ Browser-based flashers use WebUSB/Web Serial in Chrome or Edge. No desktop insta
 | **Android Flash Tool** | Google's official web flasher for Pixel and AOSP devices | Web (Chrome/Edge) | [flash.android.com](https://flash.android.com/) |
 | **LineageOS Flash Tools** | Official LineageOS WebUSB flasher with ADB, Fastboot, Odin and Amlogic modes | Web (Chrome/Edge) | [flash.lineageos.org](https://flash.lineageos.org/) · [Docs](https://wiki.lineageos.org/web_flash_tools) |
 | **SamFW OdinWeb** | Official SamFW web Odin for Samsung Download Mode; flashes from ZIP without extracting | Web (Chrome/Edge) | [samfw.com/Odinweb](https://samfw.com/Odinweb) |
+| **samloader-rs Web / Android** | Upstream Samsung firmware downloader and Download Mode flasher (WebUSB/Web Serial and USB OTG Android app) | Web (Chrome/Edge) & Android 8.0+ | [Web App](https://topjohnwu.github.io/samloader-rs/) · [Android APK](https://topjohnwu.github.io/samloader-rs/samloader.apk) · [GitHub](https://github.com/topjohnwu/samloader-rs) |
 
 > [!NOTE]
 > LineageOS Flash Tools complement, not replace, the [LineageOS Wiki](https://wiki.lineageos.org/devices/) installation guides. SamFW OdinWeb is beta; verify firmware model, CSC and binary version before flashing.
@@ -179,7 +180,7 @@ Browser-based flashers use WebUSB/Web Serial in Chrome or Edge. No desktop insta
 |:-----|:--------|:---------|:-------|
 | **ADB & Fastboot** | Core Android debug/flash tools | All | [Android SDK](https://developer.android.com/studio/releases/platform-tools) |
 | **Heimdall** | Open-source Samsung flashing (maintained fork) | Linux; macOS and Windows untested by the maintainer | [SourceHut](https://git.sr.ht/~grimler/Heimdall) |
-| **samloader** | Samsung firmware download, decryption and Download Mode flashing | Windows/macOS/Linux | [GitHub](https://github.com/topjohnwu/samloader-rs) |
+| **samloader-rs** | Samsung firmware download, decryption and Download Mode flashing (CLI, web app and Android app) | Windows/macOS/Linux, Web, Android 8.0+ | [GitHub](https://github.com/topjohnwu/samloader-rs) |
 | **brokkr-flash** | Cross-platform modern alternative for Odin (GUI) | Windows/macOS/Linux | [GitHub](https://github.com/Gabriel2392/brokkr-flash) |
 | **Odin** | Samsung Download Mode flashing | Windows | Follow a trusted device guide; avoid repackaged binaries |
 | **Mi Flash Tool** | Xiaomi fastboot flashing | Windows | Obtain via Xiaomi support/device documentation, not lookalike download sites |

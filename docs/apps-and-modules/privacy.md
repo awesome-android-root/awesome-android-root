@@ -81,6 +81,7 @@ Find Android privacy tools for access control, tracking protection, app isolatio
 - **[FuseHide](https://github.com/XiaoTong6666/FuseHide)** - Hides chosen storage paths from MediaProvider on Android 12+ at runtime, and debugs/fixes `Android/data` Unicode casefold scenarios; also available as a standalone Zygisk module. `FOSS` `[M]` `[K]` `[LSP]`
 - **[Ghost Mode](https://github.com/Foxlape/GhostMode)** - Makes incoming calls unavailable while keeping mobile data active. `FOSS`
 - **[GreenDotHide](https://github.com/Dorian399/GreenDotHide)** - Hides the green dot indicating sensitive permission use. Works only on MIUI/HyperOS. `FOSS` `[LSP]`
+- **[HyperOS Privacy Wizard](https://github.com/Unlimitedcuriousity/HyperOS-Privacy-Wizard)** - Guides rooted Xiaomi, Redmi and POCO devices offline through disabling Xiaomi telemetry across user 0 and dual-app profiles, configuring AFWall+ and in-memory bind-mounted hosts, and applying privacy settings with snapshot-based rollback. `FOSS`
 - **[IAmNotADeveloper](https://github.com/xfqwdsj/IAmNotADeveloper)** - Hides the status of Android developer settings from apps. `FOSS` `[LSP]`
 - **[microG Installer Revived Again](https://github.com/spacealtctrl/microg_installer_revived_again)** - Installs microG components and MapsV1 as privileged system apps. `FOSS` `[M]` `[K]`
 - **[MicroGPlus](https://bitgapps.io/extra)** - Installs microG services and related apps. `Proprietary` `[M]` `[K]`
@@ -93,3 +94,6 @@ Find Android privacy tools for access control, tracking protection, app isolatio
 - **[Transparent Screenshot](https://github.com/Dszsu/Transparent_screenshot)** - Hides app windows from screenshots, recordings and screen casting. `FOSS` `[LSP]`
 - **[Turn Off Sensors](https://github.com/KatelynTheStargazer/TurnOffSensors-Magisk)** - Disables device sensors on startup via the sensor_privacy service on Android. `FOSS` `[M]`
 - **[VirtualNet](https://github.com/saadnahid7/VirtualNet)** - Controls whether each app sees Wi-Fi, mobile data or both. `FOSS` `[LSP]`
+
+> [!WARNING]
+> Do not install **Fake Location** (`com.lerist.fakelocation` / `dev.lerist.fakelocation`) versions 1.3.1.6 to 1.5.2 with root access. A [public security disclosure](https://github.com/tyldx/fakelocation-rce-disclosure) documents undocumented server-controlled command execution (CWE-912) that can invoke `su` as root, including at startup. Prefer open-source alternatives listed above.

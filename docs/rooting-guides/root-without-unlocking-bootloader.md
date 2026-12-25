@@ -49,7 +49,7 @@ For the tool and device directory, see [Temporary Root Solutions](./temporary-ro
 > The [Awesome Temporary Root](https://awesome-temporary-root.pages.dev/) project ([GitHub](https://github.com/fynks/awesome-temporary-root)) maintains per-device support tables and loader instructions. Use it alongside the loader's own documentation.
 
 > [!CAUTION]
-> Back up your data and confirm how to reach recovery or download mode before you start. A failed exploit, an incompatible module or a failed recovery can cause crashes, bootloops or data loss. Do not downgrade or skip security updates to keep root.
+> Back up your data and confirm how to reach recovery or download mode before you start. A failed exploit, an incompatible module or a failed recovery can cause crashes, bootloops or data loss. Do not downgrade or skip security updates to keep root. Root exploits such as Dirty Frag and GhostLock have been observed in the wild in the GhostBroker malware family ([ESET Research](https://www.eset.com/blog/en/research/trading-trouble-ghostbroker-roots-android-devices-darkswordbroker-targets-ios/)); never install untrusted APKs and patch to the latest security update when done.
 
 ---
 

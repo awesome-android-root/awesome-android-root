@@ -168,6 +168,7 @@ Complete the [universal preparation checklist](./index.md#pre-rooting-checklist)
 
 3. **Stock Firmware**
    - Upstream recommends [samloader](https://github.com/topjohnwu/samloader-rs), which downloads Samsung firmware and can also flash supported devices. Community downloaders include [Bifrost](https://github.com/zacharee/Bifrost) and [Frija](https://github.com/SlackingVeteran/frija/releases).
+   - `samloader-rs` 3.0.0 also provides a [browser web app](https://topjohnwu.github.io/samloader-rs/) (with WebUSB/WebSerial flashing) and an optional [Android app (`samloader.apk`)](https://topjohnwu.github.io/samloader-rs/samloader.apk) (Android 8.0+) that can download firmware and flash a Samsung device over USB OTG. Verify exact model, CSC/region and recovery options before flashing from a phone.
    - Match the exact model, CSC/region and installed build. Keep the complete firmware package for recovery; do not substitute an incompatible or older build.
    - Typical packages contain AP, BL, CP and CSC files.
 

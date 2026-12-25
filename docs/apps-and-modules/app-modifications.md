@@ -164,6 +164,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 
 - **[DouAi](https://github.com/yudigaga/DouAi)** - Adds feed filtering, UI cleanup, playback gesture and speed controls, media download options and AI-assisted comment and message tools to Douyin (Chinese TikTok). `Proprietary` `[LSP]`
 - **[Douyin Enhancer](https://github.com/twyora/DouyinEnhancer)** - Adds media saving, feed filtering and playback controls to Douyin. `FOSS` `[LSP]`
+- **[DouyinChat](https://github.com/ZinhoYip/DouyinChat)** - Opens the Messages tab first in Douyin, swaps the Home tab into its place as Videos, and adjusts back-swipe behavior in chats and the conversation list. Scoped to official `com.ss.android.ugc.aweme`. `FOSS` `[LSP]`
 - **[NukeApp-OSS](https://github.com/dartcv/NukeApp-OSS)** - Adds ad filtering, read-receipt controls and playback tweaks to Douyin. `FOSS` `[LSP]`
 - **[TikFreed](https://github.com/Xposed-Modules-Repo/io.github.ba6_oss.tikfreed)** - Overrides SIM, carrier, locale, timezone and GPS region parameters, hides ads and promotional cards, and adds playback speed and comment translation controls to the international TikTok client. `Proprietary` `[LSP]`
 - **[TikProfileBanner](https://github.com/vanquzie/TikProfileBanner)** - Lifts the account allow-list check that hides TikTok's profile banner ("Add background") button. Targets TikTok 47.1.3. `FOSS` `[LSP]`
@@ -200,6 +201,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 - **[⭐ Piko Patches](https://github.com/crimera/piko)** - Hides promoted posts, accounts, trends and suggestions in X using Morphe patches. `FOSS`
 - **[Re:X](https://github.com/Xposed-Modules-Repo/one.dot.rex)** - Customizes the X interface, colors and navigation and adds media downloads. `Proprietary` `[LSP]`
 - **[Twitter Hide Ads](https://github.com/MrxSiN/TwitterHideAds)** - Stops promoted posts in the X Android app before they are drawn, re-resolving obfuscated targets per app version. `FOSS` `[LSP]`
+- **[X DM Translate](https://github.com/LECYWZA/x-dm-translate)** - Auto-translates incoming X direct messages and lets you preview and send translated replies. `FOSS` `[LSP]`
 - **[XBlocker](https://github.com/bileizhen/xblocker)** - Hides spam replies, promoted content and selected categories in the X Android app. `FOSS` `[LSP]`
 - **[XTQ](https://github.com/Xposed-Modules-Repo/com.tianqianguai.xtq)** - Adds browsing history, translation and media downloads to X 12.35.0. `Proprietary` `[LSP]`
 
