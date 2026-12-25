@@ -163,8 +163,6 @@ The bootloader is your device's startup manager - the first program that runs wh
 > ### Bootloader Unlock: Wall of Shame
 > This community-maintained [repository](https://github.com/zenfyrdev/bootloader-unlock-wall-of-shame) tracks companies that make bootloader unlocking difficult or impossible. Check it before buying a new device.
 
-EU residents interested in policy advocacy can review [Own Your Phone](https://www.ownyourphone.org/en/eci/), a draft European Citizens' Initiative proposing rules for bootloader unlocking and non-discrimination in essential services.
-
 For AOSP's technical specification of unlock states and mandatory data erasure, see [Locking and Unlocking the Bootloader](https://source.android.com/docs/core/architecture/bootloader/locking_unlocking) and the [Android bootloader unlocking overview on Wikipedia](https://en.wikipedia.org/wiki/Bootloader_unlocking#Android).
 
 
