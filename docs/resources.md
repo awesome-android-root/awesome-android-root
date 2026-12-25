@@ -335,6 +335,8 @@ The community-maintained [Bootloader Unlock Wall of Shame](https://github.com/ze
 | **crDroid** | LineageOS | Heavy customization | Check device build | [crdroid.net](https://crdroid.net/) |
 | **Evolution X** | LineageOS | Pixel features + customization | Check device build | [evolution-x.org](https://evolution-x.org/) |
 
+Before buying a phone for GrapheneOS, check this [GrapheneOS supported devices tracker](https://secure-os.org/articles/grapheneos-supported-devices/): the Pixels with official builds, the ones the project recommends buying, and the end-of-support date of each model, read on grapheneos.org.
+
 > [!NOTE]
 > Root is separate from installing a custom ROM. Check the exact device build and maintainer instructions. Do not assume a ROM bundles root, integrity spoofing or attestation keys; third-party key material can be revoked and creates trust and privacy risks.
 
