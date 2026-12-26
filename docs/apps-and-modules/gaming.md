@@ -32,6 +32,7 @@ Browse Android gaming tools for performance, frame-rate and resolution settings,
 - **[AsoulOpt](https://github.com/nakixii/Magisk_AsoulOpt)** - Adjusts game threads for supported Android games. `FOSS` `[M]`
 - **[Encore Tweaks](https://github.com/Rem01Gaming/encore)** - Applies performance settings for gaming and daily use. `FOSS` `[M]` `[A]`
 - **[FPS Unlocker](https://github.com/yadavnikhil03/GameUnlocker#fps-unlocker)** - Spoofs device identity to unlock higher frame-rate options in supported games. `FOSS` `[M]` `[A]`
+- **[FrameX](https://github.com/MaheshSharan/FrameX-Android)** - Shows FPS, thermal and system telemetry in an overlay and applies gaming optimizations through Shizuku or root. `FOSS`
 - **[LeanSpoof](https://github.com/LeanxModulostk/LeanSpoof)** - Unlocks higher frame-rate caps (165, 144 or 120 FPS) in supported games through a WebUI. `FOSS` `[M]` `[K]`
 - **[UnityFix](https://github.com/LeanxModulostk/UnityFix)** - Sets the kernel's library-based scheduling parameters so Unity engine games use a consistent CPU affinity mask, with a WebUI for adding native libraries. `FOSS` `[M]` `[K]` `[A]`
 - **[Uperf-Game-Turbo](https://github.com/yinwanxi/Uperf-Game-Turbo)** - Userspace performance controller for Android. `FOSS` `[M]`
