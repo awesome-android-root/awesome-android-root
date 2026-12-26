@@ -36,6 +36,8 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 - **[MagicNet](https://github.com/LIghtJUNction/MagicNet#english-summary)** - Enforces device-side network rules below the app layer rather than relying on apps to respect proxy settings. `FOSS` `[M]` `[K]` `[A]`
 - **[MultiRoute](https://github.com/Linoleic/MultiRoute)** - Routes selected apps through individual Wi-Fi, cellular or Ethernet connections using root. `FOSS` `[LSP]`
 - **[Netcut](https://github.com/rajnishsubedi0/Netcut)** - Cuts internet access for other devices on the local network through ARP spoofing, with ban, unban, protect and save lists. Requires root; use only on networks you own or are authorized to test. `FOSS`
+- **[NetManager](https://github.com/DottoXD/NetManager)** - Displays cellular and cell-tower data and logs drive tests for export, with Shizuku for some network details. `FOSS` | [🌱](https://f-droid.org/packages/pw.dotto.netmanager.foss/)
+- **[Network Scanner](https://github.com/usamaiqb/network-scanner)** - Discovers local-network devices, open ports and device types; Shizuku or root optionally adds MAC addresses. `FOSS` | [🌱](https://f-droid.org/packages/com.networkscanner.app/) | [▶️](https://play.google.com/store/apps/details?id=com.networkscanner.app)
 - **[Network Utilities](https://play.google.com/store/apps/details?id=com.myprog.netutils)** - Provides network diagnostic tools. `Proprietary`
 - **[TCP Optimiser Module](https://github.com/fatalcoder524/TCP_Optimiser_Module)** - Changes TCP congestion algorithms based on the active connection. `FOSS` `[M]` `[K]` `[A]`
 - **[VD-dropbear](https://github.com/VD171/VD-dropbear)** - Standalone, configurable rooted SSH (Dropbear) server with a WebUI and bundled sftp-server, scp and rsync. `FOSS` `[M]` `[K]` `[A]`
@@ -76,9 +78,11 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 ## Wi-Fi & Mobile Data
 
 - **[Airplane Scheduler](https://github.com/probecat/airplane-scheduler-app)** - Schedules airplane mode and optional Wi-Fi changes using root or Shizuku. `FOSS` | [🌱](https://f-droid.org/packages/io.github.probecat.airplanescheduler/)
+- **[bunnylock](https://github.com/btsearch/bunnylock)** - Locks bands, RATs and cells through root or Shizuku; incorrect modem settings can block service. `FOSS`
 - **[Captive Hotspot](https://github.com/Onlineraider/Captivehotspot)** - Adds a captive portal login to the system hotspot with per-device data limits, blacklists and optional VPN tethering. `FOSS`
 - **[ColorOS Wi-Fi Sense](https://github.com/mazemingw/coloros-wifi-sense)** - Disconnects from Wi-Fi after a configurable countdown when the signal stays below a set threshold, with optional Fluid Cloud alerts. `FOSS` `[M]` `[K]`
 - **[Data SIM Switcher](https://github.com/jksalcedo/data-sim-switcher)** - Quick Settings tile that switches the default mobile data SIM on dual-SIM devices through a root service started only for the tap, with no daemon or phone-state permissions. Android 7+. `FOSS`
+- **[Hotspot Channel Setter](https://github.com/Lorax121/hotspot_channel_setter)** - Sets the Wi-Fi hotspot channel through root or Shizuku. `Proprietary`
 - **[Hotspot Monitor](https://github.com/justakhi/hotspot-monitor)** - Monitors hotspot clients with per-device speeds, app and domain usage and history reports, and adds per-device telemetry when root is granted. Read-only and offline; the source is under the PolyForm Noncommercial license, which restricts commercial use. `Proprietary`
 - **[Hyper 5G Switch](https://github.com/buffcow/Hyper5GSwitch)** - Adds a 5G switch to the mobile network panel on supported HyperOS devices. `FOSS` `[LSP]`
 - **[KernelWifi](https://github.com/N3kkoD4rk/KernelWifi)** - Adds USB Wi-Fi monitor mode with packet capture and injection on the stock kernel via a KernelSU module. Only specific devices and adapters are supported. `FOSS` `[K]`

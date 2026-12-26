@@ -82,6 +82,7 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 - **[HyperMusicCover-Enhanced](https://github.com/Lewewe/HyperMusicCover-Enhanced)** - Enhances HyperOS 4 lock screen media with cover art, lyrics, visualizer and player styling. `FOSS` `[LSP]`
 - **[Now Bar Color](https://github.com/TAVATAAN/OneUI-Now-Bar-Color)** - Customizes Lock Screen and AOD Now Bar capsule backgrounds on Samsung One UI 8.0+. `FOSS` `[LSP]`
 - **[Pixel AOD for OPlus](https://github.com/nonlog/pixel-aod-xposed)** - Adds a Pixel-style always-on display, lock screen clock and At a Glance info to ColorOS and OxygenOS. `Proprietary` `[LSP]`
+- **[Smartspacer](https://github.com/KieronQuinn/Smartspacer)** - Upgrades the built-in At a Glance widget on Pixel lock and home screens; that replacement requires Shizuku. `FOSS`
 - **[XMorph Clock](https://github.com/Mahmud0808/XMorphClock)** - Replaces the stock lock screen clock with animated morphing faces, weather, widgets and user-placed elements with separate layouts for the large clock, small clock and always-on display. Android 12 to 17 on Pixel firmware and Pixel-based ROMs; manufacturer skins are not supported. `FOSS` `[LSP]`
 
 ## Notifications

@@ -38,6 +38,7 @@ Browse Android utilities for file transfer, power controls, sharing, communicati
 - **[Kaorios Toolbox](https://github.com/Wuang26/Kaorios-Toolbox)** - Toolbox for the Kaorios ROM with Play Integrity fix, device and per-app property spoofing, Google Photos unlimited backup, payload dumper and high-FPS unlock. `Proprietary`
 - **[KernelSU Grant Toast](https://github.com/NativeStar/KernelSUGrantToast)** - Shows a toast when KernelSU grants root access. `FOSS` `[K]`
 - **[nebulaOS Toolkit](https://github.com/Smart-Home-User/XREAL-Beam-Pro-nebulaOS-Toolkit)** - Control overlay for the XREAL Beam Pro trackpad adding one-handed gesture presets, spatial app launching, quick apps, QR/barcode scanning, media and volume controls and D-pad navigation. Shizuku, Sui or root enables the privileged input controls. `FOSS`
+- **[Pulse](https://github.com/xUmutKx/Pulse)** - Provides a Windows-style launcher with file, app, installer and system tools, using root or Shizuku for privileged features. `FOSS` `[LSP]`
 - **[Spectra](https://github.com/shreyagarwal72/Spectra)** - Provides system tweaks, gestures, Quick Settings tiles, audio controls and app freezing using Shizuku, Dhizuku or root. `FOSS`
 - **[SvcHub](https://github.com/LimpidMo/SvcHub)** - Keeps Termux and binary services running and aggregates their WebUIs. `FOSS` `[M]` `[K]` `[A]`
 - **[SwitchAI - Switch AI Digital Assistant](https://github.com/WSTxda/SwitchAI)** - Selects and launches installed digital assistants. `FOSS`

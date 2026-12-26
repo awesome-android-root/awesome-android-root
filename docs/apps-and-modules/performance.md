@@ -53,6 +53,7 @@ Browse tools for CPU and GPU tuning, kernels, memory, battery, charging and proc
 ## Charging & Power
 
 - **[ACC with WebUI](https://github.com/Infiniti151/acc-with-webui)** - Adds a WebUI to Advanced Charging Controller for limiting charging current, voltage, temperature and capacity to extend battery service life. `FOSS` `[M]` `[K]` `[A]`
+- **[Amply](https://github.com/d4rken-org/amply)** - Controls OEM battery charge-protection limits via Shizuku, Porter or secure settings, restoring the limit after one full charge. Pre-launch; direct control verified on limited devices. `FOSS`
 - **[FastCharge Next](https://github.com/Dev97633/Fastcharge-next)** - Adjusts kernel and system charging-current settings on supported devices. `FOSS` `[M]` `[A]`
 
 ## Kernel Management

@@ -44,9 +44,13 @@ Find Android file managers, storage tools and partition utilities, including opt
 - **[⭐ MiXplorer](https://mixplorer.com/)** - File manager with full root access. `Proprietary`
 - **[AnExplorer](https://github.com/1hakr/AnExplorer)** - Browses and manages files on Android phones, tablets and TVs. `FOSS` | [▶️](https://play.google.com/store/apps/details?id=dev.dworks.apps.anexplorer)
 - **[Banners File Explorer (BFE)](https://github.com/The412Banner/BFE)** - Manages files in dual panes with archive and installer extraction, APK tools, network storage and optional root access. `FOSS`
+- **[Butler](https://github.com/d4rken-org/butler)** - Manages files in browser-style tabs with root or Shizuku support. `FOSS` | [▶️](https://play.google.com/store/apps/details?id=eu.darken.butler)
 - **[File Manager](https://play.google.com/store/apps/details?id=com.alphainventor.filemanager&hl=en)** - Browses and manages files on Android devices. `Proprietary`
 - **[File Manager - File Browser](https://play.google.com/store/apps/details?id=com.alc.filemanager)** - Browses, searches, copies, moves and renames files. `Proprietary`
+- **[FileExplorer](https://github.com/SysAdminDoc/FileExplorer)** - Manages local, root, network and cloud files, with archives, a text editor and storage analysis. `FOSS`
 - **[Fossify File Manager](https://github.com/FossifyOrg/File-Manager)** - Manages, searches, compresses and transfers files on Android. `FOSS` | [🌱](https://f-droid.org/packages/org.fossify.filemanager/) | [▶️](https://play.google.com/store/apps/details?id=org.fossify.filemanager)
+- **[Hexora](https://github.com/ZENINXOP/Hexora)** - Manages files in dual panes with archive browsing, a built-in editor and APK tools, using root or Shizuku for elevated access. `FOSS`
+- **[KArchiver](https://github.com/sysrv64/KArchiver)** - Manages files and creates, extracts and browses ZIP, 7Z, RAR and TAR archives. `FOSS`
 - **[Material Files](https://github.com/zhanghai/MaterialFiles)** - Manages files with optional root access. `FOSS` | [🌱](https://f-droid.org/packages/me.zhanghai.android.files)| [▶️](https://play.google.com/store/apps/details?id=me.zhanghai.android.files)
 - **[MP Manager](https://github.com/AbdurazaaqMohammed/MP-Manager)** - Dual-pane Android file manager focused on APK files. `FOSS`
 - **[MT Manager](https://mt2.cn/)** - Manages files and provides reverse-engineering tools on Android. `Proprietary`
@@ -55,6 +59,7 @@ Find Android file managers, storage tools and partition utilities, including opt
 - **[Ordo](https://github.com/BEKO2210/ordo)** - Manages files, adds music and video players, an encrypted vault and on-device AI file commands. `FOSS` | [▶️](https://play.google.com/store/apps/details?id=com.beko2210.ordo)
 - **[Remember My Sort](https://github.com/hxreborn/remember-my-sort)** - Forces the native Android file picker to remember your sorting preferences. `FOSS` `[LSP]` | [🌱](https://apt.izzysoft.de/packages/eu.hxreborn.remembermysort)
 - **[Root Explorer](https://play.google.com/store/apps/details?id=com.speedsoftware.rootexplorer)** - File manager with root access. `Proprietary`
+- **[RootFiles](https://github.com/revdfdev/RootFiles)** - Manages local files through root or Shizuku and remote servers over SMB, SFTP, FTP and WebDAV, including encrypted 7z archives. `FOSS`
 - **[RS File Manager File Explorer](https://play.google.com/store/apps/details?id=com.rs.explorer.filemanager)** - Browses and manages files on Android. `Proprietary`
 - **[Solid Explorer](https://play.google.com/store/apps/details?id=pl.solidexplorer2)** - Manages files with root support. `Proprietary`
 - **[Sortify](https://github.com/xCaptaiN09/Sortify)** - Automatically organizes files in your Download folder. `FOSS` `[M]` `[K]`
