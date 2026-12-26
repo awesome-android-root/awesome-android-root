@@ -192,6 +192,7 @@ Browser-based flashers use WebUSB/Web Serial in Chrome or Edge. No desktop insta
 | **LineageOS Recovery** | Official LineageOS recovery builds | Device-specific | [LineageOS Wiki](https://wiki.lineageos.org/devices/) |
 | **PixelFlasher** | Desktop firmware, boot-image patching and flashing workflow | Windows/macOS/Linux; check supported devices | [GitHub](https://github.com/badabing2005/PixelFlasher) |
 | **LeafFlasher-PC** | Guided flashing of full ROMs, `payload.bin` OTAs, `.img` partitions and recovery ADB sideload, with bundled Platform Tools and log capture | Windows/Linux | [GitHub](https://github.com/devvsid/LeafFlasher-PC) |
+| **OSmosis** | Web UI and CLI that detects the connected device, downloads ROMs and guides flashing through Heimdall, fastboot or ADB sideload, with pre-flight checks and backups | Linux; macOS and Windows (WSL2) less tested | [GitHub](https://github.com/thdelmas/OSmosis) |
 | **EDL** | Qualcomm Sahara/Firehose research and recovery tooling | Python; compatible loader/device required | [GitHub](https://github.com/bkerler/edl) |
 
 > [!WARNING]
