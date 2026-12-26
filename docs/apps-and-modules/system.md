@@ -127,10 +127,10 @@ A built-in Android component that lets apps display web pages or web-based conte
 
 ## System UI & Framework
 
+|  | | | | | | | | | | |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| [AOSP (Android Open Source Project)](#aosp-android-open-source-project) | [ColorOS (Oppo)](#coloros-oppo) | [Flyme (Meizu)](#flyme-meizu) | [HyperOS (Xiaomi)](#hyperos-xiaomi) | [NothingOS](#nothingos) | [One UI (Samsung)](#one-ui-samsung) | [Onyx](#onyx) | [OriginOS (vivo)](#originos-vivo) | [Oxygen OS (OnePlus)](#oxygen-os-oneplus) | [Pixel](#pixel) | [ZUI](#zui) |
 |  | | | | | | | | | |
-| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| [AOSP (Android Open Source Project)](#aosp-android-open-source-project) | [ColorOS (Oppo)](#coloros-oppo) | [Flyme (Meizu)](#flyme-meizu) | [HyperOS (Xiaomi)](#hyperos-xiaomi) | [NothingOS](#nothingos) | [One UI (Samsung)](#one-ui-samsung) | [Onyx](#onyx) | [Oxygen OS (OnePlus)](#oxygen-os-oneplus) | [Pixel](#pixel) | [ZUI](#zui) |
-|  | | | | | | | | |
 
 ### AOSP (Android Open Source Project)
 
@@ -216,6 +216,10 @@ A built-in Android component that lets apps display web pages or web-based conte
 ### Onyx
 
 - **[OnyxTweaks](https://github.com/timschneeb/OnyxTweaks)** - Adds system UI, Android framework and Onyx Launcher tweaks on Onyx Boox e-ink devices running Android 12. `FOSS` `[LSP]`
+
+### OriginOS (vivo)
+
+- **[OriginHooks](https://github.com/Doctor1911/OriginHooks/blob/main/README_EN.md)** - Customizes Atomic Island, status bar, launcher, Game Cube and Chinese ROM behavior on vivo and iQOO OriginOS 5 and 6 (Android 15 and 16). `FOSS` `[LSP]`
 
 ### Oxygen OS (OnePlus)
 
