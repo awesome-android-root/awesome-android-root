@@ -209,9 +209,12 @@ cached, a non-`--report-only` run exits nonzero, and the weekly issue
 lists them as findings instead of closing clean, so an incomplete
 metadata audit never looks like a verified one.
 
-Modes: a full audit by default (the weekly `external-links.yml` workflow,
-which opens/updates a single tracking issue and closes it once every list is
-empty), and `--changed=<base>` for pull requests, which diffs the scoped
+Modes: a full audit by default (the weekly `external-links.yml` workflow
+audits entry links only, `--scope=entries` over `docs/apps-and-modules/*.md`,
+and opens/updates a single tracking issue that it closes only once every
+list is empty and GitHub metadata was fully checked; non-entry docs links
+are still verified by the changed-only PR check when a PR edits them, and
+manually with `--scope=docs`), and `--changed=<base>` for pull requests, which diffs the scoped
 `docs/` paths against the base SHA and checks only URLs added or changed in
 the PR. `--scope=entries|docs|all` (default `all`) selects the URL sets.
 Useful flags: `--json-out=<path>` writes the machine-readable report
@@ -223,6 +226,7 @@ Useful flags: `--json-out=<path>` writes the machine-readable report
 
 ```bash
 bun run check:external                              # every external URL (slow, networked)
+bun run check:external -- --scope=docs              # non-entry docs URLs only
 bun run check:external -- --scope=entries           # entry URLs only
 bun run check:external -- --changed=<base-sha>      # only URLs this PR adds/changes
 ```
@@ -237,7 +241,7 @@ when you want the install to fail instead of changing it.
 bun run typecheck       # native Bun checks, separate runtime environments (run in parallel)
 bun run test            # unit tests in tests/unit (entries, icons, links, LLM outputs, Markdown, MCP, middleware, search, SEO)
 bun run lint            # internal links and entry lint (blocking on errors)
-bun run check:external  # external URLs over the network (changed-only in PR CI, full weekly)
+bun run check:external  # external URLs over the network (changed-only in PR CI, weekly entries audit)
 bun run docs:build      # generate counts, render VitePress, then index Pagefind
 bun run test:llms       # llms.txt, llms-full.txt and Markdown copies in the build (no browser)
 bun run test:browser    # search, filter and WebMCP smoke tests; uses installed Google Chrome
