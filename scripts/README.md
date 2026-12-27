@@ -37,11 +37,7 @@ site deployment therefore includes the current index at
 [`https://awesome-android-root.xyz/app-index.json`](https://awesome-android-root.xyz/app-index.json).
 The JSON object contains only an `entries` array. Each record has the entry
 name (`n`), primary URL (`u`), all unique URLs on the line (`a`, primary first)
-and category page slug (`p`), plus the description without badges (`d`), human
-framework labels (`t`: Magisk/KernelSU/APatch/LSPosed, empty for root apps),
-the license badge (`l`, or `null`), the recommended star (`s`) and the last
-heading the entry belongs to (`sec`). The short fields are unchanged, so
-older consumers keep working.
+and category page slug (`p`).
 
 The same run regenerates the count page and JSON consumed by shields.io
 badges: `docs/count.md` (published at `/count`) and `docs/public/count.json`

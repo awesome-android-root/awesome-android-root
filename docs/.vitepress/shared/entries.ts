@@ -80,22 +80,7 @@ export interface ParsedFile {
 }
 
 export interface EntryIndex {
-  entries: {
-    n: string
-    u: string
-    a: string[]
-    p: string
-    /** Factual description without the trailing badge run. */
-    d: string
-    /** Human-readable framework labels (Magisk, KernelSU, APatch, LSPosed); empty for root apps. */
-    t: string[]
-    /** License badge (`FOSS` or `Proprietary`), or null when neither badge is present. */
-    l: License | null
-    /** Community-recommended (starred) entries. */
-    s: boolean
-    /** Last h2/h3/h4 heading the entry belongs to. */
-    sec: string
-  }[]
+  entries: { n: string; u: string; a: string[]; p: string }[]
 }
 
 /**

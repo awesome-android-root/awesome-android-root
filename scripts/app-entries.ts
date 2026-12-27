@@ -16,11 +16,6 @@
  *   u  primary link of the entry
  *   a  all unique links on the line (primary link first)
  *   p  category page, without the .md extension
- *   d  description, without the trailing badge run
- *   t  framework labels (Magisk/KernelSU/APatch/LSPosed); empty for root apps
- *   l  license badge (`FOSS`/`Proprietary`), or null when neither is present
- *   s  recommended (starred) entries
- *   sec  last h2/h3/h4 heading the entry belongs to
  *
  * It also regenerates the count page and JSON consumed by shields.io badges:
  * docs/count.md and docs/public/count.json.
@@ -37,7 +32,6 @@
  * the entries once: here.
  */
 import {
-  FRAMEWORK_LABELS,
   describeEntry,
   isFrameworkTag,
   isLicense,
@@ -260,21 +254,6 @@ interface Collection {
   counts: Counts
 }
 
-/** One published app-index record: the original short fields plus description, frameworks, license, star and section. */
-export function entryIndexRecord(record: Entry, page: string): EntryIndex['entries'][number] {
-  return {
-    n: record.name,
-    u: record.url,
-    a: [...new Set(record.links)],
-    p: page,
-    d: record.description,
-    t: record.tags.filter(isFrameworkTag).map((tag) => FRAMEWORK_LABELS[tag]),
-    l: record.tags.find(isLicense) ?? null,
-    s: record.starred,
-    sec: record.indexSection
-  }
-}
-
 /** The app index and the summary counts, collected in one pass over all entries. */
 function collect(files: readonly ParsedFile[]): Collection {
   const entries: EntryIndex['entries'] = []
@@ -283,7 +262,12 @@ function collect(files: readonly ParsedFile[]): Collection {
   for (const { page, records } of files) {
     for (const record of records) {
       if (record.kind === 'malformed') continue
-      entries.push(entryIndexRecord(record, page))
+      entries.push({
+        n: record.name,
+        u: record.url,
+        a: [...new Set(record.links)],
+        p: page
+      })
       pages[page] = (pages[page] ?? 0) + 1
       if (page === 'index') continue
       const frameworks = record.tags.filter(isFrameworkTag)
