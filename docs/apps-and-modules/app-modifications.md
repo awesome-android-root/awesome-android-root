@@ -200,6 +200,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 ### X/Twitter
 
 - **[⭐ Piko Patches](https://github.com/crimera/piko)** - Hides promoted posts, accounts, trends and suggestions in X using Morphe patches. `FOSS`
+- **[Lull](https://github.com/Mangi-11/Lull)** - Filters ads and cleans up the interface of X, and adds translation, share cards and video downloads. `Proprietary` `[LSP]`
 - **[Re:X](https://github.com/Xposed-Modules-Repo/one.dot.rex)** - Customizes the X interface, colors and navigation and adds media downloads. `Proprietary` `[LSP]`
 - **[Twitter Hide Ads](https://github.com/MrxSiN/TwitterHideAds)** - Stops promoted posts in the X Android app before they are drawn, re-resolving obfuscated targets per app version. `FOSS` `[LSP]`
 - **[X DM Translate](https://github.com/LECYWZA/x-dm-translate)** - Auto-translates incoming X direct messages and lets you preview and send translated replies. `FOSS` `[LSP]`

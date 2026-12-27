@@ -100,6 +100,7 @@ Browse tools for CPU and GPU tuning, kernels, memory, battery, charging and proc
 
 ## Task & Process Management
 
+- **[Android htop](https://github.com/AndrewChqng/android-htop-gui)** - Runs htop or top in a terminal view through root, Shizuku or an unprivileged shell. `FOSS`
 - **[Appzuku](https://github.com/northmendo/Appzuku)** - Stops background apps using root or Shizuku permissions. `FOSS`
 - **[ColorOSBgManager](https://github.com/Xposed-Modules-Repo/io.github.yukino1111.colorosbgmanager)** - Controls per-app background freezing, autostart and power policies on ColorOS 16. `Proprietary` `[LSP]`
 - **[Greenify4Magisk/KSU Reborn](https://github.com/Drsexo/Greenify4Magisk-KSU-Reborn)** - Installs Greenify as a privileged system app to enable Boost Mode. `FOSS` `[M]` `[K]` `[A]`
