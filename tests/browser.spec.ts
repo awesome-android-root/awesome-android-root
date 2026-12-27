@@ -310,7 +310,8 @@ describe('accessibility', () => {
     const serious: string[] = []
     for (const route of ['', 'apps-and-modules/ad-blocking', 'faqs']) {
       await page.goto(new URL(route, baseURL).href)
-      await page.waitForSelector('main', { visible: true })
+      // The home layout has no <main> landmark; .VPContent wraps every page.
+      await page.waitForSelector('.VPContent', { visible: true })
       await page.addScriptTag({ path: axePath })
       const violations = await page.evaluate(async () => {
         const axe = (window as unknown as {
