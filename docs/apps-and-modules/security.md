@@ -59,6 +59,7 @@ Find Android security tools, including firewalls, access controls and system mon
 - **[Flag Secure Patcher](https://github.com/j-hc/FlagSecurePatcher)** - Patches services jars on-device to disable screenshot restrictions and listeners. `FOSS` `[M]`
 - **[FLAG_SECURE-next](https://github.com/Dev97633/FLAG_SECURE-next)** - Disables FLAG_SECURE globally, allowing secure windows to be screenshotted and recorded. `FOSS` `[LSP]`
 - **[FreeUnlock](https://github.com/TheWhiteDog9487/FreeUnlock)** - Disables Android's 72-hour requirement to unlock with a password. Weakens screen-lock security; state resets on reboot. `FOSS` `[LSP]`
+- **[Honeypot Detector](https://github.com/mingzun09/Honeypot-Detector)** - Detects sandboxed or emulated environments with 52 offline honeypot probes and hardware attestation checks. `FOSS`
 - **[ih8SecureLock](https://github.com/j-hc/ih8SecureLock)** - Prevents apps from blocking or detecting screenshots using Zygisk. `FOSS` `[M]` `[K]`
 - **[Just Trust Me Pro](https://github.com/hang666/JustTrustMePro)** - Disables SSL certificate checking for the purposes of auditing an app with cert pinning. `FOSS` `[LSP]`
 - **[NoShot Zygisk](https://github.com/LyraVoid/NoShot)** - Removes FLAG_SECURE capture restrictions for selected apps using Zygisk. `FOSS` `[M]` `[K]` `[A]`

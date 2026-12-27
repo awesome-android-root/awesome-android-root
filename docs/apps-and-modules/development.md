@@ -130,6 +130,7 @@ Frida allows you to inject your own scripts into black box processes, enabling y
 - **[Boot Nethunter](https://github.com/cipherswami/boot-nethunter)** - Starts an existing Kali NetHunter chroot from Termux. `FOSS`
 - **[Chroot Distro](https://github.com/Magisk-Modules-Alt-Repo/chroot-distro)** - Installs GNU/Linux distributions in a chroot on Android. `FOSS` `[M]` `[A]`
 - **[DebDroid](https://github.com/NICUP14/DebDroid)** - Debian Container Runtime for Android. `FOSS` 
+- **[Droidspaces WebUI](https://github.com/latifangren/droidspaces-webui)** - Container dashboard and management daemon for Droidspaces, with a rootfs store, boot priority order and a terminal that enters containers. `FOSS` `[M]` `[K]` `[A]`
 - **[LinuxOnAndroid](https://github.com/HsOjo/LinuxOnAndroid)** - Runs a Linux rootfs on the host kernel in a private mount namespace with `pivot_root`, fresh `/proc` `/sys` `/dev` and a loop-mounted ext4 image, so mount-aware tools and services such as SSH, Tailscale, Samba and Podman behave correctly. `FOSS` `[M]`
 - **[NetHunter for KernelSU](https://github.com/SherlockChiang/Nethunter_for_KernelSU)** - Packages the Kali NetHunter apps, an arm64 Kali rootfs and helper binaries as a KernelSU module. Xiaomi 15 is the maintained target; other arm64 devices are experimental and need a metamodule for the `system/` files. `FOSS` `[K]`
 - **[Trixie.apk](https://github.com/DesktopECHO/trixie.apk)** - Runs a Debian 13 server or desktop container on rooted Android 5.0+ devices. `FOSS`

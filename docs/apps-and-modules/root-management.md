@@ -164,6 +164,7 @@ Since Google's mid-2025 changes, `DEVICE_INTEGRITY` requires a **locked bootload
 - **[IsolPolicy](https://github.com/MhmRdd/Isolation-Policy)** - Blocks `useAppZygote` service spawns for selected apps in `system_server` to prevent `app_zygote` SELinux probing; archived. `FOSS` `[LSP]`
 - **[KernelNoSu](https://github.com/fatalcoder524/kernelnosu)** - Replaces KernelSU's kprobe-based su compatibility with a stealth su binary. Needs a kernel carrying the KernelNoSU core_hook patch. `FOSS` `[K]`
 - **[Komodo Build Props](https://github.com/Elcapitanoe/Komodo-Build-Prop#komodo-build-props)** - Spoofs your device as a Pixel 9 Pro XL (komodo). `FOSS` `[M]` `[K]` `[A]`
+- **[KSU SELinux Filter](https://github.com/wqhlgr/ksu-selinux-filter)** - Kernel module that compares the live SELinux policy against the factory policy and hides the added types and rules from apps. Android 12-17 GKI. `FOSS` `[K]`
 - **[OhMyKeymint](https://github.com/qwq233/OhMyKeymint)** - Custom keystore implementation for Android Keystore Spoofer. `FOSS` `[M]` `[K]`
 - **[OhMyKeymint-webui-addon](https://github.com/Najip/OhMyKeymint-webui-addon)** - Provides a WebUI to configure OhMyKeymint target apps, trust values, device identity, filters and keyboxes. `FOSS` `[M]` `[K]` `[A]`
 - **[Play Integrity Fix (inject)](https://github.com/KOWX712/PlayIntegrityFix)** - Actively maintained fork using injected GMS/Play Store spoofing with a WebUI. `FOSS` `[M]`
@@ -225,6 +226,7 @@ A feature that lets modules inject code into Android's Zygote process for system
 - **[ReZygisk](https://github.com/PerformanC/ReZygisk)** - Provides a standalone Zygisk implementation with custom linkers and a status WebUI. `FOSS` `[M]` `[K]` `[A]`
 - **[VexZygisk](https://github.com/LxyaoX/VexZygisk/)** - Standalone Zygisk implementation for KernelSU, APatch and Magisk. `FOSS` `[M]` `[K]` `[A]`
 - **[YukiZygisk](https://github.com/Rouyashiki/YukiZygisk)** - Runs Zygisk and ZN native modules using a kernel-based implementation with a status and settings WebUI. KernelSU, YukiSU and APatch only; Magisk is not supported. `FOSS` `[K]` `[A]`
+- **[ZLoader-Vega](https://github.com/wangxin3531/ZLoader-Vega)** - eBPF Zygote injection framework that loads native modules and standard Zygisk modules, with a Zygisk Next native API compatibility layer. Source-available under a modified MIT license. `Proprietary` `[M]` `[K]` `[A]`
 - **[ZNNext](https://github.com/VeryBaaad/ZNNext)** - Loads Zygisk Next API modules on Android 5 and newer through Magisk, KernelSU or APatch. Not a Zygisk implementation itself. `FOSS` `[M]` `[K]` `[A]`
 
 <details><summary><strong>Comparison table</strong></summary><br>
