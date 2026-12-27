@@ -316,14 +316,14 @@ describe('accessibility', () => {
       const violations = await page.evaluate(async () => {
         const axe = (window as unknown as {
           axe: {
-            run: (context: undefined, options: { resultTypes: string[]; rules: Record<string, { enabled: boolean }> }) => Promise<{
+            run: (context: Document, options: { resultTypes: string[]; rules: Record<string, { enabled: boolean }> }) => Promise<{
               violations: { id: string; impact?: string | null; nodes: unknown[] }[]
             }>
           }
         }).axe
         // color-contrast is serious-only here (not gated) and by far the
         // slowest rule on entry-dense pages; skip it rather than time out.
-        const result = await axe.run(undefined, { resultTypes: ['violations'], rules: { 'color-contrast': { enabled: false } } })
+        const result = await axe.run(document, { resultTypes: ['violations'], rules: { 'color-contrast': { enabled: false } } })
         return result.violations.map((violation) => ({
           id: violation.id,
           impact: violation.impact ?? 'unknown',
