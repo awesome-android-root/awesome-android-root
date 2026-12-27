@@ -36,6 +36,7 @@
     "test:search": "bun test tests/browser.spec.ts -t '^search '",
     "test:filter": "bun test tests/browser.spec.ts -t '^directory filters '",
     "test:webmcp": "bun test tests/browser.spec.ts -t '^WebMCP '",
+    "test:a11y": "bun test tests/browser.spec.ts -t '^accessibility '",
     "test:llms": "bun test tests/llms.spec.ts",
     "lint": "bun run check:links && bun run lint:entries",
     "lint:entries": "bun scripts/app-entries.ts --check"
@@ -70,6 +71,7 @@
     "@types/bun": "^1.5.0",
     "@types/markdown-it": "^14.2.0",
     "@vite-pwa/vitepress": "^2.0.7",
+    "axe-core": "^4.14.1",
     "magicast": "^0.6.0",
     "pagefind": "^1.6.0",
     "puppeteer-core": "^26.3.0",

@@ -362,7 +362,10 @@ or changes run concurrently; then the production build (whose `index:build`
 step lints the entries and caches the parsed records for Pagefind, so there
 is no separate lint parse); then the LLM and browser suites in parallel; and
 only then deployment, so every check gates it and the job still deploys its
-own validated workspace directly, with no artifact upload/download.
+own validated workspace directly, without an artifact download; pull
+requests additionally upload the built site as a preview artifact, which
+is the only preview fork pull requests get (Cloudflare deploys need
+repository secrets GitHub withholds from forks).
 Splitting this into dependent `quality` and `build` jobs was measured slower
 end-to-end (a 50s single-job run became a 57s two-job span: dependent jobs
 serialize checkout/setup/provisioning instead of overlapping), so the
@@ -523,7 +526,7 @@ download a browser.
   search/fragment completion and cancellation, single-flight loader imports
   and initialization retries, and late-import Retry isolation with
   active-instance destruction. Run `bun test tests/unit/search.test.ts`.
-- `tests/browser.spec.ts`: **five** production-output smoke tests sharing a
+- `tests/browser.spec.ts`: **six** production-output smoke tests sharing a
   single preview server and Chrome instance: three search tests (strict lazy
   loading, engine initialization on open from the configured base, Pagefind/WASM
   results, highlights, keyboard selection, IME Enter safety, entry navigation,
@@ -531,8 +534,11 @@ download a browser.
   mobile viewport layout, duplicate-import protection, and in-place Retry
   recovery), one directory-filter test (framework/license/query filtering, URL
   state sync, section hiding and category navigation), and one WebMCP test
-  (tool registration, live callbacks and router navigation). Run
-  `bun run test:browser` (or `test:search`, `test:filter`, `test:webmcp`).
+  (tool registration, live callbacks and router navigation), and one
+  accessibility test (axe-core over the home page, a category page and
+  FAQs: no critical violations gate, serious ones are printed for
+  follow-up). Run `bun run test:browser` (or `test:search`, `test:filter`,
+  `test:webmcp`, `test:a11y`).
 
 Removed the broad third-party relevance matrix, generic theme-controls journey,
 mobile duplicate of entry navigation and fragment retry duplicate. The owned

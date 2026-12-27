@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, setDefaultTimeout, test } from 'bun:test'
+import { join } from 'node:path'
 import { launch } from 'puppeteer-core'
 import type { Browser, HTTPRequest, Page } from 'puppeteer-core'
 import type { ModelTool } from '../docs/.vitepress/theme/utils/mcp.ts'
@@ -296,5 +297,43 @@ describe('WebMCP', () => {
       root.__vue_app__?.unmount()
       return window.mcpTest.signals.length === 4 && window.mcpTest.signals.every((signal) => signal.aborted)
     })).toBe(true)
+  })
+})
+
+describe('accessibility', () => {
+  test('axe reports no critical violations on representative pages', async () => {
+    const axePath = join(import.meta.dir, '..', 'node_modules', 'axe-core', 'axe.min.js')
+    const critical: string[] = []
+    const serious: string[] = []
+    for (const route of ['', 'apps-and-modules/system', 'faqs']) {
+      await page.goto(new URL(route, baseURL).href)
+      await page.waitForSelector('main', { visible: true })
+      await page.addScriptTag({ path: axePath })
+      const violations = await page.evaluate(async () => {
+        const axe = (window as unknown as {
+          axe: {
+            run: (context: undefined, options: { resultTypes: string[] }) => Promise<{
+              violations: { id: string; impact?: string | null; nodes: unknown[] }[]
+            }>
+          }
+        }).axe
+        const result = await axe.run(undefined, { resultTypes: ['violations'] })
+        return result.violations.map((violation) => ({
+          id: violation.id,
+          impact: violation.impact ?? 'unknown',
+          nodes: violation.nodes.length
+        }))
+      })
+      for (const violation of violations) {
+        const line = `${route || '/'}: ${violation.id} (${violation.impact}, ${violation.nodes} node${violation.nodes === 1 ? '' : 's'})`
+        if (violation.impact === 'critical') critical.push(line)
+        else if (violation.impact === 'serious') serious.push(line)
+      }
+    }
+    // Serious violations (mostly contrast in the upstream theme) are printed
+    // so they stay visible, but only critical ones gate for now; tighten this
+    // once the serious list is empty.
+    if (serious.length > 0) console.warn(`axe serious violations:\n${serious.join('\n')}`)
+    expect(critical).toEqual([])
   })
 })
