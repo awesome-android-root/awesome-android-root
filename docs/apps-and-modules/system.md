@@ -122,6 +122,7 @@ A built-in Android component that lets apps display web pages or web-based conte
 
 - **[AnyWebView](https://github.com/neoblackxt/AnyWebView)** - Detects every installed WebView and adds it to the Developer options WebView implementation list. `FOSS` `[LSP]` | [🌱](https://apt.izzysoft.de/packages/com.thinkdifferent.anywebview)
 - **[Legacy WebView Magisk](https://github.com/tangshui9527/legacy-webview-magisk)** - Replace the system WebView on legacy Android (5.1 – 7.1) devices with a modern AOSP Chromium build. `FOSS` `[M]`
+- **[Vanadium SystemWebView](https://github.com/hddq/magisk-vanadium-webview)** - Adds GrapheneOS Vanadium WebView and Vanadium Config as a selectable WebView provider alongside the existing system WebView. `FOSS` `[M]` `[K]`
 - **[Vanadium WebView & Browser](https://github.com/NoneBaiano/Vanadium-WebViewBrowser)** - Replaces the system WebView with Vanadium WebView and installs the Vanadium browser. `FOSS` `[M]` `[K]`
 - **[Vanadium WebView Manager](https://github.com/LeanxModulostk/VanadiumWebviewManager)** - Installs and updates GrapheneOS Vanadium WebView, Browser and Config through a root-manager WebUI. `Proprietary` `[M]` `[K]` `[A]`
 
