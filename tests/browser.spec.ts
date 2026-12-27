@@ -334,6 +334,8 @@ describe('accessibility', () => {
     // so they stay visible, but only critical ones gate for now; tighten this
     // once the serious list is empty.
     if (serious.length > 0) console.warn(`axe serious violations:\n${serious.join('\n')}`)
+    for (const line of critical) console.log(`::error::axe critical violation: ${line}`)
+    for (const line of serious) console.log(`::warning::axe serious violation: ${line}`)
     expect(critical).toEqual([])
   })
 })
