@@ -37,7 +37,11 @@ site deployment therefore includes the current index at
 [`https://awesome-android-root.xyz/app-index.json`](https://awesome-android-root.xyz/app-index.json).
 The JSON object contains only an `entries` array. Each record has the entry
 name (`n`), primary URL (`u`), all unique URLs on the line (`a`, primary first)
-and category page slug (`p`).
+and category page slug (`p`), plus the description without badges (`d`), human
+framework labels (`t`: Magisk/KernelSU/APatch/LSPosed, empty for root apps),
+the license badge (`l`, or `null`), the recommended star (`s`) and the last
+heading the entry belongs to (`sec`). The short fields are unchanged, so
+older consumers keep working.
 
 The same run regenerates the count page and JSON consumed by shields.io
 badges: `docs/count.md` (published at `/count`) and `docs/public/count.json`
@@ -174,31 +178,47 @@ bun run check:links
 
 ## check-external-links.ts
 
-Validates the external URLs used by Apps & Modules entries — the link-rot
-check the internal checker deliberately does not do. It collects every unique
-entry URL (primary and store links) with `parseEntries()` from
-`app-entries.ts`, then checks each with bounded concurrency (default 12),
-`HEAD` first with a `GET` fallback for hosts that refuse HEAD, a 15s timeout,
-retries on 429/5xx and network errors, and a 24h-TTL result cache in
-`.cache/external-link-cache.json`. Results are classified `ok`, `broken`
-(definitive 4xx such as 404/410), `blocked` (401/403/429 after retries — the
-host refuses bots, which does not prove the link is dead) or `error`
-(network/timeout/DNS). Broken and errored URLs exit nonzero; blocked ones are
-reported but never fail a run on their own.
+Validates the external URLs used by Apps & Modules entries and the rest of
+the documentation — the link-rot check the internal checker deliberately
+does not do. It collects every unique entry URL (primary and store links)
+with `parseEntries()` from `app-entries.ts` and every other `docs/` URL
+(guides, resources, FAQs, troubleshooting, ...) with `collectDocUrls()`
+(frontmatter and code are skipped), then checks each with bounded
+concurrency (default 12), `HEAD` first with a `GET` fallback for hosts that
+refuse HEAD, a 15s timeout, retries on 429/5xx and network errors, and a
+24h-TTL result cache in `.cache/external-link-cache.json`. Results are
+classified `ok`, `broken` (definitive 4xx such as 404/410), `blocked`
+(401/403/429 after retries — the host refuses bots, which does not prove the
+link is dead) or `error` (network/timeout/DNS). Broken and errored URLs exit
+nonzero; blocked ones are reported but never fail a run on their own. Every
+result carries its `file:line` locations.
+
+GitHub repository links are batch-checked through the GraphQL API in the
+same run (with `GITHUB_TOKEN`/`GH_TOKEN`). That reports what a 200 response
+cannot: the current `owner/name` when a repository was renamed or
+transferred (`renamed`, with a `canonicalUrl`), repositories archived
+upstream (`archived`), and repositories with no push for over 18 months
+(`stale`, the contributing guide's maintenance window), plus stargazer
+counts, last-push dates and latest release tags on each GitHub result. All
+three lists have working links with upkeep needed; the weekly workflow
+reports them and a `--changed` run fails on them, so new links use
+canonical, maintained upstreams.
 
 Modes: a full audit by default (the weekly `external-links.yml` workflow,
-which opens/updates a single tracking issue and closes it once clean), and
-`--changed=<base>` for pull requests, which diffs `docs/apps-and-modules/`
-against the base SHA and checks only URLs added or changed in the PR. Useful
-flags: `--json-out=<path>` writes the machine-readable report (scheduled
-audits consume it), `--report-only` exits 0 despite findings, `--no-cache`
-disables the result cache, and `--concurrency`/`--timeout`/`--retries`/
-`--cache-ttl` tune the run.
+which opens/updates a single tracking issue and closes it once every list is
+empty), and `--changed=<base>` for pull requests, which diffs the scoped
+`docs/` paths against the base SHA and checks only URLs added or changed in
+the PR. `--scope=entries|docs|all` (default `all`) selects the URL sets.
+Useful flags: `--json-out=<path>` writes the machine-readable report
+(scheduled audits consume it), `--report-only` exits 0 despite findings,
+`--no-cache` disables the result cache, and
+`--concurrency`/`--timeout`/`--retries`/`--cache-ttl` tune the run.
 
 ### Usage
 
 ```bash
-bun run check:external                              # every entry URL (slow, networked)
+bun run check:external                              # every external URL (slow, networked)
+bun run check:external -- --scope=entries           # entry URLs only
 bun run check:external -- --changed=<base-sha>      # only URLs this PR adds/changes
 ```
 
@@ -212,7 +232,7 @@ when you want the install to fail instead of changing it.
 bun run typecheck       # native Bun checks, separate runtime environments (run in parallel)
 bun run test            # unit tests in tests/unit (entries, icons, links, LLM outputs, Markdown, MCP, middleware, search, SEO)
 bun run lint            # internal links and entry lint (blocking on errors)
-bun run check:external  # external entry URLs over the network (changed-only in PR CI, full weekly)
+bun run check:external  # external URLs over the network (changed-only in PR CI, full weekly)
 bun run docs:build      # generate counts, render VitePress, then index Pagefind
 bun run test:llms       # llms.txt, llms-full.txt and Markdown copies in the build (no browser)
 bun run test:browser    # search, filter and WebMCP smoke tests; uses installed Google Chrome
@@ -337,7 +357,7 @@ or controlled VitePress performance benchmark. Compare with pre-trim run
 
 Current architecture: one `Build documentation` job with parallel steps
 inside it. Internal links, typechecks (all four environments in parallel),
-unit tests and — on pull requests — only the external entry URLs the PR adds
+unit tests and — on pull requests — only the external URLs the PR adds
 or changes run concurrently; then the production build (whose `index:build`
 step lints the entries and caches the parsed records for Pagefind, so there
 is no separate lint parse); then the LLM and browser suites in parallel; and
