@@ -63,7 +63,7 @@ Find Android security tools, including firewalls, access controls and system mon
 - **[ih8SecureLock](https://github.com/j-hc/ih8SecureLock)** - Prevents apps from blocking or detecting screenshots using Zygisk. `FOSS` `[M]` `[K]`
 - **[Just Trust Me Pro](https://github.com/hang666/JustTrustMePro)** - Disables SSL certificate checking for the purposes of auditing an app with cert pinning. `FOSS` `[LSP]`
 - **[NoShot Zygisk](https://github.com/LyraVoid/NoShot)** - Removes FLAG_SECURE capture restrictions for selected apps using Zygisk. `FOSS` `[M]` `[K]` `[A]`
-- **[OneShot Extended](https://github.com/chickendrop89/OneShot-Extended)** - Performs various WPS attacks without the requirement of monitor mode. `FOSS`
+- **[OneShot Extended](https://github.com/chkndrp/OneShot-Extended)** - Performs various WPS attacks without the requirement of monitor mode. `FOSS`
 - **[PinGuard](https://github.com/khiqwq/PinGuard/blob/main/README_EN.md)** - Requires a fingerprint or password to unpin screen-pinned apps. `FOSS` `[LSP]`
 - **[RKNHardering](https://github.com/xtclovver/RKNHardering)** - Detects VPN and proxy use on the device. `FOSS` | [🌱](https://f-droid.org/packages/com.notcvnt.rknhardering/)
 - **[SafetyCore Placeholder](https://github.com/daboynb/Safetycore-placeholder)** - Placeholder APK that keeps Google SafetyCore from being installed or updated again, thanks to a signature mismatch. `FOSS`

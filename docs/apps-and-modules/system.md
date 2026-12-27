@@ -49,7 +49,7 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 - **[Play Version Spoofer](https://github.com/byemaxx/PlayVersionSpoofer)** - Prevents the Google Play Store from automatically updating itself. `FOSS` `[LSP]`
 - **[pm-install-from-anywhere](https://github.com/1ndevelopment/pm-install-from-anywhere)** - Lets the pm CLI install APKs from any filesystem path by relaxing SELinux rules. Tested on Android 14. `FOSS` `[M]` `[K]`
 - **[Tern](https://gitlab.com/Munzzyy/tern)** - Installs app updates from developer release pages after signature and checksum verification, optionally through Shizuku or root. `FOSS` | [🌱](https://f-droid.org/packages/io.github.munzzyy.tern/)
-- **[Thor](https://github.com/trinadhthatakula/Thor)** - Android App Manager and App Installer utility. `FOSS` | [🌱](https://apt.izzysoft.de/fdroid/index/apk/com.valhalla.thor) | [▶️](https://play.google.com/store/apps/details?id=com.valhalla.thor)
+- **[Thor](https://apt.izzysoft.de/fdroid/index/apk/com.valhalla.thor)** - Android App Manager and App Installer utility. `FOSS` | [▶️](https://play.google.com/store/apps/details?id=com.valhalla.thor)
 - **[Universal Installer](https://github.com/pass-with-high-score/universal-installer)** - Installs and manages APK packages, including split APKs. `FOSS`
 - **[Update Locker](https://github.com/Xposed-Modules-Repo/ru.mike.updatelocker/)** - Block updates (and auto-updates) selected apps via popular markets including Google Play Market, Huawei AppGallery and Samsung Galaxy Store. `Proprietary`
 - **[Updates Manager Extended](https://github.com/Senliast/xposed-modules/tree/main/Updates_Manager_Extended)** - Allows to block app updates (including automatic updates) for specific apps, no matter from which app store they were installed. `FOSS` `[LSP]`
@@ -131,13 +131,12 @@ A built-in Android component that lets apps display web pages or web-based conte
 |  | | | | | | | | | | |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | [AOSP (Android Open Source Project)](#aosp-android-open-source-project) | [ColorOS (Oppo)](#coloros-oppo) | [Flyme (Meizu)](#flyme-meizu) | [HyperOS (Xiaomi)](#hyperos-xiaomi) | [NothingOS](#nothingos) | [One UI (Samsung)](#one-ui-samsung) | [Onyx](#onyx) | [OriginOS (vivo)](#originos-vivo) | [Oxygen OS (OnePlus)](#oxygen-os-oneplus) | [Pixel](#pixel) | [ZUI](#zui) |
-|  | | | | | | | | | |
 
 ### AOSP (Android Open Source Project)
 
-- **[⭐ PixelXpert](https://github.com/siavash79/PixelXpert)** - Customizes system UI and framework settings on stock Google Pixel firmware; the project is archived. `FOSS` `[M]` `[LSP]`
 - **[PIXELIFY NEXT](https://github.com/BasGame1/Pixelify-Next)** - Enables the Pixel UI and some Pixel-exclusive features. `FOSS` `[M]`
 - **[PixelUpdater](https://github.com/PixelUpdater/PixelUpdater)** - Installs Google Pixel A/B OTA updates and patches Magisk afterward; incremental updates are not supported. `FOSS` `[M]`
+- **[PixelXpert](https://github.com/siavash79/PixelXpert)** - Customizes system UI and framework settings on stock Google Pixel firmware; the project is archived. `FOSS` `[M]` `[LSP]`
 - **[PixelXpert-Next](https://github.com/anirudhgupta109/PixelXpert-Next)** - Continues PixelXpert customizations for Google Pixel stock firmware on Android 17+; uses both Xposed and Magisk. `FOSS` `[M]` `[LSP]`
 - **[SystemUI Tuner](https://github.com/zacharee/Tweaker?tab=readme-ov-file)** - Views and modifies hidden Android settings. `FOSS`
 
@@ -152,7 +151,7 @@ A built-in Android component that lets apps display web pages or web-based conte
 - **[NeXtep](https://github.com/lujinxin/NeXtep)** - Adds a Smartisan OneStep-style side workspace to ColorOS 16/17 with a main window and three live task slots. `FOSS` `[LSP]`
 - **[OneShade](https://github.com/FFDVDGD/OneShade)** - Shows notifications and Control Center side by side in landscape on ColorOS 15+. `FOSS` `[LSP]`
 - **[OPCameraPro](https://github.com/Xposed-Modules-Repo/com.tlsu.opluscamerapro)** - Adds AI functions and camera and photo tweaks to ColorOS and realme UI. `Proprietary` `[LSP]`
-- **[Oplus Launcher Radius Optimization](https://github.com/Qjj7679/Oplus-Luncher-RadiusOptimization)** - Adjusts the corner radius of recent-task cards in the ColorOS launcher. `FOSS` `[LSP]`
+- **[Oplus Launcher Radius Optimization](https://github.com/Qjj7679/ColorOS_Recent_Task_View_Radius)** - Adjusts the corner radius of recent-task cards in the ColorOS launcher. `FOSS` `[LSP]`
 - **[OShin](https://github.com/suqi8/OShin/blob/master/README_EN.md)** - Customizes the status bar, Control Center, launcher and lock screen on ColorOS 16. `FOSS` `[LSP]`
 
 ### Flyme (Meizu)
@@ -181,14 +180,14 @@ A built-in Android component that lets apps display web pages or web-based conte
 - **[HyperOS 4 SmallWindow Input Filter](https://github.com/zilewang7/HyperOS4SmallWindowInputFilter)** - Restores the two-finger recents-drag small-window gesture on HyperOS 4 by loading an arm64 payload into the native HYOS `com.miui.home` process. Needs Zygisk Next 1.5.0+ and LSPosed 2.1.1+. `FOSS` `[LSP]`
 - **[HyperOS Lab](https://github.com/mchipta/HyperOS-Lab-Android)** - LSPosed module that adds an App Library, dock, Settings layout, Memories widget and charging animation to HyperOS. Android 14+. `Proprietary` `[LSP]`
 - **[HyperOSUnf*cker](https://github.com/Enki013/hyperosunfcker)** - Unlocks hidden system performance, display, memory, battery, and visual settings on Xiaomi/POCO/Redmi devices. `FOSS`
-- **[HyperSelect](https://github.com/Yilink1/HyperSelect)** - Cleans up the HyperOS text selection menu, system share sheet and open-with list by hiding AI entries and reordering or hiding items, with changes applied without a reboot. `FOSS` `[LSP]`
+- **[HyperSelect](https://github.com/Yilink/HyperSelect)** - Cleans up the HyperOS text selection menu, system share sheet and open-with list by hiding AI entries and reordering or hiding items, with changes applied without a reboot. `FOSS` `[LSP]`
 - **[HyperSliderGuard](https://github.com/lmk26/HyperSliderGuard)** - Disables or adjusts long-press expansion of the brightness and volume sliders in HyperOS Control Center. `Proprietary` `[LSP]`
 - **[HyperStar](https://github.com/YunZiA/HyperStar/blob/master/README_EN-US.md)** - Customizes the Xiaomi HyperOS Control Center. `FOSS` `[LSP]`
 - **[HyperTorch](https://github.com/AetherPX/HyperTorch)** - Enables flashlight brightness control in the HyperOS Control Center on older devices. `FOSS` `[LSP]`
 - **[Janus](https://modules.lsposed.org/module/org.pysh.janus/)** - Enhances Xiaomi rear screens with multitasking, app shortcuts, gestures, notification mirroring, and power-saving features. `Proprietary` `[LSP]`
 - **[Madrid2flip](https://github.com/Aragamiz/Madrid2flip)** - Ports Xiaomi 18 rear-screen features to the MIX Flip 2 on HyperOS 4; requires the accompanying system-resource module. `FOSS` `[LSP]`
 - **[MeowPower](https://github.com/Xposed-Modules-Repo/io.github.yuhj319.meowpower)** - Unlocks HyperOS Security Center controls for charging protection, power saving, background cleanup and network limits. `Proprietary` `[LSP]`
-- **[MI Screen HDR Enhanced](https://github.com/TIMENEXSakura/MI-Screen-HDR-Enhanced)** - Keeps the HDR brightness data in Xiaomi screenshots after preview, cropping and framed exports, and flashes the root module its native patch needs. Android 14+ on ARM64. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
+- **[MI Screen HDR Enhanced](https://github.com/TIMENEXSakura/MI-Capture-Plus)** - Keeps the HDR brightness data in Xiaomi screenshots after preview, cropping and framed exports, and flashes the root module its native patch needs. Android 14+ on ARM64. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[Pengeek](https://github.com/monwf/customiuizer)** - Customizes the status bar, notifications, launcher and gestures on HyperOS 4 and Android 17+. `FOSS` `[LSP]`
 - **[XApps](https://github.com/Leekin2/XApps)** - Combines Google, Security and notification tweaks for HyperOS China ROMs in one module and LSPosed app. Android 15 and newer; supersedes XGoogle. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[XGoogle](https://github.com/Leekin2/XGoogle)** - Brings Google Assistant/Gemini power-button trigger, Circle to Search, Hey Google voice activation, Google Lens, Android Auto and GMS restriction removal to Xiaomi HyperOS 4 China ROMs via LSPosed and an optional companion root module. `FOSS` `[K]` `[LSP]`
