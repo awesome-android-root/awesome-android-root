@@ -19,6 +19,7 @@ const base = process.env.SITE_BASE || '/'
 const DOCS = resolve(import.meta.dirname, '../docs')
 const DIST = join(DOCS, '.vitepress/dist')
 const ORIGIN = 'https://awesome-android-root.xyz'
+const baseUrl = new URL(withBase(base, '/'), ORIGIN).toString()
 const read = (file: string) => readFileSync(join(DIST, file), 'utf8')
 const isFile = (file: string) => statSync(file, { throwIfNoEntry: false })?.isFile() === true
 const sitePath = (pathname: string) => decodeURIComponent(base === '/' ? pathname : pathname.slice(base.length - 1))
@@ -41,6 +42,7 @@ describe('llms.txt', () => {
 
   test('has a title, summary and descriptive sections listing every page and the full bundle once', () => {
     expect(text).toStartWith(`# Awesome Android Root\n\n> ${LLMS_DESCRIPTION}\n`)
+    expect(text).toContain(`\n\nBase URL: ${baseUrl}\n\n`)
     expect([...(text.match(/^## .+$/gm) ?? [])]).toEqual([...LLMS_SECTIONS.map((section) => `## ${section.text}`), '## Full Documentation Bundle'])
     const links = [...text.matchAll(/^- \[[^\]]+\]\(([^)\s]+)\)/gm)].map((match) => match[1] ?? '')
     expect(links.toSorted()).toEqual([...markdownUrls, withBase(base, '/llms-full.txt')].toSorted())

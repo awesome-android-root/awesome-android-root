@@ -3,7 +3,7 @@ import type { UserConfig } from 'vitepress'
 import type { Plugin } from 'vite'
 import llmstxt from 'vitepress-plugin-llms'
 import { UNLISTED_PAGES } from '../../../scripts/page-index.ts'
-import { LLMS_DESCRIPTION, llmsDetails, llmsSidebar, llmsTxtTemplate } from './llms.ts'
+import { LLMS_DESCRIPTION, llmsBaseUrl, llmsDetails, llmsSidebar, llmsTxtTemplate } from './llms.ts'
 
 const base = process.env.SITE_BASE || '/'
 
@@ -24,6 +24,8 @@ export const vite: NonNullable<UserConfig['vite']> = {
       // A dedicated list with each page once; the visual sidebars repeat
       // links for navigation and would duplicate llms.txt entries.
       sidebar: llmsSidebar,
+      // sitemap.hostname is only the origin, so include SITE_BASE explicitly.
+      baseUrl: llmsBaseUrl(base),
       customLLMsTxtTemplate: llmsTxtTemplate(base),
       customTemplateVariables: { description: LLMS_DESCRIPTION, details: llmsDetails(base) },
       excludeIndexPage: false,
