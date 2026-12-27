@@ -1,0 +1,69 @@
+name: Documentation Improvement
+description: Suggest improvements to guides or documentation
+title: '[DOCS] '
+labels: [documentation]
+body:
+  - type: input
+    id: affected-page
+    attributes:
+      label: Affected Page/Guide
+      description: Which guide or documentation page needs improvement?
+    validations:
+      required: true
+  - type: input
+    id: section
+    attributes:
+      label: Section
+      description: Specific section if applicable.
+  - type: textarea
+    id: issue-description
+    attributes:
+      label: What's wrong or missing?
+      placeholder: Describe the problem with current documentation.
+    validations:
+      required: true
+  - type: checkboxes
+    id: issue-aspects
+    attributes:
+      label: What needs to be improved?
+      options:
+        - label: Information is outdated
+        - label: Information is incorrect
+        - label: Missing important details
+        - label: Unclear instructions
+        - label: Needs more examples
+        - label: Other (describe below)
+  - type: textarea
+    id: suggested-improvement
+    attributes:
+      label: How should it be improved?
+      description: Describe what should be added, changed, or clarified.
+    validations:
+      required: true
+  - type: textarea
+    id: additional-information
+    attributes:
+      label: Additional Information
+      description: Any sources, examples, or details that would help.
+  - type: input
+    id: device
+    attributes:
+      label: Your Environment (if relevant) — Device
+  - type: input
+    id: android-version
+    attributes:
+      label: Your Environment (if relevant) — Android Version
+  - type: dropdown
+    id: root-method
+    attributes:
+      label: Your Environment (if relevant) — Root Method
+      options:
+        - Magisk
+        - KernelSU
+        - APatch
+        - None / not applicable
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+      description: Screenshots, links to external resources, etc.

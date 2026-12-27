@@ -1,0 +1,30 @@
+name: Label pull requests
+
+# pull_request_target so fork pull requests (whose GITHUB_TOKEN is read-only
+# under pull_request) can be labelled. This workflow must never check out or
+# run code from the PR head: there is deliberately no checkout step, and
+# actions/labeler only reads changed file paths through the API.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: labeler-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  label:
+    name: Apply path labels
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Label by changed paths
+        uses: actions/labeler@v7
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          configuration-path: .github/labeler.yml

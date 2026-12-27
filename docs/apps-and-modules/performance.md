@@ -35,7 +35,7 @@ Browse tools for CPU and GPU tuning, kernels, memory, battery, charging and proc
 - **[ChargingRecord Evolution](https://github.com/f1owkang/CRecordEvolution)** - Writes battery health, capacity, cycle count and live charging data into the root manager's module description, with a WebUI for history and trends. `FOSS` `[M]` `[K]` `[A]`
 - **[Doze Disabler](https://github.com/draumaz/dozedisabler)** - Disables Doze battery optimizations at boot. `FOSS` `[M]`
 - **[Drowser](https://gitlab.com/juanitobananas/drowser)** - Stops selected apps when the screen turns off. `FOSS` | [🌱](https://f-droid.org/app/com.jarsilio.android.drowser)
-- **[EnforceDoze](https://github.com/farfromrefug/EnforceDoze)** - Enables Doze mode immediately after screen-off and disables motion sensing. `FOSS` | [🌱](https://f-droid.org/packages/com.akylas.enforcedoze/)
+- **[EnforceDoze](https://github.com/Akylas/EnforceDoze)** - Enables Doze mode immediately after screen-off and disables motion sensing. `FOSS` | [🌱](https://f-droid.org/packages/com.akylas.enforcedoze/)
 - **[GhostGMS](https://github.com/kaushikieeee/GhostGMS)** - Restricts selected Google Play Services tracking, reporting and background activity. `FOSS` `[M]`
 - **[Hyper Optimize](https://github.com/TatshSiow/HyperOptimize)** - Adjusts HyperOS system and kernel parameters to reduce power consumption. `FOSS` `[M]`
 - **[HyperCool](https://github.com/yudharn/HyperCool)** - Tunes thermal and kernel parameters on Qualcomm and MediaTek phones to lower heat and battery drain, configured through a WebUI and applied on the next boot. Android 11+. `FOSS` `[M]` `[K]`
@@ -60,7 +60,7 @@ Browse tools for CPU and GPU tuning, kernels, memory, battery, charging and proc
 
 - **[EX Kernel Manager](https://play.google.com/store/apps/details?id=flar2.exkernelmanager)** - Root tool for backup and flashing kernels, tweaking color, sound, gestures and other kernel settings. `Proprietary`
 - **[Franco Kernel Manager](https://play.google.com/store/apps/details?id=com.franco.kernel)** - Manages supported kernel settings and device performance. `Proprietary`
-- **[GKI KernelSU SUSFS (Bernstein94)](https://github.com/Bernstein94/AnyKernel3_FinaSu_SUSFS)** - Builds Android GKI kernels with selectable KernelSU variants and SUSFS. `FOSS`
+- **[GKI KernelSU SUSFS (Bernstein94)](https://github.com/Bernstein94/AK3_GKI_KSU_SUSFS)** - Builds Android GKI kernels with selectable KernelSU variants and SUSFS. `FOSS`
 - **[Kernel Enhancer](https://github.com/RAAJK20Pro/KernelEnhancer)** - Adjusts kernel parameters for performance and memory management. `Proprietary` `[M]`
 - **[Kernel Flasher](https://github.com/fatalcoder524/KernelFlasher)** - Flashes AK3 files and backs up and restores kernels. `FOSS`
 - **[KernelSU Tuner](https://github.com/ylh440104/KernelSU-Tuner/blob/main/README.en.md)** - Tunes kernel parameters on rooted Android and keeps track of what it changed. `FOSS` `[M]` `[K]`
@@ -86,8 +86,8 @@ Browse tools for CPU and GPU tuning, kernels, memory, battery, charging and proc
 - **[AZenith](https://github.com/Liliya2727/AZenith)** - Applies selectable performance profiles and tracks game frame times with an in-game overlay. `FOSS` `[M]` `[K]`
 - **[Bye Blur](https://github.com/LeanxModulostk/Bye-Blur)** - Disables the system blur effect to reduce rendering overhead on supported ROMs. `FOSS` `[M]` `[K]` `[A]`
 - **[COPG](https://github.com/AlirezaParsi/COPG)** - Spoofs device properties for selected apps and games, with performance controls and a WebUI. `FOSS` `[M]` `[A]`
-- **[Dynamic System Tweaks Magisk Module](https://github.com/PS2ClassicsVault/Dynamic-System-Tweaks-Magisk-Module)** - Applies system performance tweaks on supported ARM devices running Android 10+. `FOSS` `[M]`
-- **[FDE.AI](https://github.com/feravolt/FDE.AI-docs)** - Systemless optimizer that tunes OS and kernel parameters, with root and Shizuku modes. `Proprietary`
+- **[Dynamic System Tweaks Magisk Module](https://github.com/g7755726/Dynamic-System-Tweaks-Magisk-Module)** - Applies system performance tweaks on supported ARM devices running Android 10+. `FOSS` `[M]`
+- **[FDE.AI](https://github.com/fitsuli/FDE.AI-docs)** - Systemless optimizer that tunes OS and kernel parameters, with root and Shizuku modes. `Proprietary`
 - **[Hydrostellaire](https://github.com/AestasBritannia/Hydro-Br-leur)** - Magisk module with performance, renderer, speaker and game optimizations for OnePlus, Realme and Oppo devices. `FOSS` `[M]`
 - **[IA Optimizer](https://github.com/TeyZen18/IA_Optimizer)** - Adaptive performance and battery optimizer with a std-only Rust daemon and a Kotlin companion app. Eco/Balanced/Performance profiles, live telemetry, an in-game panel and charging controls; kernel writes are verified by read-back with automatic rollback. `FOSS` `[M]` `[K]` `[A]`
 - **[MaxManager](https://github.com/nader295/MaxManager)** - Monitors and adjusts CPU, GPU, RAM, zRAM and thermal settings. `Proprietary` `[M]` `[K]`

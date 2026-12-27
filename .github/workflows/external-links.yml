@@ -1,9 +1,14 @@
 name: External link audit
 
-# Weekly full audit of every entry URL (scripts/check-external-links.ts).
-# Pull requests only check URLs they add/change (ci.yml), so this catches
-# link rot in long-standing entries. Findings become a single tracking
-# issue instead of failing any deployment.
+# Weekly audit of the entry links in docs/apps-and-modules/*.md
+# (scripts/check-external-links.ts --scope=entries). Pull requests check
+# every URL they add/change across docs/ (ci.yml), so guides/resources/
+# FAQs are verified when edited; this catches link rot in long-standing
+# entries, plus GitHub repositories that were renamed, archived or have
+# gone stale. Findings become a single tracking issue instead of failing
+# any deployment. A GitHub API outage cannot produce a clean bill of
+# health either: repositories whose metadata lookup failed are findings
+# too, and keep the tracking issue open.
 on:
   schedule:
     - cron: "0 7 * * 1" # Mondays 07:00 UTC
@@ -19,7 +24,7 @@ concurrency:
 
 jobs:
   audit:
-    name: Audit all entry URLs
+    name: Audit all entry links
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -33,19 +38,33 @@ jobs:
           persist-credentials: false
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: .bun-version
+          no-cache: true
 
       # The checker imports only local modules and Bun/Node builtins, so this
       # job skips `bun install` and runs the script directly.
       # --report-only: broken URLs are written to the JSON report and become
       # an issue below; they must not fail a deploy-shaped job. Blocked
-      # (401/403/429) responses are reported separately as inconclusive.
-      - name: Audit every external entry link
+      # (401/403/429) responses are reported separately as inconclusive, as
+      # are working-but-moved/archived/stale GitHub repositories and any
+      # repository whose metadata lookup failed. --scope=entries keeps the
+      # weekly run to docs/apps-and-modules/*.md; non-entry docs links are
+      # covered by the changed-only PR check and manual --scope=docs runs.
+      - name: Audit every entry link
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bun scripts/check-external-links.ts --report-only --json-out=external-link-report.json
+        run: bun scripts/check-external-links.ts --report-only --scope=entries --json-out=external-link-report.json
+
+      - name: Upload the link audit report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: external-link-report
+          path: external-link-report.json
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: Open or update the broken-links tracking issue
         uses: actions/github-script@v9
@@ -54,12 +73,26 @@ jobs:
             const fs = require('fs')
             const marker = '<!-- external-links-audit -->'
             const apiHeaders = { 'X-GitHub-Api-Version': '2026-03-10' }
-            const title = 'Broken external entry links'
+            const title = 'External link audit findings'
             const report = JSON.parse(fs.readFileSync('external-link-report.json', 'utf8'))
             const failures = [
               ...report.broken.map((entry) => ({ ...entry, kind: 'broken' })),
               ...report.errors.map((entry) => ({ ...entry, kind: 'error' }))
             ]
+            const renamed = report.renamed ?? []
+            const archived = report.archived ?? []
+            const stale = report.stale ?? []
+            const metadataUnknown = report.githubMetadataUnknown ?? []
+            const metadata = report.githubMetadata ?? {
+              repositories: 0,
+              unknownRepositories: metadataUnknown.length,
+              complete: metadataUnknown.length === 0
+            }
+            const incomplete = metadata.complete === false || metadata.unknownRepositories > 0
+            // An incomplete metadata audit is a finding in itself: never
+            // close the tracking issue (or skip opening one) on its say-so.
+            const findings = failures.length + renamed.length + archived.length + stale.length +
+              (incomplete ? Math.max(metadataUnknown.length, 1) : 0)
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
 
             const issues = await github.paginate(github.rest.issues.listForRepo, {
@@ -71,13 +104,13 @@ jobs:
             })
             const previous = issues.find((issue) => issue.body?.includes(marker))
 
-            if (failures.length === 0) {
+            if (findings === 0) {
               if (previous) {
                 await github.rest.issues.createComment({
                   owner: context.repo.owner,
                   repo: context.repo.repo,
                   issue_number: previous.number,
-                  body: `All entry URLs passed in the [latest audit](${runUrl}); closing this tracking issue.`,
+                  body: `All entry URLs passed in the [latest audit](${runUrl}) and every GitHub metadata lookup succeeded; closing this tracking issue.`,
                   headers: apiHeaders
                 })
                 await github.rest.issues.update({
@@ -89,7 +122,7 @@ jobs:
                   headers: apiHeaders
                 })
               }
-              await core.summary.addRaw(`No broken external entry links found (${report.total} checked).`).write()
+              await core.summary.addRaw(`No external link findings (${report.total} checked).`).write()
               return
             }
 
@@ -99,8 +132,11 @@ jobs:
               marker,
               '## External link audit',
               '',
-              `Checked at ${report.checkedAt} in [this run](${runUrl}). Fix or remove broken links; this issue ` +
-                'is closed automatically by the next clean audit.',
+              `Checked at ${report.checkedAt} in [this run](${runUrl}) over the entry links in ` +
+                '`docs/apps-and-modules/*.md`. Fix or remove broken links, update renamed ' +
+                'repositories to their canonical URL, and review archived or stale upstreams; this issue ' +
+                'is closed automatically by the next clean audit. Repositories whose GitHub metadata ' +
+                'could not be checked are listed separately and are not covered by the clean counts.',
               '',
               '| Metric | Count |',
               '| :--- | ---: |',
@@ -109,6 +145,10 @@ jobs:
               `| Broken | ${report.broken.length} |`,
               `| Errors | ${report.errors.length} |`,
               `| Blocked (inconclusive) | ${report.blocked.length} |`,
+              `| Renamed or transferred | ${renamed.length} |`,
+              `| Archived upstream | ${archived.length} |`,
+              `| Stale (no push in 18+ months) | ${stale.length} |`,
+              `| GitHub metadata unavailable | ${metadata.unknownRepositories} of ${metadata.repositories} repositories |`,
               '',
               `### Broken and unreachable links (${failures.length})`,
               '',
@@ -120,6 +160,55 @@ jobs:
                 `| ${failure.kind === 'broken' ? 'Broken' : 'Error'} | ${autolink(failure.url)} | ` +
                 `${failure.status ?? 'n/a'} | ${cell(failure.message)} | ${cell(failure.locations || 'see report')} |`
               )
+            }
+            if (renamed.length > 0) {
+              lines.push(
+                '',
+                `### Renamed or transferred repositories (${renamed.length})`,
+                '',
+                'These links still work through a redirect; update them to the canonical URL.',
+                '',
+                '| URL | Canonical URL | Locations |',
+                '| :--- | :--- | :--- |'
+              )
+              for (const entry of renamed) {
+                lines.push(
+                  `| ${autolink(entry.url)} | ${autolink(entry.canonicalUrl ?? '')} | ${cell(entry.locations || 'see report')} |`
+                )
+              }
+            }
+            const healthSection = (heading, entries) => {
+              if (entries.length === 0) return
+              lines.push('', '<details>', `<summary>${heading} (${entries.length})</summary>`, '',
+                '| URL | Last push | Locations |', '| :--- | :--- | :--- |')
+              for (const entry of entries) {
+                lines.push(
+                  `| ${autolink(entry.url)} | ${cell(entry.pushedAt ?? 'n/a')} | ${cell(entry.locations || 'see report')} |`
+                )
+              }
+              lines.push('', '</details>')
+            }
+            healthSection('Archived upstream repositories', archived)
+            healthSection('Stale repositories (no push in 18+ months)', stale)
+            if (incomplete) {
+              lines.push(
+                '',
+                `### GitHub metadata not checked (${metadata.unknownRepositories} of ${metadata.repositories} repositories)`,
+                '',
+                'The GitHub API metadata lookup failed for these repositories, so renamed/archived/stale ' +
+                  'detection did not run for them. Their links answered normally, which says nothing about ' +
+                  'renames or archiving upstream; the next audit re-checks them.'
+              )
+              if (metadataUnknown.length === 0) {
+                lines.push('', '_No working links were affected; the failed lookups belong to links already listed above._')
+              } else {
+                lines.push('', '| URL | Details | Locations |', '| :--- | :--- | :--- |')
+                for (const entry of metadataUnknown) {
+                  lines.push(
+                    `| ${autolink(entry.url)} | ${cell(entry.githubMetadataMessage ?? 'GitHub API lookup failed')} | ${cell(entry.locations || 'see report')} |`
+                  )
+                }
+              }
             }
             if (report.blocked.length > 0) {
               lines.push(
@@ -161,4 +250,4 @@ jobs:
                 headers: apiHeaders
               })
             }
-            await core.summary.addRaw(`Opened/updated "${title}": ${failures.length} broken or unreachable entry URL(s).`).write()
+            await core.summary.addRaw(`Opened/updated "${title}": ${findings} finding(s) (${failures.length} broken/unreachable, ${renamed.length} renamed, ${archived.length} archived, ${stale.length} stale, ${metadata.unknownRepositories} metadata unavailable).`).write()

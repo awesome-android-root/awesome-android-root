@@ -109,7 +109,7 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 - **[Pointer Replacer](https://github.com/thesandipv/pointer_replacer)** - Replaces the touch indicator when Show Touches is enabled in Developer Options. `FOSS` `[LSP]`
 - **[Pseudo DC Dimming](https://github.com/dantmnf/PseudoDCDimming)** - Applies software brightness gain as an alternative low-brightness dimming mode on some OLED displays. `FOSS` `[LSP]`
 - **[PureShot](https://github.com/kazutoiris/PureShot)** - Hides status and navigation bars, popups, picture-in-picture windows and toasts. `FOSS` `[LSP]`
-- **[Rotation Suggestions Closed](https://github.com/Astoritin/RotationSuggestionsClosed)** - Hides the rotation suggestion button when the screen rotates. `FOSS` `[M]` `[A]`
+- **[Rotation Suggestions Closed](https://github.com/Astoritin/RotationSuggestionsToggle)** - Hides the rotation suggestion button when the screen rotates. `FOSS` `[M]` `[A]`
 
 ## Status Bar & Navigation
 
@@ -122,7 +122,7 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 - **[Lyricon](https://github.com/tomakino/lyricon)** - Displays customizable, time-synced lyrics in the status bar using separate lyric providers. `FOSS` `[LSP]`
 - **[LyricProvider](https://github.com/tomakino/LyricProvider/tree/master)** - Provides lyrics to Lyricon. `FOSS` `[LSP]`
 - **[MyColourfulGesture](https://github.com/Xposed-Modules-Repo/io.github.cq61tech.mycolourfulgesture)** - Restyles the gesture pill with custom colors, gradients, shapes and animations on Pixel, AOSP-based ROMs and One UI. `FOSS` `[LSP]`
-- **[NavTweaks](https://github.com/Magisk-Modules-Alt-Repo/HideNavBar)** - Fullscreen/Immersive Gesture Tweaks for Android 10-14. `FOSS` `[M]` `[A]`
+- **[NavTweaks](https://github.com/DanGLVK/Hide-Navbar)** - Fullscreen/Immersive Gesture Tweaks for Android 10-14. `FOSS` `[M]` `[A]`
 - **[QS Boundless Tiles](https://github.com/hxreborn/qs-boundless-tiles)** - Keeps third-party Quick Settings tiles responsive on Android 13+. `FOSS` `[LSP]`
 - **[Quick-Tile Settings](https://github.com/RBN-Apps/Quick-Tile-Settings)** - Provides customizable Quick Settings tiles for managing Private DNS and USB Debugging. `FOSS` | [🌱](https://f-droid.org/packages/com.rbn.qtsettings) 
 - **[RamStatusBar](https://github.com/GJR787878/RamStatusBar)** - Shows live RAM usage in the status bar clock and cycles CPU and GPU usage and temperature on tap. `FOSS` `[LSP]`
@@ -139,7 +139,7 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 - **[HyperLight](https://github.com/KiminonawaResa/HyperLight#english)** - Adds highlight blur effects to the HyperOS 3 launcher, notification shade and Control Center. `FOSS` `[LSP]`
 - **[Iconify](https://github.com/Mahmud0808/Iconify)** - Customizes system UI elements on Android 12+ Pixel and AOSP-based ROMs using root. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[LiquidVivo](https://github.com/Sleep-jay/LiquidVivo)** - Adjusts blur, transparency and liquid glass effects across vivo OriginOS System UI. `FOSS` `[LSP]`
-- **[Lite Blur Control Center For HyperOS2](https://github.com/fakerieh/Lite-Blur-Control-Center-For-HyperOS2)** - Adds a lighter blur effect to the HyperOS 2 Control Center. `FOSS` `[M]`
+- **[Lite Blur Control Center For HyperOS2](https://github.com/fakerieh/Lite-Blur-Control-Center-for-HyperOS)** - Adds a lighter blur effect to the HyperOS 2 Control Center. `FOSS` `[M]`
 - **[Monetify](https://github.com/KaeruShi/Monetify)** - Applies dynamic colors and icon packs to supported apps on Android 12+. `FOSS` `[LSP]`
 - **[MonoIcon](https://github.com/Jerrey-liang/MonoIcon)** - Redraws HyperOS app icons as monochrome icons that follow the wallpaper color scheme on Android 15 and newer. `FOSS` `[LSP]`
 - **[OFlow](https://github.com/Kostubet/OFlow)** - Adds frosted and liquid glass to ColorOS launcher icons, folders, widgets and the dock; early development. `FOSS` `[LSP]`

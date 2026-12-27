@@ -32,7 +32,7 @@ Find Android ad blockers, DNS filters and hosts-file tools, including apps and r
 - **[ADBlocker](https://github.com/lihenggui/ADBlocker)** - Blocks ads and trackers in chosen apps using EasyList, uBlock Origin and AdGuard-compatible filter lists. Uses root filtering or a local VPN; an optional LSPosed hook covers certificate-pinned apps. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[AdClose](https://github.com/Xposed-Modules-Repo/com.close.hook.ads/)** - Blocks ads by intercepting ad SDK loading and advertising requests in apps. `Proprietary` `[LSP]`
 - **[AdGuard](https://adguard.com/en/adguard-android/overview.html)** - Blocks ads and trackers on Android. `Proprietary`
-- **[Ads Kill](https://github.com/Shuoh118/Ads-kill)** - Removes splash screens and in-app ads in scoped Android apps by hooking common ad SDKs and ad views. `FOSS` `[LSP]`
+- **[Ads Kill](https://github.com/Shuos118/Ads-Kill)** - Removes splash screens and in-app ads in scoped Android apps by hooking common ad SDKs and ad views. `FOSS` `[LSP]`
 - **[BlockAds](https://github.com/pass-with-high-score/blockads-android)** - System‑wide ad, tracker, & malware filtering, custom blocklists, per‑app controls etc. `FOSS` | [🌱](https://f-droid.org/packages/app.pwhs.blockads)
 - **[BlockAds Module](https://github.com/pantsufan/BlockAds)** - Blocks ads in Android apps using hosts files. `FOSS` `[M]`
 - **[Blokada](https://blokada.org/)** - Blocks ads using a local VPN. `Proprietary`

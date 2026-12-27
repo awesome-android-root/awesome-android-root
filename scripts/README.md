@@ -174,31 +174,60 @@ bun run check:links
 
 ## check-external-links.ts
 
-Validates the external URLs used by Apps & Modules entries — the link-rot
-check the internal checker deliberately does not do. It collects every unique
-entry URL (primary and store links) with `parseEntries()` from
-`app-entries.ts`, then checks each with bounded concurrency (default 12),
-`HEAD` first with a `GET` fallback for hosts that refuse HEAD, a 15s timeout,
-retries on 429/5xx and network errors, and a 24h-TTL result cache in
-`.cache/external-link-cache.json`. Results are classified `ok`, `broken`
-(definitive 4xx such as 404/410), `blocked` (401/403/429 after retries — the
-host refuses bots, which does not prove the link is dead) or `error`
-(network/timeout/DNS). Broken and errored URLs exit nonzero; blocked ones are
-reported but never fail a run on their own.
+Validates the external URLs used by Apps & Modules entries and the rest of
+the documentation — the link-rot check the internal checker deliberately
+does not do. It collects every unique entry URL (primary and store links)
+with `parseEntries()` from `app-entries.ts` and every other `docs/` URL
+(guides, resources, FAQs, troubleshooting, ...) with `collectDocUrls()`
+(frontmatter and code are skipped), then checks each with bounded
+concurrency (default 12), `HEAD` first with a `GET` fallback for hosts that
+refuse HEAD, a 15s timeout, retries on 429/5xx and network errors, and a
+24h-TTL result cache in `.cache/external-link-cache.json`. Results are
+classified `ok`, `broken` (definitive 4xx such as 404/410), `blocked`
+(401/403/429 after retries — the host refuses bots, which does not prove the
+link is dead) or `error` (network/timeout/DNS). Broken and errored URLs exit
+nonzero; blocked ones are reported but never fail a run on their own. Every
+result carries its `file:line` locations.
 
-Modes: a full audit by default (the weekly `external-links.yml` workflow,
-which opens/updates a single tracking issue and closes it once clean), and
-`--changed=<base>` for pull requests, which diffs `docs/apps-and-modules/`
-against the base SHA and checks only URLs added or changed in the PR. Useful
-flags: `--json-out=<path>` writes the machine-readable report (scheduled
-audits consume it), `--report-only` exits 0 despite findings, `--no-cache`
-disables the result cache, and `--concurrency`/`--timeout`/`--retries`/
-`--cache-ttl` tune the run.
+GitHub repository links are batch-checked through the GraphQL API in the
+same run (with `GITHUB_TOKEN`/`GH_TOKEN`). That reports what a 200 response
+cannot: the current `owner/name` when a repository was renamed or
+transferred (`renamed`, with a `canonicalUrl`), repositories archived
+upstream (`archived`), and repositories with no push for over 18 months
+(`stale`, the contributing guide's maintenance window), plus stargazer
+counts, last-push dates and latest release tags on each GitHub result. All
+three lists have working links with upkeep needed; the weekly workflow
+reports them for review and a `--changed` run fails on renamed
+repositories, so new links use canonical URLs (archived/stale newcomer
+links warn rather than fail, so maintenance edits to archived entries are
+not blocked forever). When the metadata lookup itself fails (GitHub API
+error/outage, an invalid response, or no `GITHUB_TOKEN`), links fall back
+to the ordinary HTTP probe but are flagged `githubMetadataUnknown` with
+the failure message and counted in the report's `githubMetadata` summary
+(`repositories`, `unknownRepositories`, `complete`); such results are not
+cached, a non-`--report-only` run exits nonzero, and the weekly issue
+lists them as findings instead of closing clean, so an incomplete
+metadata audit never looks like a verified one.
+
+Modes: a full audit by default (the weekly `external-links.yml` workflow
+audits entry links only, `--scope=entries` over `docs/apps-and-modules/*.md`,
+and opens/updates a single tracking issue that it closes only once every
+list is empty and GitHub metadata was fully checked; non-entry docs links
+are still verified by the changed-only PR check when a PR edits them, and
+manually with `--scope=docs`), and `--changed=<base>` for pull requests, which diffs the scoped
+`docs/` paths against the base SHA and checks only URLs added or changed in
+the PR. `--scope=entries|docs|all` (default `all`) selects the URL sets.
+Useful flags: `--json-out=<path>` writes the machine-readable report
+(scheduled audits consume it), `--report-only` exits 0 despite findings,
+`--no-cache` disables the result cache, and
+`--concurrency`/`--timeout`/`--retries`/`--cache-ttl` tune the run.
 
 ### Usage
 
 ```bash
-bun run check:external                              # every entry URL (slow, networked)
+bun run check:external                              # every external URL (slow, networked)
+bun run check:external -- --scope=docs              # non-entry docs URLs only
+bun run check:external -- --scope=entries           # entry URLs only
 bun run check:external -- --changed=<base-sha>      # only URLs this PR adds/changes
 ```
 
@@ -212,7 +241,7 @@ when you want the install to fail instead of changing it.
 bun run typecheck       # native Bun checks, separate runtime environments (run in parallel)
 bun run test            # unit tests in tests/unit (entries, icons, links, LLM outputs, Markdown, MCP, middleware, search, SEO)
 bun run lint            # internal links and entry lint (blocking on errors)
-bun run check:external  # external entry URLs over the network (changed-only in PR CI, full weekly)
+bun run check:external  # external URLs over the network (changed-only in PR CI, weekly entries audit)
 bun run docs:build      # generate counts, render VitePress, then index Pagefind
 bun run test:llms       # llms.txt, llms-full.txt and Markdown copies in the build (no browser)
 bun run test:browser    # search, filter and WebMCP smoke tests; uses installed Google Chrome
@@ -337,16 +366,32 @@ or controlled VitePress performance benchmark. Compare with pre-trim run
 
 Current architecture: one `Build documentation` job with parallel steps
 inside it. Internal links, typechecks (all four environments in parallel),
-unit tests and — on pull requests — only the external entry URLs the PR adds
+unit tests and — on pull requests — only the external URLs the PR adds
 or changes run concurrently; then the production build (whose `index:build`
 step lints the entries and caches the parsed records for Pagefind, so there
 is no separate lint parse); then the LLM and browser suites in parallel; and
 only then deployment, so every check gates it and the job still deploys its
-own validated workspace directly, with no artifact upload/download.
+own validated workspace directly, without an artifact download; pull
+requests additionally upload the built site as a preview artifact, which
+is the only preview fork pull requests get (Cloudflare deploys need
+repository secrets GitHub withholds from forks).
 Splitting this into dependent `quality` and `build` jobs was measured slower
 end-to-end (a 50s single-job run became a 57s two-job span: dependent jobs
 serialize checkout/setup/provisioning instead of overlapping), so the
-parallelism lives inside the job instead. Repository settings have no
+parallelism lives inside the job instead. Measured step timings on run
+`52108043078` (PR #330, one observed run, second resolution): job setup 3s,
+checkout 3s, Setup Bun 2s, Setup Node 4s, install under 1s, pre-build
+checks 1s, changed-external check 4s for a 35-URL PR, build 8s, LLM+browser
+validation 9s, preview artifact upload 3s, and the Wrangler deploy 12s
+(main/same-repository PRs only), plus about 9s of queue/provisioning before
+the job starts. The changed-external check therefore runs inside the
+pre-build parallel group on pull requests (skipped on pushes), overlapping
+its network time instead of serializing it. The remaining large items are
+platform provisioning, the two pinned runtime setups, the Wrangler deploy
+and the browser suite; none is removable without a correctness or stack
+trade, and the `buildEnd` phases (Pagefind ~0.9s, llms finalize ~0.3s, page
+index ~0.01s measured locally) are too small to overlap further.
+Repository settings have no
 required status checks to preserve
 (classic branch protection returns 404 "Branch not protected" and the active
 ruleset only blocks branch deletion and non-fast-forward pushes). The
@@ -503,7 +548,7 @@ download a browser.
   search/fragment completion and cancellation, single-flight loader imports
   and initialization retries, and late-import Retry isolation with
   active-instance destruction. Run `bun test tests/unit/search.test.ts`.
-- `tests/browser.spec.ts`: **five** production-output smoke tests sharing a
+- `tests/browser.spec.ts`: **six** production-output smoke tests sharing a
   single preview server and Chrome instance: three search tests (strict lazy
   loading, engine initialization on open from the configured base, Pagefind/WASM
   results, highlights, keyboard selection, IME Enter safety, entry navigation,
@@ -511,8 +556,11 @@ download a browser.
   mobile viewport layout, duplicate-import protection, and in-place Retry
   recovery), one directory-filter test (framework/license/query filtering, URL
   state sync, section hiding and category navigation), and one WebMCP test
-  (tool registration, live callbacks and router navigation). Run
-  `bun run test:browser` (or `test:search`, `test:filter`, `test:webmcp`).
+  (tool registration, live callbacks and router navigation), and one
+  accessibility test (axe-core over the home page, a category page and
+  FAQs: no critical violations gate, serious ones are printed for
+  follow-up). Run `bun run test:browser` (or `test:search`, `test:filter`,
+  `test:webmcp`, `test:a11y`).
 
 Removed the broad third-party relevance matrix, generic theme-controls journey,
 mobile duplicate of entry navigation and fragment retry duplicate. The owned

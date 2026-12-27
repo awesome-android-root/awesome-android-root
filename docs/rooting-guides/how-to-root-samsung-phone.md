@@ -388,7 +388,7 @@ Once Knox trips to 0x1, it is permanent. Flashing stock firmware does NOT reset 
 ## Community Resources
 
 **Samsung Firmware & Flashing Tools:**
-- **[samloader-rs](https://github.com/topjohnwu/samloader-rs)** and **[Bifrost](https://github.com/zacharee/SamloaderKotlin)** - Open-source Samsung firmware downloaders
+- **[samloader-rs](https://github.com/topjohnwu/samloader-rs)** and **[Bifrost](https://github.com/zacharee/Bifrost)** - Open-source Samsung firmware downloaders
 - **[Frija](https://github.com/SlackingVeteran/frija)** and **[SamFrew](https://samfrew.com/)** - Windows downloader and community firmware archive
 - **[Heimdall (Grimler fork)](https://git.sr.ht/~grimler/Heimdall)** - Maintained open-source Linux/macOS Samsung flashing utility
 - **[Odin4 CLI & Patched Odin threads](https://xdaforums.com/t/patched-odin-3-13-1.3762572/)** - Community reference for Odin packages; choose the build verified for your model

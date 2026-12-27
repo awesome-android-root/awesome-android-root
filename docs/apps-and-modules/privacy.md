@@ -63,7 +63,7 @@ Find Android privacy tools for access control, tracking protection, app isolatio
 - **[Hide Mock Location](https://github.com/auag0/HideMockLocation)** - Hides mock-location settings from apps. `FOSS` `[LSP]`
 - **[HLocation](https://github.com/sparr-sherrya/hlocation-release)** - Location spoofing framework that synchronizes fake GPS and related environment signals across system and app processes for more consistent location virtualization. `FOSS` `[LSP]`
 - **[Latebris](https://github.com/ianlyoo/latebris)** - Plays back a saved GPS position, Wi-Fi scan and LTE cell list together for testing location-dependent apps, scoped to chosen apps through LSPosed with the mock flag cleared. Android 12+. `FOSS` `[LSP]`
-- **[Location Indicator Whitelist](https://github.com/gilbsgilbs/LocationIndicatorWhitelist)** - Hides the location indicator for selected apps on Android 12+. `FOSS` `[LSP]`
+- **[Location Indicator Whitelist](https://github.com/gilbsgilbs/IndicatorsWhitelist)** - Hides the location indicator for selected apps on Android 12+. `FOSS` `[LSP]`
 - **[Location Joystick](https://github.com/fzer0x/LocationJoystick)** - Spoofs location in real time using an on-screen joystick. `Proprietary` `[LSP]`
 - **[LocationMax](https://github.com/Xposed-Modules-Repo/com.huaMax)** - Simulates location on rooted Android devices. `Proprietary` `[LSP]`
 - **[xPoint](https://github.com/hazbu/xPoint)** - Hooks `android.location.Location` and the Geocoder API to feed spoofed coordinates to scoped apps, persisting them across reboots through a content provider. Android 8.0+. `FOSS` `[LSP]`
@@ -86,14 +86,14 @@ Find Android privacy tools for access control, tracking protection, app isolatio
 - **[IAmNotADeveloper](https://github.com/xfqwdsj/IAmNotADeveloper)** - Hides the status of Android developer settings from apps. `FOSS` `[LSP]`
 - **[microG Installer Revived Again](https://github.com/spacealtctrl/microg_installer_revived_again)** - Installs microG components and MapsV1 as privileged system apps. `FOSS` `[M]` `[K]`
 - **[MicroGPlus](https://bitgapps.io/extra)** - Installs microG services and related apps. `Proprietary` `[M]` `[K]`
-- **[MIUI Blank Pass Ultra](https://github.com/a285865818-crypto/miui-blank-pass-ultra)** - Returns empty data for selected app permissions while reporting them as granted; some access paths remain unblocked. `Proprietary` `[LSP]`
+- **[MIUI Blank Pass Ultra](https://github.com/digua-sweetpotato-527921/miui-blank-pass-ultra)** - Returns empty data for selected app permissions while reporting them as granted; some access paths remain unblocked. `Proprietary` `[LSP]`
 - **[Oplus16 Hide Zoom Window](https://github.com/jhl337/Oplus16_HideZoomWindow)** - Hides small windows from screenshots and screen recordings (designed for ColorOS 16). `FOSS` `[LSP]`
 - **[PrivacyFlip](https://github.com/dorumrr/privacyflip)** - Automatically disables/enables Wi-Fi, Bluetooth, mobile data, location services, NFC, and even camera/microphone sensors based on lock/unlock state. `FOSS` | [🌱](https://f-droid.org/packages/io.github.dorumrr.privacyflip/)
 - **[ScreenshotFaker](https://github.com/Huai-Tian/ScreenshotFaker)** - Protects on-screen content from being captured in screenshots, recordings and screen sharing, with anti-detection features. `FOSS` `[LSP]`
 - **[Stop Services](https://github.com/LeanxModulostk/Stop_Service)** - Stops a configurable list of logging and telemetry services at boot; its default list also includes thermal services. `Proprietary` `[M]` `[K]`
 - **[Tarnhelm](https://github.com/lz233/Tarnhelm)** - Cleans tracking parameters from shared links. `FOSS` `[LSP]`
 - **[Transparent Screenshot](https://github.com/Dszsu/Transparent_screenshot)** - Hides app windows from screenshots, recordings and screen casting. `FOSS` `[LSP]`
-- **[Turn Off Sensors](https://github.com/KatelynTheStargazer/TurnOffSensors-Magisk)** - Disables device sensors on startup via the sensor_privacy service on Android. `FOSS` `[M]`
+- **[Turn Off Sensors](https://github.com/AdalynAstatine/TurnOffSensors-Magisk)** - Disables device sensors on startup via the sensor_privacy service on Android. `FOSS` `[M]`
 - **[VirtualNet](https://github.com/saadnahid7/VirtualNet)** - Controls whether each app sees Wi-Fi, mobile data or both. `FOSS` `[LSP]`
 
 > [!WARNING]

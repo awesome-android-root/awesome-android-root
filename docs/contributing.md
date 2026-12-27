@@ -60,7 +60,7 @@ Thank you for helping maintain **Awesome Android Root**. Contributions include n
 ## Add an app or module
 
 1. Fork the repository and edit the relevant topic page in [`docs/apps-and-modules/`](https://github.com/awesome-android-root/awesome-android-root/tree/main/docs/apps-and-modules/). These category files are the collection's source of truth; the root `README.md` is an index.
-2. Place each entry in one category that matches its main function. If the current categories do not fit, open a [taxonomy issue](https://github.com/awesome-android-root/awesome-android-root/issues/new?template=taxonomy-change.md) before reorganizing the collection.
+2. Place each entry in one category that matches its main function. If the current categories do not fit, open a [taxonomy issue](https://github.com/awesome-android-root/awesome-android-root/issues/new?template=taxonomy-change.yml) before reorganizing the collection.
 3. Follow the entry format and quality checklist below, then submit a pull request.
 
 ## Entry format

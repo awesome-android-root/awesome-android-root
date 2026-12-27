@@ -25,7 +25,7 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 
 ## Bluetooth & NFC
 
-- **[KonamikU](https://github.com/C-F0x/KonamikU)** - Reads, saves and emulates FeliCa cards on devices with NFC-F and HCE-F support. `FOSS` `[LSP]`
+- **[KonamikU](https://github.com/Ra1nify/KonamikU)** - Reads, saves and emulates FeliCa cards on devices with NFC-F and HCE-F support. `FOSS` `[LSP]`
 - **[MiConnectFilter](https://github.com/Wang2035/MiConnectFilter)** - Filters Xiaomi earbuds fast-pair popups using an allowlist on HyperOS. `Proprietary` `[LSP]`
 - **[NFC Card Emulator Pro (Root)](https://play.google.com/store/apps/details?id=com.yuanwofei.cardemulator.pro)** - NFC card emulator for access cards, elevator cards, meal cards, school cards, library cards, and other IC cards. `Proprietary`
 - **[NFCGate](https://github.com/nfcgate/nfcgate)** - Captures, analyzes and modifies NFC traffic. `FOSS` `[LSP]` | [🌱](https://f-droid.org/packages/de.tu_darmstadt.seemoo.nfcgate/)
@@ -53,14 +53,14 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 - **[Aurora](https://github.com/Tkocean/Aurora)** - Deploys sing-box and Mihomo proxy services on rooted Android. `FOSS` `[M]` `[K]` `[A]`
 - **[Box for Root](https://github.com/taamarin/box_for_magisk)** - Configures a transparent proxy on rooted Android devices using tools including Clash, sing-box, V2Ray, Hysteria and Xray. `FOSS` `[M]` `[K]` `[A]`
 - **[Box4Magisk / KernelSU / APatch](https://github.com/CHIZI-0618/box4magisk)** - Deploys proxy cores including Clash, Mihomo, sing-box, V2Ray, Xray and Hysteria. `FOSS` `[M]` `[K]` `[A]`
-- **[FlClash](https://github.com/chen08209/FlClash)** - Provides a multi-platform proxy client based on Clash Meta. `FOSS`
+- **[FlClash](https://github.com/concord-net/FlClash)** - Provides a multi-platform proxy client based on Clash Meta. `FOSS`
 - **[Github-direct](https://github.com/FxxkLocation/Github-direct)** - Per-app connectivity module combining pollution-resistant DNS, verified endpoint candidates and transparent TCP/TLS relaying over IPv4 and IPv6, with fail-open rollback and a VPN backend for devices without root. GitHub is the validated profile; Google, YouTube, Discord and OpenAI routing stays experimental and off by default. `FOSS` `[M]` `[K]` `[LSP]`
 - **[Happwner](https://github.com/Omegaplexx/Happwner)** - Decrypts and exports Happ proxy subscriptions for use in other VPN clients. `FOSS` `[LSP]`
 - **[KernelSU-Tailscaled](https://github.com/WayneShao/KernelSU-Tailscaled)** - Runs the official Tailscale daemon as a KernelSU module with a local WebUI and lifecycle controls, without occupying Android's VPN slot. `FOSS` `[K]`
 - **[Magic V2Ray](https://github.com/vincentng295/Magic_V2Ray)** - Proxy client and root module that routes traffic through Xray-core, with a Web UI for subscriptions and hotspot sharing. `FOSS` `[M]` `[K]` `[A]`
 - **[Magisk NetBird](https://github.com/ahsaboy/magisk-netbird)** - Runs the official NetBird mesh-VPN daemon as a root module, with optional DNS interception and a WebUI for status and peers. `Proprietary` `[M]` `[K]`
 - **[Magisk Tailscaled](https://github.com/anasfanani/magisk-tailscaled)** - Runs Tailscale's daemon in userspace on rooted Android so it coexists with another active VPN. arm and arm64 only; MagicDNS does not work. `FOSS` `[M]` `[K]`
-- **[NetProxy-Magisk](https://github.com/Fanju6/NetProxy-Magisk)** - Starts and stops a transparent proxy based on Xray. `FOSS` `[M]` `[A]`
+- **[NetProxy-Magisk](https://github.com/NetProxy-Project/NetProxy)** - Starts and stops a transparent proxy based on Xray. `FOSS` `[M]` `[A]`
 - **[NoVPNDetect](https://github.com/RuslanUC/NoVPNDetect)** - Prevents some apps from detecting your phone is connected to a VPN. `FOSS` `[LSP]`
 - **[NoVPNDetect Enhanced](https://github.com/BlueCat300/NoVPNDetectEnhanced/)** - Hides VPN status from selected apps by intercepting system APIs; some low-level detection methods are not covered. `FOSS` `[LSP]`
 - **[SAM](https://github.com/5MayRain/SAM)** - Magisk module combining SmartDNS, AdGuardHome and mihomo. `FOSS` `[M]` `[K]`
@@ -72,7 +72,7 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 - **[VPN Hotspot](https://github.com/Mygod/VPNHotspot)** - Shares a VPN connection over a hotspot or repeater. `FOSS`
 - **[VPNHide Next](https://github.com/soranerai/vpnhide_next)** - Hides VPN connections from selected apps using LSPosed and a kernel backend installed as a root module. `FOSS` `[LSP]`
 - **[WireGuard Plus](https://github.com/AliHaider704/wgplus)** - Runs a userspace WireGuard and AmneziaWG tunnel for Telegram only, keeping Android's single VPN slot free for other apps. Rootless through LSPatch or rooted through LSPosed; a Windows build is included upstream. `FOSS` `[LSP]`
-- **[zapret for Magisk](https://github.com/sevcator/zapret-magisk)** - Magisk module that applies zapret DPI bypass. `FOSS` `[M]`
+- **[zapret for Magisk](https://github.com/sevcator/zapret-pocket)** - Magisk module that applies zapret DPI bypass. `FOSS` `[M]`
 - **[ZDT-D Root Module](https://github.com/GAME-OVER-op/ZDT-D)** - Provides traffic routing, DPI bypass, proxy chaining, DNS control and per-app network management. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[ZeroTier for KernelSU](https://github.com/powerAn2020/ZeroTierForKSU)** - Runs a ZeroTier client from a module WebUI, with network and peer management through the legacy Central API. Magisk needs a standalone WebUI host. `FOSS` `[K]` `[A]`
 

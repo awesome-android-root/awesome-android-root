@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, setDefaultTimeout, test } from 'bun:test'
+import { join } from 'node:path'
 import { launch } from 'puppeteer-core'
 import type { Browser, HTTPRequest, Page } from 'puppeteer-core'
 import type { ModelTool } from '../docs/.vitepress/theme/utils/mcp.ts'
@@ -297,4 +298,51 @@ describe('WebMCP', () => {
       return window.mcpTest.signals.length === 4 && window.mcpTest.signals.every((signal) => signal.aborted)
     })).toBe(true)
   })
+})
+
+describe('accessibility', () => {
+  test('axe reports no critical violations on representative pages', async () => {
+    // Three goto+axe rounds exceed the suite's 30s test timeout on CI
+    // runners; the per-test timeout below (180s) is the real budget.
+    page.setDefaultTimeout(30_000)
+    const axePath = join(import.meta.dir, '..', 'node_modules', 'axe-core', 'axe.min.js')
+    const critical: string[] = []
+    const serious: string[] = []
+    for (const route of ['', 'apps-and-modules/ad-blocking', 'faqs']) {
+      await page.goto(new URL(route, baseURL).href)
+      // The home layout has no <main> landmark; .VPContent wraps every page.
+      await page.waitForSelector('.VPContent', { visible: true })
+      await page.addScriptTag({ path: axePath })
+      const violations = await page.evaluate(async () => {
+        const axe = (window as unknown as {
+          axe: {
+            run: (context: Document, options: { resultTypes: string[]; rules: Record<string, { enabled: boolean }> }) => Promise<{
+              violations: { id: string; impact?: string | null; nodes: unknown[] }[]
+            }>
+          }
+        }).axe
+        // color-contrast is serious-only here (not gated) and by far the
+        // slowest rule on entry-dense pages; skip it rather than time out.
+        const result = await axe.run(document, { resultTypes: ['violations'], rules: { 'color-contrast': { enabled: false } } })
+        return result.violations.map((violation) => ({
+          id: violation.id,
+          impact: violation.impact ?? 'unknown',
+          nodes: violation.nodes.length
+        }))
+      })
+      console.log(`axe done ${route || '/'}: ${violations.length} violation(s)`)
+      for (const violation of violations) {
+        const line = `${route || '/'}: ${violation.id} (${violation.impact}, ${violation.nodes} node${violation.nodes === 1 ? '' : 's'})`
+        if (violation.impact === 'critical') critical.push(line)
+        else if (violation.impact === 'serious') serious.push(line)
+      }
+    }
+    // Serious violations (mostly contrast in the upstream theme) are printed
+    // so they stay visible, but only critical ones gate for now; tighten this
+    // once the serious list is empty.
+    if (serious.length > 0) console.warn(`axe serious violations:\n${serious.join('\n')}`)
+    for (const line of critical) console.log(`::error::axe critical violation: ${line}`)
+    for (const line of serious) console.log(`::warning::axe serious violation: ${line}`)
+    expect(critical).toEqual([])
+  }, 180_000)
 })

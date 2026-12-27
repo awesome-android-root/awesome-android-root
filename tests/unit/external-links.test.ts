@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test'
-import { checkExternalLink, checkExternalLinks, collectEntryUrls, extractUrlsFromDiff } from '../../scripts/check-external-links.ts'
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { checkExternalLink, checkExternalLinks, collectDocUrls, collectEntryUrls, extractUrlsFromDiff, isStalePushedAt, mergeEntryUrls, parseArgs } from '../../scripts/check-external-links.ts'
 import type { EntryUrl, FetchFn } from '../../scripts/check-external-links.ts'
 import { describeEntry, parseEntryLine } from '../../docs/.vitepress/shared/entries.ts'
 import type { ParsedFile, ParsedRecord } from '../../docs/.vitepress/shared/entries.ts'
@@ -107,9 +110,124 @@ test('batches GitHub repository checks through GraphQL when a token is provided'
   ]
   const report = await checkExternalLinks(entries, { fetchFn, cacheFile: null, githubToken: 'test-token' })
   expect(report.ok).toBe(2)
+  expect(report.githubMetadata).toEqual({ repositories: 2, unknownRepositories: 0, complete: true })
+  expect(report.githubMetadataUnknown).toEqual([])
   expect(report.broken.map((result) => result.url)).toEqual(['https://github.com/acme/missing'])
   expect(report.broken[0]?.status).toBe(404)
   expect(calls[0]).toEqual({ url: 'https://api.github.com/graphql', method: 'POST', auth: 'Bearer test-token' })
   expect(calls.some((call) => call.url === 'https://github.com/acme/tool')).toBe(false)
   expect(calls.some((call) => call.url === 'https://github.com/acme/tool/blob/main/README.md')).toBe(true)
+})
+
+test('reports renamed, archived and stale GitHub repositories separately from broken links', async () => {
+  const health: Record<string, Record<string, unknown>> = {
+    'old-name': { nameWithOwner: 'acme/new-name', isArchived: false, pushedAt: '2026-12-01T00:00:00Z', stargazerCount: 42, latestRelease: { tagName: 'v1.2.3', publishedAt: '2026-11-01T00:00:00Z' } },
+    frozen: { nameWithOwner: 'acme/frozen', isArchived: true, pushedAt: '2026-12-20T00:00:00Z', stargazerCount: 7, latestRelease: null },
+    abandoned: { nameWithOwner: 'acme/abandoned', isArchived: false, pushedAt: '2020-01-01T00:00:00Z', stargazerCount: 3, latestRelease: null }
+  }
+  const fetchFn: FetchFn = async (url, init) => {
+    if (url === 'https://api.github.com/graphql') {
+      const query = (JSON.parse(init.body ?? '{}') as { query?: string }).query ?? ''
+      const data: Record<string, unknown> = {}
+      for (const match of query.matchAll(/r(\d+): repository\(owner: "[^"]+", name: "([^"]+)"\)/g)) {
+        data[`r${match[1]}`] = health[match[2]!] ?? null
+      }
+      return { status: 200, headers: { get: () => null }, body: null, text: async () => JSON.stringify({ data }) }
+    }
+    return { status: 200, headers: { get: () => null }, body: null }
+  }
+  const entries: EntryUrl[] = [
+    { url: 'https://github.com/acme/old-name', locations: ['f:1'] },
+    { url: 'https://github.com/acme/old-name/releases', locations: ['f:2'] },
+    { url: 'https://github.com/acme/frozen', locations: ['f:3'] },
+    { url: 'https://github.com/acme/abandoned', locations: ['f:4'] }
+  ]
+  const now = Date.parse('2026-12-27T00:00:00Z')
+  const report = await checkExternalLinks(entries, { fetchFn, cacheFile: null, githubToken: 'test-token', now: () => now })
+  expect(report).toMatchObject({ total: 4, ok: 4, broken: [], errors: [] })
+  expect(report.renamed.map((r) => [r.url, r.canonicalUrl])).toEqual([
+    ['https://github.com/acme/old-name', 'https://github.com/acme/new-name'],
+    ['https://github.com/acme/old-name/releases', 'https://github.com/acme/new-name/releases']
+  ])
+  expect(report.renamed[0]).toMatchObject({ stars: 42, latestRelease: 'v1.2.3', locations: ['f:1'] })
+  expect(report.githubMetadata).toEqual({ repositories: 3, unknownRepositories: 0, complete: true })
+  expect(report.archived.map((r) => r.url)).toEqual(['https://github.com/acme/frozen'])
+  expect(report.stale.map((r) => r.url)).toEqual(['https://github.com/acme/abandoned'])
+  expect(isStalePushedAt('2026-12-01T00:00:00Z', now)).toBe(false)
+  expect(isStalePushedAt('2025-06-01T00:00:00Z', now)).toBe(true)
+  expect(isStalePushedAt('not-a-date', now)).toBe(false)
+})
+
+test('collects doc-scope URLs outside entries, skipping frontmatter and code, and merges locations', () => {
+  const docs = mkdtempSync(join(tmpdir(), 'aar-docs-'))
+  mkdirSync(join(docs, 'apps-and-modules'), { recursive: true })
+  mkdirSync(join(docs, 'guides'), { recursive: true })
+  writeFileSync(join(docs, 'apps-and-modules', 'skip.md'), '- **[X](https://example.org/entry-only)** - Entry.\n')
+  writeFileSync(join(docs, 'count.md'), 'Generated [x](https://example.org/generated).\n')
+  writeFileSync(join(docs, 'guides', 'page.md'), [
+    '---',
+    'title: Page',
+    '  - - meta',
+    '    - content: https://example.org/frontmatter',
+    '---',
+    '# Page',
+    'See [the guide](https://example.org/real) and `https://example.org/inline-code`.',
+    '```',
+    'https://example.org/fenced',
+    '```',
+    'Bare https://example.org/real, again with https://example.org/other.'
+  ].join('\n'))
+  const collected = collectDocUrls(docs)
+  expect(collected.map((e) => e.url)).toEqual(['https://example.org/other', 'https://example.org/real'])
+  expect(collected.find((e) => e.url === 'https://example.org/real')?.locations).toHaveLength(2)
+  expect(collected[0]?.locations[0]).toContain('page.md:')
+
+  const merged = mergeEntryUrls(collected, [{ url: 'https://example.org/real', locations: ['docs/elsewhere.md:1'] }])
+  expect(merged.find((e) => e.url === 'https://example.org/real')?.locations).toContain('docs/elsewhere.md:1')
+})
+
+test('surfaces failed GitHub metadata lookups instead of reporting silently clean results', async () => {
+  const fetchFn: FetchFn = async (url) => {
+    if (url === 'https://api.github.com/graphql') {
+      return { status: 403, headers: { get: () => null }, body: null, text: async () => '{"message":"API rate limit exceeded"}' }
+    }
+    return { status: 200, headers: { get: () => null }, body: null }
+  }
+  const entries: EntryUrl[] = [
+    { url: 'https://github.com/acme/tool', locations: ['f:1'] },
+    { url: 'https://github.com/acme/tool/blob/main/README.md', locations: ['f:2'] },
+    { url: 'https://github.com/acme/other', locations: ['f:3'] },
+    { url: 'https://example.org/page', locations: ['f:4'] }
+  ]
+  const report = await checkExternalLinks(entries, { fetchFn, cacheFile: null, githubToken: 'test-token', retries: 0, sleep: noSleep })
+  // The HTTP probe still passes every link, but renamed/archived/stale
+  // detection never ran: the report must say so, per URL and per repository.
+  expect(report).toMatchObject({ total: 4, ok: 4, broken: [], errors: [], renamed: [], archived: [], stale: [] })
+  expect(report.githubMetadata).toEqual({ repositories: 2, unknownRepositories: 2, complete: false })
+  expect(report.githubMetadataUnknown.map((r) => r.url)).toEqual([
+    'https://github.com/acme/other',
+    'https://github.com/acme/tool',
+    'https://github.com/acme/tool/blob/main/README.md'
+  ])
+  expect(report.githubMetadataUnknown[0]).toMatchObject({ githubMetadataUnknown: true, locations: ['f:3'] })
+  expect(report.githubMetadataUnknown[0]?.githubMetadataMessage).toContain('403')
+})
+
+test('flags GitHub links as metadata-unknown when no token is provided', async () => {
+  const { fetchFn } = stubFetch(() => 200)
+  const entries: EntryUrl[] = [
+    { url: 'https://github.com/acme/tool', locations: ['f:1'] },
+    { url: 'https://example.org/page', locations: ['f:2'] }
+  ]
+  const report = await checkExternalLinks(entries, { fetchFn, cacheFile: null, sleep: noSleep })
+  expect(report.githubMetadata).toEqual({ repositories: 1, unknownRepositories: 1, complete: false })
+  expect(report.githubMetadataUnknown.map((r) => r.url)).toEqual(['https://github.com/acme/tool'])
+  expect(report.githubMetadataUnknown[0]?.githubMetadataMessage).toContain('no GITHUB_TOKEN')
+})
+
+test('parses --scope with all as the default', () => {
+  expect(parseArgs([]).scope).toBe('all')
+  expect(parseArgs(['--scope=entries']).scope).toBe('entries')
+  expect(parseArgs(['--scope', 'docs']).scope).toBe('docs')
+  expect(() => parseArgs(['--scope=everything'])).toThrow(/--scope must be/)
 })

@@ -1,33 +1,58 @@
 #!/usr/bin/env bun
 /**
- * External link validator for Apps & Modules entries.
+ * External link validator for Apps & Modules entries and the rest of `docs/`.
  *
  * The internal checker (`check-links.ts`) deliberately skips external URLs,
  * so link rot in the entries themselves was invisible. This script closes
- * that gap by checking every unique URL used by an entry (collected with
- * `parseEntries()` from `app-entries.ts`) over the network, with bounded
+ * that gap by checking every unique URL over the network, with bounded
  * concurrency, a single HEAD probe with GET fallback, retries on GET for
  * 429/5xx/network errors, and a short-TTL on-disk cache so repeat local runs
- * do not re-hit every URL.
+ * do not re-hit every URL. Entry URLs come from `parseEntries()` in
+ * `app-entries.ts`; other documentation URLs are collected from the
+ * Markdown sources by `collectDocUrls()` (`--scope` selects which sets run,
+ * default `all`).
+ *
+ * GitHub repository links are also batch-checked through the GraphQL API,
+ * which reports health data the HTTP probe cannot see: a repository that
+ * was renamed or transferred (`canonicalUrl` points at the current
+ * `owner/name`), archived upstream, or not pushed to for over
+ * `STALE_MONTHS` months (the contributing guide's maintenance window).
+ * Those results still count as `ok` links, but are listed separately in
+ * the report (`renamed`/`archived`/`stale`) so maintainers can update the
+ * canonical URL or reconsider the entry. Stargazer counts and the latest
+ * release tag ride along in the same fields for the weekly health report.
  *
  * Modes:
- *   (default)   Full audit of every entry URL. Used by the weekly scheduled
- *               workflow, which reports broken URLs as a GitHub issue
- *               instead of failing a deployment.
- *   --changed   Only entry URLs added or changed relative to a base ref
- *               (`git diff <base>...HEAD` over `docs/apps-and-modules/`).
+ *   (default)   Full audit of every URL in scope. Used by the weekly
+ *               scheduled workflow, which reports findings as a GitHub
+ *               issue instead of failing a deployment.
+ *   --changed   Only URLs added or changed relative to a base ref
+ *               (`git diff <base>...HEAD` over the scoped `docs/` paths).
  *               Used on pull requests so a new or edited link is verified
- *               without re-checking the whole directory.
+ *               without re-checking the whole tree.
  *
  * Outcomes: `ok` (2xx/3xx), `broken` (definitive 4xx such as 404/410),
  * `blocked` (401/403/429 after retries: the host refuses bots, which alone
  * does not prove the link is dead) and `error` (network/timeout/DNS).
  * The exit code is nonzero when any URL is broken or errored, unless
  * `--report-only` is passed; blocked URLs never fail the run on their own.
+ * In `--changed` mode (without `--report-only`) a renamed GitHub
+ * repository also fails, so new links use the canonical URL; archived and
+ * stale repositories only warn there (and report weekly), because any
+ * maintenance edit to an archived entry would otherwise fail forever.
+ *
+ * When the GitHub metadata lookup itself fails (API error/outage, invalid
+ * response, or no token), a repository link still gets its ordinary HTTP
+ * probe, but the result is flagged `githubMetadataUnknown` and counted in
+ * the report's `githubMetadata` summary: renamed/archived/stale detection
+ * did not run for it, so it must never read as verified healthy. Unknown
+ * results are not cached, non-`--report-only` runs exit nonzero on them,
+ * and the weekly workflow lists them as findings (keeping its tracking
+ * issue open) instead of closing clean.
  */
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
 import { parseEntries } from './app-entries.ts'
 import type { ParsedFile } from '../docs/.vitepress/shared/entries.ts'
 import { mapWithConcurrency } from './concurrency.ts'
@@ -67,6 +92,73 @@ export function collectEntryUrls(files: readonly ParsedFile[]): EntryUrl[] {
   return [...byUrl.values()].toSorted((a, b) => a.url.localeCompare(b.url))
 }
 
+/** Merge URL lists by URL, unioning their locations. */
+export function mergeEntryUrls(...lists: readonly (readonly EntryUrl[])[]): EntryUrl[] {
+  const byUrl = new Map<string, EntryUrl>()
+  for (const list of lists) {
+    for (const { url, locations } of list) {
+      const entry = byUrl.get(url)
+      if (entry) {
+        for (const location of locations) if (!entry.locations.includes(location)) entry.locations.push(location)
+      } else byUrl.set(url, { url, locations: [...locations] })
+    }
+  }
+  return [...byUrl.values()].toSorted((a, b) => a.url.localeCompare(b.url))
+}
+
+const DOCS_DIR = join(ROOT, 'docs')
+const MARKDOWN_URL_RE = /https?:\/\/[^\s)\]<>"']+/gu
+const INLINE_CODE_RE = /`[^`]*`/gu
+const FENCE_RE = /^\s*(?:```|~~~)/u
+
+function markdownFiles(dir: string): string[] {
+  const files: string[] = []
+  let names: string[]
+  try { names = readdirSync(dir) } catch { return files }
+  for (const name of names.toSorted()) {
+    const path = join(dir, name)
+    if (statSync(path, { throwIfNoEntry: false })?.isDirectory()) {
+      // Category pages are covered by collectEntryUrls with entry locations.
+      if (name === 'apps-and-modules') continue
+      files.push(...markdownFiles(path))
+    } else if (name.endsWith('.md')) files.push(path)
+  }
+  return files
+}
+
+/**
+ * Every unique http(s) URL in the non-entry documentation (`docs/**` minus
+ * `docs/apps-and-modules/`, which `collectEntryUrls` covers with real entry
+ * locations). Frontmatter, fenced code and inline code are skipped: they
+ * hold site assets and examples rather than links to check. The generated
+ * `docs/count.md` is skipped too when present.
+ */
+export function collectDocUrls(docsDir: string = DOCS_DIR): EntryUrl[] {
+  const byUrl = new Map<string, EntryUrl>()
+  for (const file of markdownFiles(docsDir)) {
+    const rel = relative(docsDir, file)
+    if (rel === 'count.md') continue
+    const locationPrefix = relative(ROOT, file).replaceAll('\\', '/')
+    let inFence = false
+    let inFrontmatter = false
+    readFileSync(file, 'utf8').split('\n').forEach((line, index) => {
+      if (index === 0 && line.trim() === '---') { inFrontmatter = true; return }
+      if (inFrontmatter) { if (line.trim() === '---') inFrontmatter = false; return }
+      if (FENCE_RE.test(line)) { inFence = !inFence; return }
+      if (inFence) return
+      for (const match of line.replace(INLINE_CODE_RE, '').matchAll(MARKDOWN_URL_RE)) {
+        const url = match[0].replace(/[.,;:!?'"]+$/u, '')
+        if (!url) continue
+        const location = `${locationPrefix}:${index + 1}`
+        const entry = byUrl.get(url)
+        if (entry) { if (!entry.locations.includes(location)) entry.locations.push(location) }
+        else byUrl.set(url, { url, locations: [location] })
+      }
+    })
+  }
+  return [...byUrl.values()].toSorted((a, b) => a.url.localeCompare(b.url))
+}
+
 /** http(s) URLs on lines added by a unified diff (excluding the `+++` header). */
 export function extractUrlsFromDiff(diff: string): string[] {
   const urls = new Set<string>()
@@ -90,6 +182,37 @@ export interface LinkResult {
   message: string
   attempts: number
   cached: boolean
+  /** `file:line` locations using this URL, filled in by `checkExternalLinks`. */
+  locations: string[]
+  /** Current `https://github.com/owner/name` when the linked repository was renamed or transferred. */
+  canonicalUrl?: string | undefined
+  /** True when the linked GitHub repository is archived upstream. */
+  archived?: boolean | undefined
+  /** Last push to the linked GitHub repository (ISO 8601), when known. */
+  pushedAt?: string | undefined
+  /** Stargazer count of the linked GitHub repository, when known. */
+  stars?: number | undefined
+  /** Latest release tag of the linked GitHub repository, when it has releases. */
+  latestRelease?: string | undefined
+  /** True when this GitHub repository link's metadata lookup failed, so renamed/archived/stale detection did not run for it. */
+  githubMetadataUnknown?: boolean | undefined
+  /** Why the GitHub metadata lookup failed, when `githubMetadataUnknown` is set. */
+  githubMetadataMessage?: string | undefined
+}
+
+/** Which URL sets a run covers: entry links, other docs links, or both. */
+export type LinkScope = 'entries' | 'docs' | 'all'
+
+/** Months without a push after which a GitHub repository counts as stale (contributing guide: updated within 18 months). */
+export const STALE_MONTHS = 18
+
+/** True when an ISO `pushedAt` timestamp is older than the maintenance window at `nowMs`. */
+export function isStalePushedAt(pushedAt: string, nowMs: number): boolean {
+  const pushed = Date.parse(pushedAt)
+  if (!Number.isFinite(pushed)) return false
+  const cutoff = new Date(nowMs)
+  cutoff.setMonth(cutoff.getMonth() - STALE_MONTHS)
+  return pushed < cutoff.getTime()
 }
 
 export const isRetryableStatus = (status: number): boolean => status === 429 || status >= 500
@@ -124,6 +247,18 @@ export interface GithubRepoStatus {
   outcome: GithubRepoOutcome
   status: number | null
   message: string
+  /** Current `owner/name` when the repository was renamed or transferred. */
+  canonicalNameWithOwner?: string | undefined
+  /** True when the repository is archived upstream. */
+  isArchived?: boolean | undefined
+  /** Last push (ISO 8601), when the API reported one. */
+  pushedAt?: string | undefined
+  /** Stargazer count, when the API reported one. */
+  stargazerCount?: number | undefined
+  /** Latest release tag, when the repository has releases. */
+  latestReleaseTag?: string | undefined
+  /** Latest release date (ISO 8601), when the repository has releases. */
+  latestReleaseAt?: string | undefined
 }
 
 export interface CheckLinkOptions {
@@ -243,7 +378,7 @@ export async function checkGithubRepos(
   for (let start = 0; start < unique.length; start += GITHUB_GRAPHQL_BATCH_SIZE) {
     const chunk = unique.slice(start, start + GITHUB_GRAPHQL_BATCH_SIZE)
     const fields = chunk.map((repo, index) =>
-      `r${index}: repository(owner: ${JSON.stringify(repo.owner)}, name: ${JSON.stringify(repo.name)}) { nameWithOwner }`
+      `r${index}: repository(owner: ${JSON.stringify(repo.owner)}, name: ${JSON.stringify(repo.name)}) { nameWithOwner isArchived pushedAt stargazerCount latestRelease { tagName publishedAt } }`
     )
     const body = JSON.stringify({ query: `query {\n${fields.join('\n')}\n}` })
     let status: number | null = null
@@ -296,10 +431,27 @@ export async function checkGithubRepos(
         statuses.set(repo.key, { outcome: 'unknown', status, message: 'GitHub API returned invalid JSON' })
       } else if (data[`r${index}`] === null) {
         statuses.set(repo.key, { outcome: 'missing', status: 404, message: 'GitHub repository not found' })
+      } else if (typeof data[`r${index}`] === 'object' && data[`r${index}`] !== null) {
+        const repoData = data[`r${index}`] as Record<string, unknown>
+        const release = typeof repoData.latestRelease === 'object' && repoData.latestRelease !== null
+          ? repoData.latestRelease as Record<string, unknown>
+          : null
+        const str = (value: unknown): string | undefined => typeof value === 'string' && value ? value : undefined
+        statuses.set(repo.key, {
+          outcome: 'ok',
+          status: 200,
+          message: 'HTTP 200',
+          canonicalNameWithOwner: str(repoData.nameWithOwner),
+          isArchived: repoData.isArchived === true,
+          pushedAt: str(repoData.pushedAt),
+          stargazerCount: typeof repoData.stargazerCount === 'number' ? repoData.stargazerCount : undefined,
+          latestReleaseTag: release ? str(release.tagName) : undefined,
+          latestReleaseAt: release ? str(release.publishedAt) : undefined
+        })
       } else if (data[`r${index}`]) {
         statuses.set(repo.key, { outcome: 'ok', status: 200, message: 'HTTP 200' })
       } else {
-        statuses.set(repo.key, { outcome: 'unknown', status, message: 'GitHub API returned no repository data' })
+        statuses.set(repo.key, { outcome: 'unknown', status: 200, message: 'GitHub API returned no repository data' })
       }
     }
   }
@@ -312,6 +464,31 @@ export async function checkGithubRepos(
  * transient network errors on GET. Retrying HEAD before falling back to GET
  * only delayed the GET that decides the outcome.
  */
+type GithubLinkMeta = Pick<LinkResult, 'canonicalUrl' | 'archived' | 'pushedAt' | 'stars' | 'latestRelease' | 'githubMetadataUnknown' | 'githubMetadataMessage'>
+
+/** Health fields for one GitHub URL from its batched lookups; empty for non-repositories and misses. */
+function githubMeta(url: string, status: GithubRepoStatus | undefined): GithubLinkMeta {
+  if (status?.outcome === 'unknown') {
+    return { githubMetadataUnknown: true, githubMetadataMessage: status.message }
+  }
+  if (!status || status.outcome !== 'ok') return {}
+  const meta: GithubLinkMeta = {}
+  const repo = parseGithubRepo(url)
+  if (repo && status.canonicalNameWithOwner && status.canonicalNameWithOwner.toLowerCase() !== repo.key) {
+    let suffix = ''
+    try {
+      const rest = new URL(url).pathname.split('/').filter(Boolean).slice(2)
+      if (rest.length > 0) suffix = `/${rest.join('/')}`
+    } catch { /* keep the repository-root canonical URL */ }
+    meta.canonicalUrl = `https://github.com/${status.canonicalNameWithOwner}${suffix}`
+  }
+  if (status.isArchived) meta.archived = true
+  if (status.pushedAt) meta.pushedAt = status.pushedAt
+  if (status.stargazerCount !== undefined) meta.stars = status.stargazerCount
+  if (status.latestReleaseTag) meta.latestRelease = status.latestReleaseTag
+  return meta
+}
+
 export async function checkExternalLink(url: string, options: CheckLinkOptions = {}): Promise<LinkResult> {
   const resolved = {
     timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
@@ -320,19 +497,28 @@ export async function checkExternalLink(url: string, options: CheckLinkOptions =
     sleep: options.sleep ?? defaultSleep
   }
   const counter = { attempts: 0 }
+  let meta: GithubLinkMeta = {}
   if (options.githubRepos) {
     const repo = parseGithubRepo(url)
     const status = repo ? options.githubRepos.get(repo.key) : undefined
+    meta = githubMeta(url, status)
+    // A batched lookup ran but has no entry for this repository: metadata
+    // was not verified, which must not look the same as a clean lookup.
+    if (repo && !status) meta = { githubMetadataUnknown: true, githubMetadataMessage: 'GitHub API returned no repository data' }
     if (repo && status?.outcome === 'missing') {
-      return { url, outcome: 'broken', status: status.status, message: status.message, attempts: 0, cached: false }
+      return { url, outcome: 'broken', status: status.status, message: status.message, attempts: 0, cached: false, locations: [] }
     }
     if (repo && status?.outcome === 'ok' && repo.isRoot) {
-      return { url, outcome: 'ok', status: status.status, message: status.message, attempts: 0, cached: false }
+      return { url, outcome: 'ok', status: status.status, message: status.message, attempts: 0, cached: false, locations: [], ...meta }
     }
+  } else if (parseGithubRepo(url)) {
+    // No batched lookup at all (no token): HTTP health says nothing about
+    // renames/archiving, so flag it rather than reporting a clean result.
+    meta = { githubMetadataUnknown: true, githubMetadataMessage: 'GitHub metadata not checked (no GITHUB_TOKEN)' }
   }
   const head = await requestWithRetries(url, 'HEAD', { ...resolved, retries: 0 }, counter)
   if (head.status !== null && head.status >= 200 && head.status < 400) {
-    return { url, outcome: 'ok', status: head.status, message: `HTTP ${head.status}`, attempts: counter.attempts, cached: false }
+    return { url, outcome: 'ok', status: head.status, message: `HTTP ${head.status}`, attempts: counter.attempts, cached: false, locations: [], ...meta }
   }
   const get = await requestWithRetries(url, 'GET', resolved, counter)
   const final = get.error === null || get.status !== null ? get : head
@@ -343,7 +529,9 @@ export async function checkExternalLink(url: string, options: CheckLinkOptions =
       status: final.status,
       message: `HTTP ${final.status}`,
       attempts: counter.attempts,
-      cached: false
+      cached: false,
+      locations: [],
+      ...meta
     }
   }
   return {
@@ -352,13 +540,25 @@ export async function checkExternalLink(url: string, options: CheckLinkOptions =
     status: null,
     message: final.error ?? get.error ?? head.error ?? 'request failed',
     attempts: counter.attempts,
-    cached: false
+    cached: false,
+    locations: [],
+    ...meta
   }
 }
 
 // ---- On-disk cache (git-ignored `.cache/`) -----------------------------------
 
-interface CachedLinkResult { outcome: LinkOutcome; status: number | null; message: string; checkedAt: number }
+interface CachedLinkResult {
+  outcome: LinkOutcome
+  status: number | null
+  message: string
+  checkedAt: number
+  canonicalUrl?: string | undefined
+  archived?: boolean | undefined
+  pushedAt?: string | undefined
+  stars?: number | undefined
+  latestRelease?: string | undefined
+}
 
 /** Fresh cached results keyed by URL; empty when caching is off or unreadable. */
 export function loadLinkCache(cacheFile: string | null, ttlMs: number, nowMs: number): Map<string, CachedLinkResult> {
@@ -376,7 +576,12 @@ export function loadLinkCache(cacheFile: string | null, ttlMs: number, nowMs: nu
         outcome: entry.outcome,
         status: typeof entry.status === 'number' ? entry.status : null,
         message: typeof entry.message === 'string' ? entry.message : '',
-        checkedAt: entry.checkedAt
+        checkedAt: entry.checkedAt,
+        canonicalUrl: typeof entry.canonicalUrl === 'string' ? entry.canonicalUrl : undefined,
+        archived: entry.archived === true ? true : undefined,
+        pushedAt: typeof entry.pushedAt === 'string' ? entry.pushedAt : undefined,
+        stars: typeof entry.stars === 'number' ? entry.stars : undefined,
+        latestRelease: typeof entry.latestRelease === 'string' ? entry.latestRelease : undefined
       })
     }
   } catch { /* missing or corrupt cache: check everything */ }
@@ -386,8 +591,20 @@ export function loadLinkCache(cacheFile: string | null, ttlMs: number, nowMs: nu
 function saveLinkCache(cacheFile: string, results: readonly LinkResult[], nowMs: number, prior: Map<string, CachedLinkResult>): void {
   const merged = new Map(prior)
   for (const result of results) {
-    if (result.cached) continue
-    merged.set(result.url, { outcome: result.outcome, status: result.status, message: result.message, checkedAt: nowMs })
+    // Metadata-unknown results are not cached: the next run must retry the
+    // GitHub lookup instead of reusing a result that was never verified.
+    if (result.cached || result.githubMetadataUnknown) continue
+    merged.set(result.url, {
+      outcome: result.outcome,
+      status: result.status,
+      message: result.message,
+      checkedAt: nowMs,
+      canonicalUrl: result.canonicalUrl,
+      archived: result.archived,
+      pushedAt: result.pushedAt,
+      stars: result.stars,
+      latestRelease: result.latestRelease
+    })
   }
   mkdirSync(dirname(cacheFile), { recursive: true })
   writeFileSync(cacheFile, `${JSON.stringify(Object.fromEntries(merged))}\n`)
@@ -395,15 +612,35 @@ function saveLinkCache(cacheFile: string, results: readonly LinkResult[], nowMs:
 
 // ---- Whole-set check ---------------------------------------------------------
 
+export interface GithubMetadataReport {
+  /** Distinct `github.com` repositories among the checked URLs. */
+  repositories: number
+  /** Distinct repositories whose metadata lookup failed (API failure or no token). */
+  unknownRepositories: number
+  /** True when metadata was checked for every repository in scope. */
+  complete: boolean
+}
+
 export interface ExternalLinkReport {
   checkedAt: string
   mode: 'all' | 'changed'
   base: string | null
+  scope: LinkScope
   total: number
   ok: number
   broken: LinkResult[]
   blocked: LinkResult[]
   errors: LinkResult[]
+  /** Working links whose GitHub repository moved (`canonicalUrl` set). */
+  renamed: LinkResult[]
+  /** Working links whose GitHub repository is archived upstream. */
+  archived: LinkResult[]
+  /** Working links whose GitHub repository was not pushed to within `STALE_MONTHS` months. */
+  stale: LinkResult[]
+  /** Working links whose GitHub metadata could not be checked; renamed/archived/stale detection did not run for them. */
+  githubMetadataUnknown: LinkResult[]
+  /** Repository-level completeness of the GitHub metadata audit. */
+  githubMetadata: GithubMetadataReport
   results: LinkResult[]
 }
 
@@ -415,6 +652,8 @@ export interface CheckExternalLinksOptions extends CheckLinkOptions {
   now?: () => number
   /** Token for batched GitHub repository checks (GITHUB_TOKEN or a PAT). */
   githubToken?: string | null
+  /** URL set recorded in the report; collection happens in the CLI. */
+  scope?: LinkScope
 }
 
 export async function checkExternalLinks(
@@ -428,10 +667,24 @@ export async function checkExternalLinks(
 
   const results: LinkResult[] = []
   const toCheck: EntryUrl[] = []
+  const locationsByUrl = new Map(unique.map((entry) => [entry.url, [...entry.locations]]))
   for (const entry of unique) {
     const hit = cache.get(entry.url)
     if (hit) {
-      results.push({ url: entry.url, outcome: hit.outcome, status: hit.status, message: hit.message, attempts: 0, cached: true })
+      results.push({
+        url: entry.url,
+        outcome: hit.outcome,
+        status: hit.status,
+        message: hit.message,
+        attempts: 0,
+        cached: true,
+        locations: [...entry.locations],
+        canonicalUrl: hit.canonicalUrl,
+        archived: hit.archived,
+        pushedAt: hit.pushedAt,
+        stars: hit.stars,
+        latestRelease: hit.latestRelease
+      })
     } else toCheck.push(entry)
   }
   const githubRepos = new Map<string, GithubRepoStatus>()
@@ -455,6 +708,7 @@ export async function checkExternalLinks(
   )
   results.push(...fresh)
   results.sort((a, b) => a.url.localeCompare(b.url))
+  for (const result of results) result.locations = locationsByUrl.get(result.url) ?? []
 
   if (cacheFile) {
     try { saveLinkCache(cacheFile, fresh, nowMs, cache) } catch { /* a cache write must never fail the check */ }
@@ -463,33 +717,59 @@ export async function checkExternalLinks(
   const broken: LinkResult[] = []
   const blocked: LinkResult[] = []
   const errors: LinkResult[] = []
+  const renamed: LinkResult[] = []
+  const archived: LinkResult[] = []
+  const stale: LinkResult[] = []
+  const githubMetadataUnknown: LinkResult[] = []
+  const repositories = new Set<string>()
+  const unknownRepositories = new Set<string>()
   let ok = 0
   for (const result of results) {
+    const repo = parseGithubRepo(result.url)
+    if (repo) repositories.add(repo.key)
     if (result.outcome === 'ok') ok++
     else if (result.outcome === 'broken') broken.push(result)
     else if (result.outcome === 'blocked') blocked.push(result)
     else errors.push(result)
+    if (result.outcome !== 'ok') continue
+    if (result.canonicalUrl) renamed.push(result)
+    if (result.archived) archived.push(result)
+    else if (result.pushedAt && isStalePushedAt(result.pushedAt, nowMs)) stale.push(result)
+    if (result.githubMetadataUnknown && repo) {
+      githubMetadataUnknown.push(result)
+      unknownRepositories.add(repo.key)
+    }
   }
   return {
     checkedAt: new Date(nowMs).toISOString(),
     mode: options.mode ?? 'all',
     base: options.base ?? null,
+    scope: options.scope ?? 'all',
     total: results.length,
     ok,
     broken,
     blocked,
     errors,
+    renamed,
+    archived,
+    stale,
+    githubMetadataUnknown,
+    githubMetadata: {
+      repositories: repositories.size,
+      unknownRepositories: unknownRepositories.size,
+      complete: unknownRepositories.size === 0
+    },
     results
   }
 }
 
 // ---- Changed-in-PR mode ------------------------------------------------------
 
-/** Entry URLs whose URL appears on a line added relative to `base`. */
-export function changedEntryUrls(base: string, entries: readonly EntryUrl[]): EntryUrl[] {
+/** URLs from `entries` whose URL appears on a line added relative to `base` within `paths`. */
+export function changedUrls(base: string, entries: readonly EntryUrl[], paths: readonly string[] = ['docs']): EntryUrl[] {
   let diff: string
   try {
-    diff = execFileSync('git', ['diff', '--unified=0', `${base}...HEAD`, '--', 'docs/apps-and-modules'], {
+    diff = execFileSync('git', ['diff', '--unified=0', `${base}...HEAD`, '--', ...paths], {
       cwd: ROOT,
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
@@ -505,11 +785,17 @@ export function changedEntryUrls(base: string, entries: readonly EntryUrl[]): En
   return entries.filter((entry) => added.has(entry.url))
 }
 
+/** Entry URLs added or changed relative to `base` (the pre-scope-selection `--changed` behavior). */
+export function changedEntryUrls(base: string, entries: readonly EntryUrl[]): EntryUrl[] {
+  return changedUrls(base, entries, ['docs/apps-and-modules'])
+}
+
 // ---- CLI -----------------------------------------------------------------------
 
 export interface CliOptions {
   mode: 'all' | 'changed'
   base: string | null
+  scope: LinkScope
   concurrency: number
   timeoutMs: number
   retries: number
@@ -522,8 +808,9 @@ export interface CliOptions {
 
 const USAGE = `Usage: bun scripts/check-external-links.ts [options]
 
-  (default)             check every unique entry URL
+  (default)             check every unique URL in scope (default scope: all)
   --changed[=<ref>]     only URLs added/changed vs <ref> (default: $BASE_SHA or origin/main)
+  --scope=<scope>       entries (apps & modules only), docs (guides/resources/etc.) or all (default all)
   --concurrency=<n>     requests in flight (default ${DEFAULT_CONCURRENCY})
   --timeout=<ms>        per-request timeout (default ${DEFAULT_TIMEOUT_MS})
   --retries=<n>         retries on 429/5xx/network errors (default ${DEFAULT_RETRIES})
@@ -531,12 +818,15 @@ const USAGE = `Usage: bun scripts/check-external-links.ts [options]
   --cache-file=<path>   cache file (default .cache/external-link-cache.json); --no-cache disables
   --json-out=<path>     also write the JSON report to <path>
   --report-only         exit 0 even when broken URLs are found (scheduled audits)
+  (env)                 GITHUB_TOKEN/GH_TOKEN enables batched GitHub metadata checks; without it
+                        GitHub links are reported as metadata-unknown (renames/archiving unchecked)
   --help`
 
 export function parseArgs(argv: readonly string[]): CliOptions {
   const options: CliOptions = {
     mode: 'all',
     base: null,
+    scope: 'all',
     concurrency: DEFAULT_CONCURRENCY,
     timeoutMs: DEFAULT_TIMEOUT_MS,
     retries: DEFAULT_RETRIES,
@@ -570,6 +860,12 @@ export function parseArgs(argv: readonly string[]): CliOptions {
         options.base = candidate ?? null
         break
       }
+      case '--scope': {
+        const value = valueOf(flag, next())
+        if (value !== 'entries' && value !== 'docs' && value !== 'all') throw new Error(`--scope must be entries, docs or all, got "${value}". ${USAGE}`)
+        options.scope = value
+        break
+      }
       case '--concurrency': options.concurrency = intOf(flag, next()); break
       case '--timeout': options.timeoutMs = intOf(flag, next()); break
       case '--retries': options.retries = intOf(flag, next()); break
@@ -600,12 +896,14 @@ if (import.meta.main) {
     if (cli.help) {
       console.log(USAGE)
     } else {
-      const allEntries = collectEntryUrls(parseEntries())
-      const selected = cli.mode === 'changed' ? changedEntryUrls(cli.base!, allEntries) : allEntries
-      const locations = new Map(allEntries.map((entry) => [entry.url, entry.locations.join(', ')]))
+      const entryUrls = cli.scope === 'docs' ? [] : collectEntryUrls(parseEntries())
+      const allEntries = cli.scope === 'entries' ? entryUrls : mergeEntryUrls(entryUrls, collectDocUrls())
+      const diffPaths = cli.scope === 'entries' ? ['docs/apps-and-modules'] : ['docs']
+      const selected = cli.mode === 'changed' ? changedUrls(cli.base!, allEntries, diffPaths) : allEntries
       const report = await checkExternalLinks(selected, {
         mode: cli.mode,
         base: cli.base,
+        scope: cli.scope,
         concurrency: cli.concurrency,
         timeoutMs: cli.timeoutMs,
         retries: cli.retries,
@@ -613,23 +911,40 @@ if (import.meta.main) {
         cacheFile: cli.cacheFile,
         githubToken: process.env.GITHUB_TOKEN || process.env.GH_TOKEN || null
       })
-      const scope = cli.mode === 'changed' ? `changed vs ${cli.base}` : 'all'
-      console.log(`checked ${report.total} unique external entry URLs (${scope}): ${report.ok} ok, ${report.broken.length} broken, ${report.blocked.length} blocked, ${report.errors.length} errors`)
-      for (const result of report.broken) console.error(`${locations.get(result.url) ?? result.url}: broken ${result.url} -> ${result.message} (${result.attempts} attempts)`)
-      for (const result of report.errors) console.error(`${locations.get(result.url) ?? result.url}: error ${result.url} -> ${result.message} (${result.attempts} attempts)`)
-      for (const result of report.blocked) console.warn(`${locations.get(result.url) ?? result.url}: blocked (inconclusive) ${result.url} -> ${result.message}`)
+      const checkedScope = cli.mode === 'changed' ? `changed vs ${cli.base}` : `all (${cli.scope})`
+      const metadataNote = report.githubMetadata.repositories > 0
+        ? `, ${report.githubMetadata.unknownRepositories}/${report.githubMetadata.repositories} GitHub metadata unavailable`
+        : ''
+      console.log(`checked ${report.total} unique external URLs (${checkedScope}): ${report.ok} ok, ${report.broken.length} broken, ${report.blocked.length} blocked, ${report.errors.length} errors, ${report.renamed.length} renamed, ${report.archived.length} archived, ${report.stale.length} stale${metadataNote}`)
+      const at = (result: LinkResult): string => result.locations.length > 0 ? result.locations.join(', ') : result.url
+      for (const result of report.broken) console.error(`${at(result)}: broken ${result.url} -> ${result.message} (${result.attempts} attempts)`)
+      for (const result of report.errors) console.error(`${at(result)}: error ${result.url} -> ${result.message} (${result.attempts} attempts)`)
+      for (const result of report.blocked) console.warn(`${at(result)}: blocked (inconclusive) ${result.url} -> ${result.message}`)
+      for (const result of report.renamed) console.warn(`${at(result)}: renamed ${result.url} -> ${result.canonicalUrl ?? '?'} (update to the canonical URL)`)
+      for (const result of report.archived) console.warn(`${at(result)}: archived upstream ${result.url} (last push ${result.pushedAt ?? 'unknown'})`)
+      for (const result of report.stale) console.warn(`${at(result)}: stale (no push since ${result.pushedAt ?? '?'}) ${result.url}`)
+      for (const result of report.githubMetadataUnknown) console.warn(`${at(result)}: GitHub metadata unavailable (${result.githubMetadataMessage ?? 'GitHub API lookup failed'}); renamed/archived/stale not checked for ${result.url}`)
       if (cli.jsonOut) {
         mkdirSync(dirname(resolve(cli.jsonOut)), { recursive: true })
-        // Locations make the JSON report directly usable as an issue body source.
-        const located = {
-          ...report,
-          broken: report.broken.map((r) => ({ ...r, locations: locations.get(r.url) ?? '' })),
-          blocked: report.blocked.map((r) => ({ ...r, locations: locations.get(r.url) ?? '' })),
-          errors: report.errors.map((r) => ({ ...r, locations: locations.get(r.url) ?? '' }))
-        }
-        writeFileSync(cli.jsonOut, `${JSON.stringify(located, null, 2)}\n`)
+        writeFileSync(cli.jsonOut, `${JSON.stringify(report, null, 2)}\n`)
       }
       if (!cli.reportOnly && (report.broken.length > 0 || report.errors.length > 0)) process.exitCode = 1
+      // A PR should link the canonical repository, not a redirect to one.
+      // Archived/stale upstreams only warn here: failing on them would block
+      // every maintenance edit to an archived entry, however small. The
+      // weekly audit reports them for maintainer review instead.
+      // An incomplete metadata audit is not a successful one: without a
+      // working GitHub lookup (or a token) renames/archiving went unchecked.
+      // Scheduled audits use --report-only and surface this in their issue
+      // instead of failing the workflow step that reports it.
+      if (!cli.reportOnly && report.githubMetadata.unknownRepositories > 0) {
+        console.error(`GitHub metadata could not be checked for ${report.githubMetadata.unknownRepositories} of ${report.githubMetadata.repositories} repositories (see warnings above); the audit is incomplete — retry when the GitHub API is reachable and GITHUB_TOKEN/GH_TOKEN is set`)
+        process.exitCode = 1
+      }
+      if (!cli.reportOnly && cli.mode === 'changed' && report.renamed.length > 0) {
+        console.error('changed links point at renamed or transferred GitHub repositories (see warnings above); update them to the canonical URL')
+        process.exitCode = 1
+      }
     }
   }
 }

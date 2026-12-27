@@ -116,17 +116,17 @@ Exploits such as **DirtyFrag (CVE-2026-43284)** and **GhostLock (CVE-2026-43499)
 ## Root Detection & Testing
 
 - **[⭐ Android-Native-Root-Detector](https://github.com/reveny/Android-Native-Root-Detector)** - Detects root on Android devices. `FOSS`
-- **[⭐ Duck Detector Fork](https://github.com/rrr333nnn333/Duck-Detector-Refactoring)** - Checks Android devices for root, hooking, boot-state, attestation and virtualization signals. `FOSS`
 - **[Android-Device-Trust](https://github.com/reveny/Android-Device-Trust)** - Android device attestation and fingerprinting tool. `FOSS`
 - **[Chunqiu Detector](https://github.com/mingzun09/Chunqiu-Detector-Problem-solution)** - Solutions, scripts, and modules for bypassing and troubleshooting Chunqiu Detector checks on rooted Android devices. `FOSS`
 - **[Detection](https://github.com/rushiranpise/detection)** - Lists Android apps and tools that test a device for root, Xposed/LSPosed modules, custom ROMs, unlocked bootloaders, SafetyNet and Play Integrity, with package names and versions. `Proprietary`
 - **[DirtySepolicy](https://github.com/LSPosed/DirtySepolicy)** - Queries the device SELinux policy from an app zygote and reports the dirty rules injected by userspace root and hooking solutions. `FOSS`
 - **[Duck Detector](https://github.com/eltavine/Duck-Detector-Refactoring)** - Android environment integrity inspection tool for root, hook, bootloader, SELinux, virtualization, and attestation signals. `FOSS`
+- **[Duck Detector Fork](https://github.com/rrr333nnn333/Duck-Detector-Refactoring)** - Checks Android devices for root, hooking, boot-state, attestation and virtualization signals. `FOSS`
 - **[FOSS Root Checker](https://github.com/Chill-Astro/FOSS-Root-Checker)** - Root checker that shows the checks it runs, with an offline build that leaves out the update checker. `FOSS`
 - **[GarudaDefender](https://github.com/kikyps/GarudaDefender)** - RASP sample that reports root, hooking, emulator, debugger and memory-patch signals, shipped as an APK to test the framework's detection. `Proprietary`
 - **[JingMatrix Demo App](https://github.com/JingMatrix/Demo)** - A demo app to detect Zygote injections. `FOSS`
 - **[Key Attestation](https://github.com/VisionR1/KeyAttestation)** - Generates, saves, parses and verifies Android key and ID attestation certificate chains for self-testing and diagnostics. `FOSS`
-- **[Kknd Root Detector](https://github.com/juanma0511/Kknd_Root_Detector)** - Deep root, hook framework, SELinux and system integrity detection combining native C++ and Kotlin checks. `FOSS`
+- **[Kknd Root Detector](https://github.com/juanma0511/kknd-Root-Detector)** - Deep root, hook framework, SELinux and system integrity detection combining native C++ and Kotlin checks. `FOSS`
 - **[MagiskDetection](https://github.com/apkunpacker/MagiskDetection)** - Collects proof-of-concept apps for detecting root and Magisk. `Proprietary`
 - **[PIF Detector](https://github.com/IR0NBYTE/playIntegrityFixDetector)** - Detects modifications, bypasses or fixes applied to the Google Play Integrity API. `FOSS` `[M]` `[K]` `[A]`
 - **[Play Integrity Alert](https://github.com/Xiddoc/PlayIntegrityAlert)** - Notifies when an app calls the Play Integrity API. `FOSS` `[LSP]`
@@ -164,7 +164,6 @@ Since Google's mid-2025 changes, `DEVICE_INTEGRITY` requires a **locked bootload
 - **[IsolPolicy](https://github.com/MhmRdd/Isolation-Policy)** - Blocks `useAppZygote` service spawns for selected apps in `system_server` to prevent `app_zygote` SELinux probing; archived. `FOSS` `[LSP]`
 - **[KernelNoSu](https://github.com/fatalcoder524/kernelnosu)** - Replaces KernelSU's kprobe-based su compatibility with a stealth su binary. Needs a kernel carrying the KernelNoSU core_hook patch. `FOSS` `[K]`
 - **[Komodo Build Props](https://github.com/Elcapitanoe/Komodo-Build-Prop#komodo-build-props)** - Spoofs your device as a Pixel 9 Pro XL (komodo). `FOSS` `[M]` `[K]` `[A]`
-- **[KSU SELinux Filter](https://github.com/wqhlgr/ksu-selinux-filter)** - Kernel module that compares the live SELinux policy against the factory policy and hides the added types and rules from apps. Android 12-17 GKI. `FOSS` `[K]`
 - **[OhMyKeymint](https://github.com/qwq233/OhMyKeymint)** - Custom keystore implementation for Android Keystore Spoofer. `FOSS` `[M]` `[K]`
 - **[OhMyKeymint-webui-addon](https://github.com/Najip/OhMyKeymint-webui-addon)** - Provides a WebUI to configure OhMyKeymint target apps, trust values, device identity, filters and keyboxes. `FOSS` `[M]` `[K]` `[A]`
 - **[Play Integrity Fix (inject)](https://github.com/KOWX712/PlayIntegrityFix)** - Actively maintained fork using injected GMS/Play Store spoofing with a WebUI. `FOSS` `[M]`
@@ -181,7 +180,7 @@ Since Google's mid-2025 changes, `DEVICE_INTEGRITY` requires a **locked bootload
 - **[TrickyStore](https://github.com/5ec1cff/TrickyStore)** - Modifies the Android key attestation certificate chain using a keybox. `Proprietary` `[M]` `[K]`
 - **[TrickyStore OSS](https://github.com/beakthoven/TrickyStoreOSS)** - Modifies Android key attestations using an optional keybox and configurable target apps. `FOSS` `[M]`
 - **[UID Filter](https://github.com/longze777/UID-)** - Filters getpriority UID checks for selected apps using Zygisk on arm64 Android 13+. `FOSS`
-- **[YuriKey](https://github.com/dpejoh/yurikey)** - Configures keybox-based attestation with Tricky Store or TEESimulator for Play Integrity. `FOSS` `[M]` `[K]` `[A]`
+- **[YuriKey](https://github.com/Yurii0307/yurikey)** - Configures keybox-based attestation with Tricky Store or TEESimulator for Play Integrity. `FOSS` `[M]` `[K]` `[A]`
 - **[Zygisk Assistant](https://github.com/snake-4/Zygisk-Assistant)** - Hides root on KernelSU, Magisk and APatch using Zygisk. `FOSS` `[M]` `[K]` `[A]`
 - **[zygisk_iohide](https://github.com/ymceric1/zygisk_iohide)** - Hides `/proc/self/io` counters from selected apps using eBPF kprobes. `FOSS` `[M]` `[K]` `[A]`
 

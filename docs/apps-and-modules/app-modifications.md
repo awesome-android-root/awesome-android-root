@@ -189,10 +189,10 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 
 ### WhatsApp
 
-- **[⭐ WAEnhancer](https://github.com/Dev4Mod/WaEnhancer)** - Adds privacy controls, deleted-message recovery and media downloads to WhatsApp. `FOSS` `[LSP]`
+- **[⭐ WAEnhancer](https://github.com/Waenhancer-Dev/WaEnhancer)** - Adds privacy controls, deleted-message recovery and media downloads to WhatsApp. `FOSS` `[LSP]`
 - **[F**kMeta](https://github.com/fzer0x/FuckMeta)** - Blocks Meta AI in WhatsApp, including its floating button, suggestions and prompt shortcuts. Closed source; Android 11 and newer with LSPosed. `Proprietary` `[LSP]`
 - **[WaDeepDark](https://github.com/Dhangofa/WaDeepDark)** - Forces black backgrounds in the official WhatsApp client on rooted devices. Needs LSPosed; Android 9 and newer. `FOSS` `[LSP]`
-- **[WaEnhancer X](https://github.com/WaEnhancerX/WaEnhancerX)** - Adds privacy, anti-delete, media and interface controls to WhatsApp and WhatsApp Business. `FOSS` `[LSP]`
+- **[WaEnhancer X](https://github.com/WaEnhancerX/WaEnhancer)** - Adds privacy, anti-delete, media and interface controls to WhatsApp and WhatsApp Business. `FOSS` `[LSP]`
 - **[WAPlus](https://github.com/RevealedSoulEven/WAPlusXposed)** - Unlocks selected themes, icons and other customization features in WhatsApp and WhatsApp Business. `FOSS` `[LSP]`
 - **[WaThemer](https://github.com/ayane-04/wathemer)** - Themes WhatsApp with custom colors, chat bubble shapes, wallpapers, fonts, icons, system bars and a Liquid Glass mode. Requires Android 12+. `FOSS` `[LSP]`
 - **[WhatsPosed](https://github.com/cq61tech/WhatsPosed)** - Adds privacy controls, anti-delete, media and theme options to WhatsApp and WhatsApp Business. `FOSS` `[LSP]`

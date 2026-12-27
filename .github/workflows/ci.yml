@@ -40,6 +40,9 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version
+          # No install cache: CI measured cache restore slower than a cold
+          # `bun install --frozen-lockfile` (see scripts/README.md).
+          no-cache: true
 
       # vitepress and other node-shebang bins run under Node; bun run does not
       # substitute Bun for them. Node stays pinned via .nvmrc.
@@ -57,22 +60,28 @@ jobs:
 
       # Independent checks run concurrently in one runner: internal links,
       # all four typecheck environments (each has its own
-      # *.bun-check.tsbuildinfo, so parallel runs cannot clash) and the unit
-      # tests do not depend on each other or on the VitePress build.
-      # Entry lint is intentionally not repeated here: docs:build's
-      # index:build step now exits nonzero on lint errors, so the build
-      # gates on it without a second parse of the category files.
-      - name: Internal links, typecheck and unit tests (parallel)
-        run: bun run --parallel check:links typecheck test
-
-      # Only URLs added/changed by the PR are fetched, so this is cheap and
-      # needs no baseline. Full audits run weekly (external-links.yml).
-      - name: Check external links added or changed in this PR
-        if: github.event_name == 'pull_request'
+      # *.bun-check.tsbuildinfo, so parallel runs cannot clash), the unit
+      # tests, and — on pull requests only — the changed-only external link
+      # check in the same parallel group. The external check fetches just
+      # the URLs this PR adds/changes (network-bound, measured 4s on a
+      # 35-URL PR), so overlapping it costs nothing when URLs are few and
+      # saves its whole duration when they are many; on pushes it is left
+      # out entirely so --changed never diffs against a missing base.
+      # Full external audits run weekly (external-links.yml). Entry lint
+      # is intentionally not repeated here: docs:build's index:build step
+      # exits nonzero on lint errors, so the build gates on it without a
+      # second parse of the category files.
+      - name: Pre-build checks (parallel)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bun run check:external -- --changed="$BASE_SHA"
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            bun run --parallel check:links typecheck test check:external:changed
+          else
+            bun run --parallel check:links typecheck test
+          fi
 
 
       # index:build inside docs:build lints the entries (exiting nonzero on
@@ -87,6 +96,30 @@ jobs:
       # puppeteer-core uses; do not download Chromium or install OS packages.
       - name: Validate built outputs (llms and browser, parallel)
         run: bun run --parallel test:llms test:browser
+
+      # Every pull request gets the built site as a workflow artifact,
+      # including forks: the Cloudflare deploy below needs repository
+      # secrets, which GitHub withholds from fork pull requests, so fork
+      # PRs previously had checks but no preview at all.
+      - name: Upload pull request preview artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-preview-pr-${{ github.event.pull_request.number }}
+          path: docs/.vitepress/dist
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Note the fork preview artifact in the workflow summary
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          {
+            echo "### Fork pull request preview"
+            echo ""
+            echo "The checks above gate this PR. No Cloudflare preview is deployed for fork pull requests (repository secrets are withheld), so download the `site-preview-pr-${{ github.event.pull_request.number }}` artifact from this run's Artifacts section, unpack it, and open `index.html` to preview the built site."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # Deploy the validated workspace directly. A second runner and artifact
       # upload/download only repeated checkout/runtime/cache setup.

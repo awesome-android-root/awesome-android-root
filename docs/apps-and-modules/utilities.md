@@ -64,7 +64,7 @@ Browse Android utilities for file transfer, power controls, sharing, communicati
 - **[FerryQR](https://github.com/lcebot/ferryqr)** - Scans QR codes and opens them in the relevant app, with LSPosed support for selected in-app scanners. `FOSS` `[LSP]`
 - **[HyperCopy](https://github.com/1812z/HyperCopy)** - Opens copied links, addresses and tracking numbers in matching apps using configurable rules. LSPosed or Shizuku; cloud rules are fetched online. `Proprietary` `[LSP]`
 - **[No Photo Picker API](https://github.com/yureitzk/NoPhotoPickerAPI)** - Bypasses the Android Photo Picker API and lets apps use the classic document/file picker. `FOSS` `[LSP]`
-- **[NoBrowser](https://github.com/SoL01St/exlindev)** - Opens links from supported apps in an external browser instead of their built-in browsers. `FOSS` `[LSP]`
+- **[NoBrowser](https://github.com/SoL01St/exlinkdev)** - Opens links from supported apps in an external browser instead of their built-in browsers. `FOSS` `[LSP]`
 
 ## Sync & File Transfer
 

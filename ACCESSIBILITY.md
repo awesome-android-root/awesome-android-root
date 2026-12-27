@@ -17,4 +17,4 @@ This covers the Awesome Android Root website ([awesome-android-root.xyz](https:/
 
 ## Reporting a barrier
 
-[Open a bug report](https://github.com/awesome-android-root/awesome-android-root/issues/new?template=bug-report.md) with the page URL or file path, what you expected, and what happened. Browser, assistive technology, and screenshot details help but are optional.
+[Open a bug report](https://github.com/awesome-android-root/awesome-android-root/issues/new?template=bug-report.yml) with the page URL or file path, what you expected, and what happened. Browser, assistive technology, and screenshot details help but are optional.
