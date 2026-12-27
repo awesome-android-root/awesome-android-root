@@ -302,6 +302,8 @@ describe('WebMCP', () => {
 
 describe('accessibility', () => {
   test('axe reports no critical violations on representative pages', async () => {
+    // Three goto+axe rounds exceed the suite's 30s test timeout on CI
+    // runners; the per-test timeout below (180s) is the real budget.
     page.setDefaultTimeout(30_000)
     const axePath = join(import.meta.dir, '..', 'node_modules', 'axe-core', 'axe.min.js')
     const critical: string[] = []
@@ -327,6 +329,7 @@ describe('accessibility', () => {
           nodes: violation.nodes.length
         }))
       })
+      console.log(`axe done ${route || '/'}: ${violations.length} violation(s)`)
       for (const violation of violations) {
         const line = `${route || '/'}: ${violation.id} (${violation.impact}, ${violation.nodes} node${violation.nodes === 1 ? '' : 's'})`
         if (violation.impact === 'critical') critical.push(line)
@@ -340,5 +343,5 @@ describe('accessibility', () => {
     for (const line of critical) console.log(`::error::axe critical violation: ${line}`)
     for (const line of serious) console.log(`::warning::axe serious violation: ${line}`)
     expect(critical).toEqual([])
-  })
+  }, 180_000)
 })
