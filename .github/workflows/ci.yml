@@ -95,6 +95,16 @@ jobs:
       # including forks: the Cloudflare deploy below needs repository
       # secrets, which GitHub withholds from fork pull requests, so fork
       # PRs previously had checks but no preview at all.
+      # TEMP DEBUG: capture validation outputs as annotations.
+      - name: Dump validation details (debug)
+        if: failure()
+        run: |
+          mkdir -p diag
+          bun run test:llms > diag/llms.log 2>&1 || true
+          bun run test:a11y > diag/a11y.log 2>&1 || true
+          bun run test:browser > diag/browser.log 2>&1 || true
+          grep -hE "\(fail\)|error:|Timeout|axe" diag/*.log | head -40 | while IFS= read -r line; do echo "::error::diag $line"; done || true
+
       - name: Upload pull request preview artifact
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
