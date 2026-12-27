@@ -71,6 +71,7 @@ const APP_CATEGORIES: LinkedGroup[] = [
     ['NothingOS', 'nothingos'],
     ['One UI (Samsung)', 'one-ui-samsung'],
     ['Onyx', 'onyx'],
+    ['OriginOS (vivo)', 'originos-vivo'],
     ['Oxygen OS (OnePlus)', 'oxygen-os-oneplus'],
     ['ZUI', 'zui'],
     ['Boot & Startup', 'boot-startup'],
