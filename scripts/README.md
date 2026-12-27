@@ -201,8 +201,10 @@ upstream (`archived`), and repositories with no push for over 18 months
 (`stale`, the contributing guide's maintenance window), plus stargazer
 counts, last-push dates and latest release tags on each GitHub result. All
 three lists have working links with upkeep needed; the weekly workflow
-reports them and a `--changed` run fails on them, so new links use
-canonical, maintained upstreams.
+reports them for review and a `--changed` run fails on renamed
+repositories, so new links use canonical URLs (archived/stale newcomer
+links warn rather than fail, so maintenance edits to archived entries are
+not blocked forever).
 
 Modes: a full audit by default (the weekly `external-links.yml` workflow,
 which opens/updates a single tracking issue and closes it once every list is

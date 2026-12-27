@@ -36,9 +36,10 @@
  * does not prove the link is dead) and `error` (network/timeout/DNS).
  * The exit code is nonzero when any URL is broken or errored, unless
  * `--report-only` is passed; blocked URLs never fail the run on their own.
- * In `--changed` mode (without `--report-only`) a renamed, archived or
- * stale GitHub repository also fails, so new links use canonical,
- * maintained upstreams; full audits only report them.
+ * In `--changed` mode (without `--report-only`) a renamed GitHub
+ * repository also fails, so new links use the canonical URL; archived and
+ * stale repositories only warn there (and report weekly), because any
+ * maintenance edit to an archived entry would otherwise fail forever.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -868,10 +869,12 @@ if (import.meta.main) {
         writeFileSync(cli.jsonOut, `${JSON.stringify(report, null, 2)}\n`)
       }
       if (!cli.reportOnly && (report.broken.length > 0 || report.errors.length > 0)) process.exitCode = 1
-      // A PR should link the canonical, maintained repository, not a redirect
-      // to one or an archived/stale upstream. Full audits only report these.
-      if (!cli.reportOnly && cli.mode === 'changed' && (report.renamed.length > 0 || report.archived.length > 0 || report.stale.length > 0)) {
-        console.error('changed links point at renamed, archived or stale GitHub repositories (see warnings above); update them to the canonical, maintained upstream')
+      // A PR should link the canonical repository, not a redirect to one.
+      // Archived/stale upstreams only warn here: failing on them would block
+      // every maintenance edit to an archived entry, however small. The
+      // weekly audit reports them for maintainer review instead.
+      if (!cli.reportOnly && cli.mode === 'changed' && report.renamed.length > 0) {
+        console.error('changed links point at renamed or transferred GitHub repositories (see warnings above); update them to the canonical URL')
         process.exitCode = 1
       }
     }
