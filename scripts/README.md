@@ -111,16 +111,19 @@ verbatim, but `x/index.md` is published at `/x.md`, so a relative link such as
 
 `llms.txt` itself comes from the plugin's `customLLMsTxtTemplate`, using the
 dedicated LLM navigation in `docs/.vitepress/site/llms.ts` (`LLMS_SECTIONS`).
-That list names every page exactly once; the human sidebar in `sidebar.ts`
-repeats groups per route on purpose and is not used for `llms.txt`. A new page
-must be added to `LLMS_SECTIONS` or to `UNLISTED_PAGES` in `page-index.ts`, otherwise
+Its template includes the plugin's v2.1 `{baseUrl}` variable, configured to the
+absolute site URL including `SITE_BASE`. The plugin emits H2 file-list sections
+directly; the final pass only collapses extra blank lines. That list names every
+page exactly once; the human sidebar in `sidebar.ts` repeats groups per route on
+purpose and is not used for `llms.txt`. A new page must be added to
+`LLMS_SECTIONS` or to `UNLISTED_PAGES` in `page-index.ts`, otherwise
 `tests/unit/llms.test.ts` fails.
 
 `bun run test:llms` (`tests/llms.spec.ts`) checks the built output without a
-server or browser: `llms.txt` lists every page and the bundle exactly once,
-`llms-full.txt` holds every page once and matches the copies, and every link in
-every Markdown copy reaches the same page, file and anchor as its source link,
-through the published Markdown URL.
+server or browser: `llms.txt` declares its base URL and lists every page and the
+bundle exactly once, `llms-full.txt` holds every page once and matches the
+copies, and every link in every Markdown copy reaches the same page, file and
+anchor as its source link, through the published Markdown URL.
 
 ## docs/.vitepress/markdown
 

@@ -13,6 +13,7 @@
  * a published page is missing or listed twice.
  */
 import type { DefaultTheme } from 'vitepress'
+import { SITE } from './seo.ts'
 
 export interface LlmsSection {
   text: string
@@ -99,16 +100,20 @@ export const LLMS_DESCRIPTION =
 
 const withBase = (base: string, path: string) => `${base.replace(/\/$/, '')}${path}`
 
+/** Absolute site root used by llms.txt v2.1 to resolve relative links. */
+export const llmsBaseUrl = (base: string): string => `${SITE}${withBase(base, '/')}`
+
 /**
  * `llms.txt` layout for vitepress-plugin-llms. `{toc}` is generated from
- * LLMS_SECTIONS; the plugin emits its section headings as `###`, and the build
- * promotes them to the `##` file-list sections that llmstxt.org specifies
- * (see scripts/llms-output.ts).
+ * LLMS_SECTIONS, and the plugin emits v2.1 H2 file-list sections directly.
+ * `{baseUrl}` is populated from the absolute site URL, including `SITE_BASE`.
  */
 export function llmsTxtTemplate(base: string): string {
   return `# {title}
 
 {description}
+
+{baseUrl}
 
 {details}
 

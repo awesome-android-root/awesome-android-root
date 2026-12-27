@@ -17,8 +17,8 @@
  * 2. Rebuilds `llms-full.txt` from the same rewritten copies, in the
  *    `LLMS_SECTIONS` reading order, behind a short introduction and a document
  *    directory, with explicit markers between documents.
- * 3. Promotes the plugin's `###` section headings in `llms.txt` to the `##`
- *    file-list sections that llmstxt.org specifies.
+ * 3. Normalizes spacing in the plugin's `llms.txt`. Since plugin 1.16, its
+ *    file-list sections are already H2 headings under llms.txt v2.1.
  *
  * node:fs APIs only: this module is bundled into VitePress's config, where the
  * Bun global is not defined.
@@ -237,15 +237,11 @@ Each of the ${total} documents below starts with a \`<!-- document N of ${total}
 }
 
 /**
- * `llms.txt` sections as `##` file lists; the plugin renders sidebar groups as
- * `###`. Also collapses the extra blank lines left around the generated TOC
- * (llms.txt is a plain link index with no code blocks).
+ * Collapse extra blank lines left around template variables. The plugin now
+ * emits H2 file-list sections itself, so no heading promotion is needed.
  */
-function promoteSectionHeadings(llmsTxt: string, sections: readonly LlmsSection[]): string {
-  const names = new Set([...sections.map((section) => section.text), 'Other'])
-  return llmsTxt
-    .replace(/^### (.+)$/gm, (line, name: string) => (names.has(name) ? `## ${name}` : line))
-    .replace(/\n{3,}/g, '\n\n')
+function normalizeLlmsTxt(llmsTxt: string): string {
+  return llmsTxt.replace(/\n{3,}/g, '\n\n')
 }
 
 export interface FinalizeOptions {
@@ -285,7 +281,7 @@ export async function finalizeLlmsOutputs(options: FinalizeOptions): Promise<Fin
   await writeFile(join(options.outDir, 'llms-full.txt'), composeFullBundle({ ...options, documents }))
 
   const llmsFile = join(options.outDir, 'llms.txt')
-  await writeFile(llmsFile, promoteSectionHeadings(await readFile(llmsFile, 'utf8'), options.sections))
+  await writeFile(llmsFile, normalizeLlmsTxt(await readFile(llmsFile, 'utf8')))
 
   return { copies: finals.size, links, documents: documents.length }
 }
