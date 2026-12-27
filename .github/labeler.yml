@@ -23,4 +23,4 @@ dependencies:
 
 github_actions:
   - changed-files:
-      - any-glob-to-any-file: ['.github/workflows/**', '.github/labeler.yml', '.github/dependabot.yml', '.github/zizmor.yml']
+      - any-glob-to-any-file: ['.github/workflows/**', '.github/labeler.yml', '.github/dependabot.yml']
