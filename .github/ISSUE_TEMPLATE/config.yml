@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: GitHub Discussions
+    url: https://github.com/awesome-android-root/awesome-android-root/discussions
+    about: Ask questions and discuss ideas with the community.
+  - name: FAQ
+    url: https://awesome-android-root.xyz/faqs
+    about: Answers to common rooting questions before opening an issue.
+  - name: Troubleshooting
+    url: https://awesome-android-root.xyz/troubleshooting
+    about: Fixes for bootloops, Play Integrity failures and other common problems.
+  - name: Security advisories
+    url: https://github.com/awesome-android-root/awesome-android-root/security/advisories/new
+    about: Report vulnerabilities privately instead of opening a public issue.

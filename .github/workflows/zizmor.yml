@@ -1,0 +1,45 @@
+name: Workflow security (zizmor)
+
+# Static analysis of every workflow (see .github/zizmor.yml for the pinning
+# policy). Runs when workflow files change and weekly, so a newly disclosed
+# risky pattern in unchanged workflows still surfaces. Findings fail the
+# check instead of uploading SARIF: this repository has no required status
+# checks or rulesets to gate merges on code-scanning results, so a visible
+# failure is the enforceable signal.
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+      - '.github/zizmor.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - '.github/zizmor.yml'
+  schedule:
+    - cron: "0 6 * * 3" # Wednesdays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zizmor-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Audit workflows with zizmor
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false

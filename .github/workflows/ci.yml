@@ -37,9 +37,12 @@ jobs:
           persist-credentials: false
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: .bun-version
+          # No install cache: CI measured cache restore slower than a cold
+          # `bun install --frozen-lockfile` (see scripts/README.md).
+          no-cache: true
 
       # vitepress and other node-shebang bins run under Node; bun run does not
       # substitute Bun for them. Node stays pinned via .nvmrc.
@@ -88,6 +91,30 @@ jobs:
       - name: Validate built outputs (llms and browser, parallel)
         run: bun run --parallel test:llms test:browser
 
+      # Every pull request gets the built site as a workflow artifact,
+      # including forks: the Cloudflare deploy below needs repository
+      # secrets, which GitHub withholds from fork pull requests, so fork
+      # PRs previously had checks but no preview at all.
+      - name: Upload pull request preview artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-preview-pr-${{ github.event.pull_request.number }}
+          path: docs/.vitepress/dist
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Note the fork preview artifact in the workflow summary
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          {
+            echo "### Fork pull request preview"
+            echo ""
+            echo "The checks above gate this PR. No Cloudflare preview is deployed for fork pull requests (repository secrets are withheld), so download the `site-preview-pr-${{ github.event.pull_request.number }}` artifact from this run's Artifacts section, unpack it, and open `index.html` to preview the built site."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # Deploy the validated workspace directly. A second runner and artifact
       # upload/download only repeated checkout/runtime/cache setup.
       - name: Deploy to Cloudflare Pages
@@ -101,7 +128,7 @@ jobs:
             )
           )
         id: deploy
-        uses: cloudflare/wrangler-action@v4
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

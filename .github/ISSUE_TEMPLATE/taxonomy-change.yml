@@ -1,0 +1,68 @@
+name: Taxonomy Change
+description: Propose a reorganization of the Apps & Modules category structure (docs/apps-and-modules)
+title: '[TAXONOMY] '
+labels: [taxonomy, discussion]
+body:
+  - type: input
+    id: current-category
+    attributes:
+      label: Current category/section
+      description: What section do you want to move, rename, merge, or split?
+    validations:
+      required: true
+  - type: checkboxes
+    id: proposed-change
+    attributes:
+      label: Proposed change
+      options:
+        - label: Move to different parent
+        - label: Rename section
+        - label: Merge with another section
+        - label: Split into multiple sections
+        - label: New top-level category needed
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Rationale
+      description: Why should this change happen? Explain the reasoning, e.g. better discoverability, logical grouping, consistency with other sections.
+    validations:
+      required: true
+  - type: input
+    id: affected-entries
+    attributes:
+      label: Impact — Affected entries
+      description: Approximate count.
+  - type: textarea
+    id: affected-pages
+    attributes:
+      label: Impact — Affected category pages / sub-sections
+      description: List them.
+  - type: dropdown
+    id: nav-changes
+    attributes:
+      label: Impact — Navigation/sidebar changes needed
+      options:
+        - 'Yes'
+        - 'No'
+  - type: dropdown
+    id: url-changes
+    attributes:
+      label: Impact — URL/anchor changes needed
+      options:
+        - 'Yes'
+        - 'No'
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: What other approaches did you think about?
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I've searched existing issues for similar proposals
+        - label: I'm ready to help implement this (submit a PR)
+        - label: I understand this may affect the VitePress website build

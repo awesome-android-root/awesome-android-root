@@ -1,0 +1,107 @@
+name: App/Module Suggestion
+description: Suggest a new root app or module for inclusion
+title: '[APP/MODULE] '
+labels: [enhancement, app-suggestion]
+body:
+  - type: input
+    id: app-name
+    attributes:
+      label: Name
+      placeholder: e.g. AdAway
+    validations:
+      required: true
+  - type: dropdown
+    id: app-type
+    attributes:
+      label: Type
+      options:
+        - Root App
+        - Magisk Module
+        - KernelSU Module
+        - LSPosed Module
+    validations:
+      required: true
+  - type: dropdown
+    id: app-category
+    attributes:
+      label: Category
+      description: Choose the topic page in docs/apps-and-modules/ that fits best.
+      options:
+        - Root Management
+        - System
+        - Debloating
+        - Performance & Battery
+        - Privacy
+        - Security
+        - Ad Blocking
+        - App Modifications
+        - File Management
+        - Backup & Restore
+        - Customization
+        - Audio
+        - Networking
+        - Gaming
+        - Development & Automation
+        - General Utilities
+    validations:
+      required: true
+  - type: input
+    id: source-link
+    attributes:
+      label: Source Code / Main Link
+      description: The official source (GitHub, F-Droid, official site, then Play Store).
+    validations:
+      required: true
+  - type: input
+    id: additional-links
+    attributes:
+      label: Additional Links
+      description: Play Store, F-Droid, XDA, etc., if any.
+  - type: textarea
+    id: description
+    attributes:
+      label: What does it do?
+      description: Brief, factual description of the functionality.
+      placeholder: e.g. Blocks ads using the hosts file.
+    validations:
+      required: true
+  - type: textarea
+    id: why-include
+    attributes:
+      label: Why should it be included?
+      description: What makes it valuable or unique?
+    validations:
+      required: true
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: Verification
+      options:
+        - label: The app/module is actively maintained (updated in last 6 months)
+        - label: I have tested it personally and it works
+        - label: Source code is available (for FOSS) OR it's a well-known proprietary app
+        - label: It doesn't duplicate existing entries (or explain why it's better in Additional Context)
+        - label: The link provided is the official source
+  - type: dropdown
+    id: license
+    attributes:
+      label: License
+      options:
+        - FOSS
+        - Proprietary
+        - Unknown
+  - type: input
+    id: last-update
+    attributes:
+      label: Last Update
+      description: Version or date of the latest release you checked.
+  - type: input
+    id: tested-on
+    attributes:
+      label: Tested on
+      description: Your device and Android version.
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+      description: Any other relevant information, screenshots, or context.

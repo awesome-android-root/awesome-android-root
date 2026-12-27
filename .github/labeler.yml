@@ -1,0 +1,26 @@
+# Path -> label mapping for actions/labeler (see workflows/labeler.yml).
+# A pull request can carry several labels; entry changes live under docs/,
+# so they are labelled both `entries` and `documentation`.
+entries:
+  - changed-files:
+      - any-glob-to-any-file: ['docs/apps-and-modules/**']
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', 'README.md', 'CONTRIBUTING.md', 'ACCESSIBILITY.md', 'AGENTS.md', 'AI_Manifesto.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md']
+
+site:
+  - changed-files:
+      - any-glob-to-any-file: ['docs/.vitepress/**', 'docs/public/**', 'functions/**']
+
+tooling:
+  - changed-files:
+      - any-glob-to-any-file: ['scripts/**', 'tests/**', 'tsconfig*.json', 'bunfig.toml', '.githooks/**']
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ['package.json', 'bun.lock', '.github/dependabot.yml']
+
+github_actions:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/workflows/**', '.github/labeler.yml', '.github/dependabot.yml', '.github/zizmor.yml']

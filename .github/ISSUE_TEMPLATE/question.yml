@@ -1,0 +1,45 @@
+name: General Question
+description: Ask a question about the project
+title: '[QUESTION] '
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For rooting help and technical support, please check our [FAQ](https://awesome-android-root.xyz/faqs) or [Troubleshooting Guide](https://awesome-android-root.xyz/troubleshooting) first. For community discussions, use [GitHub Discussions](https://github.com/awesome-android-root/awesome-android-root/discussions).
+  - type: textarea
+    id: question
+    attributes:
+      label: Your Question
+      description: Ask your question clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What are you trying to do?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Your Setup (if relevant) — Device
+  - type: input
+    id: android-version
+    attributes:
+      label: Your Setup (if relevant) — Android Version
+  - type: dropdown
+    id: root-method
+    attributes:
+      label: Your Setup (if relevant) — Root Method
+      options:
+        - Magisk
+        - KernelSU
+        - APatch
+        - None
+  - type: textarea
+    id: additional-information
+    attributes:
+      label: Additional Information
+      description: Any other details that might be relevant.

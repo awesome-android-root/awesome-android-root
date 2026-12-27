@@ -1,8 +1,10 @@
 name: External link audit
 
-# Weekly full audit of every entry URL (scripts/check-external-links.ts).
+# Weekly full audit of every external URL in docs/ (entry links plus
+# guides/resources/FAQs/etc.; scripts/check-external-links.ts).
 # Pull requests only check URLs they add/change (ci.yml), so this catches
-# link rot in long-standing entries. Findings become a single tracking
+# link rot in long-standing pages, plus GitHub repositories that were
+# renamed, archived or have gone stale. Findings become a single tracking
 # issue instead of failing any deployment.
 on:
   schedule:
@@ -19,7 +21,7 @@ concurrency:
 
 jobs:
   audit:
-    name: Audit all entry URLs
+    name: Audit all external URLs
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -33,19 +35,30 @@ jobs:
           persist-credentials: false
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: .bun-version
+          no-cache: true
 
       # The checker imports only local modules and Bun/Node builtins, so this
       # job skips `bun install` and runs the script directly.
       # --report-only: broken URLs are written to the JSON report and become
       # an issue below; they must not fail a deploy-shaped job. Blocked
-      # (401/403/429) responses are reported separately as inconclusive.
-      - name: Audit every external entry link
+      # (401/403/429) responses are reported separately as inconclusive, as
+      # are working-but-moved/archived/stale GitHub repositories.
+      - name: Audit every external link
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bun scripts/check-external-links.ts --report-only --json-out=external-link-report.json
+
+      - name: Upload the link audit report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: external-link-report
+          path: external-link-report.json
+          if-no-files-found: ignore
+          retention-days: 30
 
       - name: Open or update the broken-links tracking issue
         uses: actions/github-script@v9
@@ -54,12 +67,16 @@ jobs:
             const fs = require('fs')
             const marker = '<!-- external-links-audit -->'
             const apiHeaders = { 'X-GitHub-Api-Version': '2026-03-10' }
-            const title = 'Broken external entry links'
+            const title = 'External link audit findings'
             const report = JSON.parse(fs.readFileSync('external-link-report.json', 'utf8'))
             const failures = [
               ...report.broken.map((entry) => ({ ...entry, kind: 'broken' })),
               ...report.errors.map((entry) => ({ ...entry, kind: 'error' }))
             ]
+            const renamed = report.renamed ?? []
+            const archived = report.archived ?? []
+            const stale = report.stale ?? []
+            const findings = failures.length + renamed.length + archived.length + stale.length
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
 
             const issues = await github.paginate(github.rest.issues.listForRepo, {
@@ -71,13 +88,13 @@ jobs:
             })
             const previous = issues.find((issue) => issue.body?.includes(marker))
 
-            if (failures.length === 0) {
+            if (findings === 0) {
               if (previous) {
                 await github.rest.issues.createComment({
                   owner: context.repo.owner,
                   repo: context.repo.repo,
                   issue_number: previous.number,
-                  body: `All entry URLs passed in the [latest audit](${runUrl}); closing this tracking issue.`,
+                  body: `All external URLs passed in the [latest audit](${runUrl}); closing this tracking issue.`,
                   headers: apiHeaders
                 })
                 await github.rest.issues.update({
@@ -89,7 +106,7 @@ jobs:
                   headers: apiHeaders
                 })
               }
-              await core.summary.addRaw(`No broken external entry links found (${report.total} checked).`).write()
+              await core.summary.addRaw(`No external link findings (${report.total} checked).`).write()
               return
             }
 
@@ -99,7 +116,8 @@ jobs:
               marker,
               '## External link audit',
               '',
-              `Checked at ${report.checkedAt} in [this run](${runUrl}). Fix or remove broken links; this issue ` +
+              `Checked at ${report.checkedAt} in [this run](${runUrl}). Fix or remove broken links, update renamed ` +
+                'repositories to their canonical URL, and review archived or stale upstreams; this issue ' +
                 'is closed automatically by the next clean audit.',
               '',
               '| Metric | Count |',
@@ -109,6 +127,9 @@ jobs:
               `| Broken | ${report.broken.length} |`,
               `| Errors | ${report.errors.length} |`,
               `| Blocked (inconclusive) | ${report.blocked.length} |`,
+              `| Renamed or transferred | ${renamed.length} |`,
+              `| Archived upstream | ${archived.length} |`,
+              `| Stale (no push in 18+ months) | ${stale.length} |`,
               '',
               `### Broken and unreachable links (${failures.length})`,
               '',
@@ -121,6 +142,35 @@ jobs:
                 `${failure.status ?? 'n/a'} | ${cell(failure.message)} | ${cell(failure.locations || 'see report')} |`
               )
             }
+            if (renamed.length > 0) {
+              lines.push(
+                '',
+                `### Renamed or transferred repositories (${renamed.length})`,
+                '',
+                'These links still work through a redirect; update them to the canonical URL.',
+                '',
+                '| URL | Canonical URL | Locations |',
+                '| :--- | :--- | :--- |'
+              )
+              for (const entry of renamed) {
+                lines.push(
+                  `| ${autolink(entry.url)} | ${autolink(entry.canonicalUrl ?? '')} | ${cell(entry.locations || 'see report')} |`
+                )
+              }
+            }
+            const healthSection = (heading, entries) => {
+              if (entries.length === 0) return
+              lines.push('', '<details>', `<summary>${heading} (${entries.length})</summary>`, '',
+                '| URL | Last push | Locations |', '| :--- | :--- | :--- |')
+              for (const entry of entries) {
+                lines.push(
+                  `| ${autolink(entry.url)} | ${cell(entry.pushedAt ?? 'n/a')} | ${cell(entry.locations || 'see report')} |`
+                )
+              }
+              lines.push('', '</details>')
+            }
+            healthSection('Archived upstream repositories', archived)
+            healthSection('Stale repositories (no push in 18+ months)', stale)
             if (report.blocked.length > 0) {
               lines.push(
                 '',
@@ -161,4 +211,4 @@ jobs:
                 headers: apiHeaders
               })
             }
-            await core.summary.addRaw(`Opened/updated "${title}": ${failures.length} broken or unreachable entry URL(s).`).write()
+            await core.summary.addRaw(`Opened/updated "${title}": ${findings} finding(s) (${failures.length} broken/unreachable, ${renamed.length} renamed, ${archived.length} archived, ${stale.length} stale).`).write()

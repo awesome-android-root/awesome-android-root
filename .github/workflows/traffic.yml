@@ -10,10 +10,12 @@ permissions: {}
 jobs:
   stats:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
           sparse-checkout: scripts
+          persist-credentials: false
       - name: Update gist
         run: python scripts/traffic.py
         env:

@@ -1,0 +1,58 @@
+name: Dead Link Report
+description: Report a broken or dead link in the repository
+title: '[DEAD LINK] '
+labels: [bug, dead-link]
+body:
+  - type: input
+    id: page-section
+    attributes:
+      label: Page/Section
+      description: Which page contains the broken link?
+    validations:
+      required: true
+  - type: input
+    id: link-url
+    attributes:
+      label: Link URL
+      description: The exact URL that is broken.
+    validations:
+      required: true
+  - type: input
+    id: link-text
+    attributes:
+      label: Link Text/App Name
+      description: What does the link say or which app is it for?
+    validations:
+      required: true
+  - type: checkboxes
+    id: error-type
+    attributes:
+      label: What happens when you click the link?
+      options:
+        - label: 404 Not Found
+        - label: Website/repo no longer exists
+        - label: Redirects to wrong page
+        - label: Other (describe below)
+  - type: textarea
+    id: error-description
+    attributes:
+      label: Description
+  - type: input
+    id: suggested-fix
+    attributes:
+      label: Suggested Fix
+      description: Do you have an alternative link? (optional)
+  - type: dropdown
+    id: should-remove
+    attributes:
+      label: Should the entry be removed?
+      description: Choose Yes if the project is completely dead.
+      options:
+        - 'No'
+        - 'Yes'
+        - Unsure
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+      description: Any other information that might help.
