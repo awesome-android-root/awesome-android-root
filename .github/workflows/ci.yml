@@ -60,22 +60,28 @@ jobs:
 
       # Independent checks run concurrently in one runner: internal links,
       # all four typecheck environments (each has its own
-      # *.bun-check.tsbuildinfo, so parallel runs cannot clash) and the unit
-      # tests do not depend on each other or on the VitePress build.
-      # Entry lint is intentionally not repeated here: docs:build's
-      # index:build step now exits nonzero on lint errors, so the build
-      # gates on it without a second parse of the category files.
-      - name: Internal links, typecheck and unit tests (parallel)
-        run: bun run --parallel check:links typecheck test
-
-      # Only URLs added/changed by the PR are fetched, so this is cheap and
-      # needs no baseline. Full audits run weekly (external-links.yml).
-      - name: Check external links added or changed in this PR
-        if: github.event_name == 'pull_request'
+      # *.bun-check.tsbuildinfo, so parallel runs cannot clash), the unit
+      # tests, and — on pull requests only — the changed-only external link
+      # check in the same parallel group. The external check fetches just
+      # the URLs this PR adds/changes (network-bound, measured 4s on a
+      # 35-URL PR), so overlapping it costs nothing when URLs are few and
+      # saves its whole duration when they are many; on pushes it is left
+      # out entirely so --changed never diffs against a missing base.
+      # Full external audits run weekly (external-links.yml). Entry lint
+      # is intentionally not repeated here: docs:build's index:build step
+      # exits nonzero on lint errors, so the build gates on it without a
+      # second parse of the category files.
+      - name: Pre-build checks (parallel)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bun run check:external -- --changed="$BASE_SHA"
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            bun run --parallel check:links typecheck test check:external:changed
+          else
+            bun run --parallel check:links typecheck test
+          fi
 
 
       # index:build inside docs:build lints the entries (exiting nonzero on

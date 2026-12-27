@@ -367,7 +367,20 @@ repository secrets GitHub withholds from forks).
 Splitting this into dependent `quality` and `build` jobs was measured slower
 end-to-end (a 50s single-job run became a 57s two-job span: dependent jobs
 serialize checkout/setup/provisioning instead of overlapping), so the
-parallelism lives inside the job instead. Repository settings have no
+parallelism lives inside the job instead. Measured step timings on run
+`52108043078` (PR #330, one observed run, second resolution): job setup 3s,
+checkout 3s, Setup Bun 2s, Setup Node 4s, install under 1s, pre-build
+checks 1s, changed-external check 4s for a 35-URL PR, build 8s, LLM+browser
+validation 9s, preview artifact upload 3s, and the Wrangler deploy 12s
+(main/same-repository PRs only), plus about 9s of queue/provisioning before
+the job starts. The changed-external check therefore runs inside the
+pre-build parallel group on pull requests (skipped on pushes), overlapping
+its network time instead of serializing it. The remaining large items are
+platform provisioning, the two pinned runtime setups, the Wrangler deploy
+and the browser suite; none is removable without a correctness or stack
+trade, and the `buildEnd` phases (Pagefind ~0.9s, llms finalize ~0.3s, page
+index ~0.01s measured locally) are too small to overlap further.
+Repository settings have no
 required status checks to preserve
 (classic branch protection returns 404 "Branch not protected" and the active
 ruleset only blocks branch deletion and non-fast-forward pushes). The

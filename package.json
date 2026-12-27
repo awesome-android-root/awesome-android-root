@@ -23,6 +23,7 @@
     "docs:preview": "vitepress preview docs",
     "check:links": "bun scripts/check-links.ts",
     "check:external": "bun scripts/check-external-links.ts",
+    "check:external:changed": "bun scripts/check-external-links.ts --changed",
     "test": "bun test tests/unit",
     "index:build": "bun scripts/app-entries.ts",
     "check": "bun run --parallel typecheck test lint && bun run docs:build && bun run --parallel test:llms test:browser",
