@@ -200,7 +200,14 @@ three lists have working links with upkeep needed; the weekly workflow
 reports them for review and a `--changed` run fails on renamed
 repositories, so new links use canonical URLs (archived/stale newcomer
 links warn rather than fail, so maintenance edits to archived entries are
-not blocked forever).
+not blocked forever). When the metadata lookup itself fails (GitHub API
+error/outage, an invalid response, or no `GITHUB_TOKEN`), links fall back
+to the ordinary HTTP probe but are flagged `githubMetadataUnknown` with
+the failure message and counted in the report's `githubMetadata` summary
+(`repositories`, `unknownRepositories`, `complete`); such results are not
+cached, a non-`--report-only` run exits nonzero, and the weekly issue
+lists them as findings instead of closing clean, so an incomplete
+metadata audit never looks like a verified one.
 
 Modes: a full audit by default (the weekly `external-links.yml` workflow,
 which opens/updates a single tracking issue and closes it once every list is

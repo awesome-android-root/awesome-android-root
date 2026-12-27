@@ -110,6 +110,8 @@ test('batches GitHub repository checks through GraphQL when a token is provided'
   ]
   const report = await checkExternalLinks(entries, { fetchFn, cacheFile: null, githubToken: 'test-token' })
   expect(report.ok).toBe(2)
+  expect(report.githubMetadata).toEqual({ repositories: 2, unknownRepositories: 0, complete: true })
+  expect(report.githubMetadataUnknown).toEqual([])
   expect(report.broken.map((result) => result.url)).toEqual(['https://github.com/acme/missing'])
   expect(report.broken[0]?.status).toBe(404)
   expect(calls[0]).toEqual({ url: 'https://api.github.com/graphql', method: 'POST', auth: 'Bearer test-token' })
@@ -148,6 +150,7 @@ test('reports renamed, archived and stale GitHub repositories separately from br
     ['https://github.com/acme/old-name/releases', 'https://github.com/acme/new-name/releases']
   ])
   expect(report.renamed[0]).toMatchObject({ stars: 42, latestRelease: 'v1.2.3', locations: ['f:1'] })
+  expect(report.githubMetadata).toEqual({ repositories: 3, unknownRepositories: 0, complete: true })
   expect(report.archived.map((r) => r.url)).toEqual(['https://github.com/acme/frozen'])
   expect(report.stale.map((r) => r.url)).toEqual(['https://github.com/acme/abandoned'])
   expect(isStalePushedAt('2026-12-01T00:00:00Z', now)).toBe(false)
@@ -181,6 +184,45 @@ test('collects doc-scope URLs outside entries, skipping frontmatter and code, an
 
   const merged = mergeEntryUrls(collected, [{ url: 'https://example.org/real', locations: ['docs/elsewhere.md:1'] }])
   expect(merged.find((e) => e.url === 'https://example.org/real')?.locations).toContain('docs/elsewhere.md:1')
+})
+
+test('surfaces failed GitHub metadata lookups instead of reporting silently clean results', async () => {
+  const fetchFn: FetchFn = async (url) => {
+    if (url === 'https://api.github.com/graphql') {
+      return { status: 403, headers: { get: () => null }, body: null, text: async () => '{"message":"API rate limit exceeded"}' }
+    }
+    return { status: 200, headers: { get: () => null }, body: null }
+  }
+  const entries: EntryUrl[] = [
+    { url: 'https://github.com/acme/tool', locations: ['f:1'] },
+    { url: 'https://github.com/acme/tool/blob/main/README.md', locations: ['f:2'] },
+    { url: 'https://github.com/acme/other', locations: ['f:3'] },
+    { url: 'https://example.org/page', locations: ['f:4'] }
+  ]
+  const report = await checkExternalLinks(entries, { fetchFn, cacheFile: null, githubToken: 'test-token', retries: 0, sleep: noSleep })
+  // The HTTP probe still passes every link, but renamed/archived/stale
+  // detection never ran: the report must say so, per URL and per repository.
+  expect(report).toMatchObject({ total: 4, ok: 4, broken: [], errors: [], renamed: [], archived: [], stale: [] })
+  expect(report.githubMetadata).toEqual({ repositories: 2, unknownRepositories: 2, complete: false })
+  expect(report.githubMetadataUnknown.map((r) => r.url)).toEqual([
+    'https://github.com/acme/other',
+    'https://github.com/acme/tool',
+    'https://github.com/acme/tool/blob/main/README.md'
+  ])
+  expect(report.githubMetadataUnknown[0]).toMatchObject({ githubMetadataUnknown: true, locations: ['f:3'] })
+  expect(report.githubMetadataUnknown[0]?.githubMetadataMessage).toContain('403')
+})
+
+test('flags GitHub links as metadata-unknown when no token is provided', async () => {
+  const { fetchFn } = stubFetch(() => 200)
+  const entries: EntryUrl[] = [
+    { url: 'https://github.com/acme/tool', locations: ['f:1'] },
+    { url: 'https://example.org/page', locations: ['f:2'] }
+  ]
+  const report = await checkExternalLinks(entries, { fetchFn, cacheFile: null, sleep: noSleep })
+  expect(report.githubMetadata).toEqual({ repositories: 1, unknownRepositories: 1, complete: false })
+  expect(report.githubMetadataUnknown.map((r) => r.url)).toEqual(['https://github.com/acme/tool'])
+  expect(report.githubMetadataUnknown[0]?.githubMetadataMessage).toContain('no GITHUB_TOKEN')
 })
 
 test('parses --scope with all as the default', () => {

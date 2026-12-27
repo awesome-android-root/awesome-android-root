@@ -40,6 +40,15 @@
  * repository also fails, so new links use the canonical URL; archived and
  * stale repositories only warn there (and report weekly), because any
  * maintenance edit to an archived entry would otherwise fail forever.
+ *
+ * When the GitHub metadata lookup itself fails (API error/outage, invalid
+ * response, or no token), a repository link still gets its ordinary HTTP
+ * probe, but the result is flagged `githubMetadataUnknown` and counted in
+ * the report's `githubMetadata` summary: renamed/archived/stale detection
+ * did not run for it, so it must never read as verified healthy. Unknown
+ * results are not cached, non-`--report-only` runs exit nonzero on them,
+ * and the weekly workflow lists them as findings (keeping its tracking
+ * issue open) instead of closing clean.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -185,6 +194,10 @@ export interface LinkResult {
   stars?: number | undefined
   /** Latest release tag of the linked GitHub repository, when it has releases. */
   latestRelease?: string | undefined
+  /** True when this GitHub repository link's metadata lookup failed, so renamed/archived/stale detection did not run for it. */
+  githubMetadataUnknown?: boolean | undefined
+  /** Why the GitHub metadata lookup failed, when `githubMetadataUnknown` is set. */
+  githubMetadataMessage?: string | undefined
 }
 
 /** Which URL sets a run covers: entry links, other docs links, or both. */
@@ -451,10 +464,13 @@ export async function checkGithubRepos(
  * transient network errors on GET. Retrying HEAD before falling back to GET
  * only delayed the GET that decides the outcome.
  */
-type GithubLinkMeta = Pick<LinkResult, 'canonicalUrl' | 'archived' | 'pushedAt' | 'stars' | 'latestRelease'>
+type GithubLinkMeta = Pick<LinkResult, 'canonicalUrl' | 'archived' | 'pushedAt' | 'stars' | 'latestRelease' | 'githubMetadataUnknown' | 'githubMetadataMessage'>
 
 /** Health fields for one GitHub URL from its batched lookups; empty for non-repositories and misses. */
 function githubMeta(url: string, status: GithubRepoStatus | undefined): GithubLinkMeta {
+  if (status?.outcome === 'unknown') {
+    return { githubMetadataUnknown: true, githubMetadataMessage: status.message }
+  }
   if (!status || status.outcome !== 'ok') return {}
   const meta: GithubLinkMeta = {}
   const repo = parseGithubRepo(url)
@@ -486,12 +502,19 @@ export async function checkExternalLink(url: string, options: CheckLinkOptions =
     const repo = parseGithubRepo(url)
     const status = repo ? options.githubRepos.get(repo.key) : undefined
     meta = githubMeta(url, status)
+    // A batched lookup ran but has no entry for this repository: metadata
+    // was not verified, which must not look the same as a clean lookup.
+    if (repo && !status) meta = { githubMetadataUnknown: true, githubMetadataMessage: 'GitHub API returned no repository data' }
     if (repo && status?.outcome === 'missing') {
       return { url, outcome: 'broken', status: status.status, message: status.message, attempts: 0, cached: false, locations: [] }
     }
     if (repo && status?.outcome === 'ok' && repo.isRoot) {
       return { url, outcome: 'ok', status: status.status, message: status.message, attempts: 0, cached: false, locations: [], ...meta }
     }
+  } else if (parseGithubRepo(url)) {
+    // No batched lookup at all (no token): HTTP health says nothing about
+    // renames/archiving, so flag it rather than reporting a clean result.
+    meta = { githubMetadataUnknown: true, githubMetadataMessage: 'GitHub metadata not checked (no GITHUB_TOKEN)' }
   }
   const head = await requestWithRetries(url, 'HEAD', { ...resolved, retries: 0 }, counter)
   if (head.status !== null && head.status >= 200 && head.status < 400) {
@@ -518,7 +541,8 @@ export async function checkExternalLink(url: string, options: CheckLinkOptions =
     message: final.error ?? get.error ?? head.error ?? 'request failed',
     attempts: counter.attempts,
     cached: false,
-    locations: []
+    locations: [],
+    ...meta
   }
 }
 
@@ -567,7 +591,9 @@ export function loadLinkCache(cacheFile: string | null, ttlMs: number, nowMs: nu
 function saveLinkCache(cacheFile: string, results: readonly LinkResult[], nowMs: number, prior: Map<string, CachedLinkResult>): void {
   const merged = new Map(prior)
   for (const result of results) {
-    if (result.cached) continue
+    // Metadata-unknown results are not cached: the next run must retry the
+    // GitHub lookup instead of reusing a result that was never verified.
+    if (result.cached || result.githubMetadataUnknown) continue
     merged.set(result.url, {
       outcome: result.outcome,
       status: result.status,
@@ -586,6 +612,15 @@ function saveLinkCache(cacheFile: string, results: readonly LinkResult[], nowMs:
 
 // ---- Whole-set check ---------------------------------------------------------
 
+export interface GithubMetadataReport {
+  /** Distinct `github.com` repositories among the checked URLs. */
+  repositories: number
+  /** Distinct repositories whose metadata lookup failed (API failure or no token). */
+  unknownRepositories: number
+  /** True when metadata was checked for every repository in scope. */
+  complete: boolean
+}
+
 export interface ExternalLinkReport {
   checkedAt: string
   mode: 'all' | 'changed'
@@ -602,6 +637,10 @@ export interface ExternalLinkReport {
   archived: LinkResult[]
   /** Working links whose GitHub repository was not pushed to within `STALE_MONTHS` months. */
   stale: LinkResult[]
+  /** Working links whose GitHub metadata could not be checked; renamed/archived/stale detection did not run for them. */
+  githubMetadataUnknown: LinkResult[]
+  /** Repository-level completeness of the GitHub metadata audit. */
+  githubMetadata: GithubMetadataReport
   results: LinkResult[]
 }
 
@@ -681,8 +720,13 @@ export async function checkExternalLinks(
   const renamed: LinkResult[] = []
   const archived: LinkResult[] = []
   const stale: LinkResult[] = []
+  const githubMetadataUnknown: LinkResult[] = []
+  const repositories = new Set<string>()
+  const unknownRepositories = new Set<string>()
   let ok = 0
   for (const result of results) {
+    const repo = parseGithubRepo(result.url)
+    if (repo) repositories.add(repo.key)
     if (result.outcome === 'ok') ok++
     else if (result.outcome === 'broken') broken.push(result)
     else if (result.outcome === 'blocked') blocked.push(result)
@@ -691,6 +735,10 @@ export async function checkExternalLinks(
     if (result.canonicalUrl) renamed.push(result)
     if (result.archived) archived.push(result)
     else if (result.pushedAt && isStalePushedAt(result.pushedAt, nowMs)) stale.push(result)
+    if (result.githubMetadataUnknown && repo) {
+      githubMetadataUnknown.push(result)
+      unknownRepositories.add(repo.key)
+    }
   }
   return {
     checkedAt: new Date(nowMs).toISOString(),
@@ -705,6 +753,12 @@ export async function checkExternalLinks(
     renamed,
     archived,
     stale,
+    githubMetadataUnknown,
+    githubMetadata: {
+      repositories: repositories.size,
+      unknownRepositories: unknownRepositories.size,
+      complete: unknownRepositories.size === 0
+    },
     results
   }
 }
@@ -764,6 +818,8 @@ const USAGE = `Usage: bun scripts/check-external-links.ts [options]
   --cache-file=<path>   cache file (default .cache/external-link-cache.json); --no-cache disables
   --json-out=<path>     also write the JSON report to <path>
   --report-only         exit 0 even when broken URLs are found (scheduled audits)
+  (env)                 GITHUB_TOKEN/GH_TOKEN enables batched GitHub metadata checks; without it
+                        GitHub links are reported as metadata-unknown (renames/archiving unchecked)
   --help`
 
 export function parseArgs(argv: readonly string[]): CliOptions {
@@ -856,7 +912,10 @@ if (import.meta.main) {
         githubToken: process.env.GITHUB_TOKEN || process.env.GH_TOKEN || null
       })
       const checkedScope = cli.mode === 'changed' ? `changed vs ${cli.base}` : `all (${cli.scope})`
-      console.log(`checked ${report.total} unique external URLs (${checkedScope}): ${report.ok} ok, ${report.broken.length} broken, ${report.blocked.length} blocked, ${report.errors.length} errors, ${report.renamed.length} renamed, ${report.archived.length} archived, ${report.stale.length} stale`)
+      const metadataNote = report.githubMetadata.repositories > 0
+        ? `, ${report.githubMetadata.unknownRepositories}/${report.githubMetadata.repositories} GitHub metadata unavailable`
+        : ''
+      console.log(`checked ${report.total} unique external URLs (${checkedScope}): ${report.ok} ok, ${report.broken.length} broken, ${report.blocked.length} blocked, ${report.errors.length} errors, ${report.renamed.length} renamed, ${report.archived.length} archived, ${report.stale.length} stale${metadataNote}`)
       const at = (result: LinkResult): string => result.locations.length > 0 ? result.locations.join(', ') : result.url
       for (const result of report.broken) console.error(`${at(result)}: broken ${result.url} -> ${result.message} (${result.attempts} attempts)`)
       for (const result of report.errors) console.error(`${at(result)}: error ${result.url} -> ${result.message} (${result.attempts} attempts)`)
@@ -864,6 +923,7 @@ if (import.meta.main) {
       for (const result of report.renamed) console.warn(`${at(result)}: renamed ${result.url} -> ${result.canonicalUrl ?? '?'} (update to the canonical URL)`)
       for (const result of report.archived) console.warn(`${at(result)}: archived upstream ${result.url} (last push ${result.pushedAt ?? 'unknown'})`)
       for (const result of report.stale) console.warn(`${at(result)}: stale (no push since ${result.pushedAt ?? '?'}) ${result.url}`)
+      for (const result of report.githubMetadataUnknown) console.warn(`${at(result)}: GitHub metadata unavailable (${result.githubMetadataMessage ?? 'GitHub API lookup failed'}); renamed/archived/stale not checked for ${result.url}`)
       if (cli.jsonOut) {
         mkdirSync(dirname(resolve(cli.jsonOut)), { recursive: true })
         writeFileSync(cli.jsonOut, `${JSON.stringify(report, null, 2)}\n`)
@@ -873,6 +933,14 @@ if (import.meta.main) {
       // Archived/stale upstreams only warn here: failing on them would block
       // every maintenance edit to an archived entry, however small. The
       // weekly audit reports them for maintainer review instead.
+      // An incomplete metadata audit is not a successful one: without a
+      // working GitHub lookup (or a token) renames/archiving went unchecked.
+      // Scheduled audits use --report-only and surface this in their issue
+      // instead of failing the workflow step that reports it.
+      if (!cli.reportOnly && report.githubMetadata.unknownRepositories > 0) {
+        console.error(`GitHub metadata could not be checked for ${report.githubMetadata.unknownRepositories} of ${report.githubMetadata.repositories} repositories (see warnings above); the audit is incomplete — retry when the GitHub API is reachable and GITHUB_TOKEN/GH_TOKEN is set`)
+        process.exitCode = 1
+      }
       if (!cli.reportOnly && cli.mode === 'changed' && report.renamed.length > 0) {
         console.error('changed links point at renamed or transferred GitHub repositories (see warnings above); update them to the canonical URL')
         process.exitCode = 1
