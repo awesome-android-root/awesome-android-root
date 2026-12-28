@@ -32,7 +32,7 @@ Browse managers for Magisk, KernelSU and APatch, temporary-root tools, module ma
 - **[Magisk](https://github.com/topjohnwu/Magisk)** - Provides systemless root access and module management. `FOSS`
 
 > [!TIP]
-> See complete lits of KernelSU Forks in [KernelSU Guide ↗](../rooting-guides/kernelsu-guide.md)
+> See complete lits of KernelSU Forks in [KernelSU Guide ↗](../rooting-guides/kernelsu-guide.md#kernelsu-variants)
 
 
 ## Temporary Root (Locked Bootloader)
