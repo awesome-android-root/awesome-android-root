@@ -96,6 +96,7 @@ Browse tools for CPU and GPU tuning, kernels, memory, battery, charging and proc
 - **[SpeedCool](https://github.com/Llucs/SpeedCool-Magisk-Module)** - Adjusts performance and thermal settings. `Proprietary` `[M]`
 - **[Stellar Tweaks](https://github.com/kanaodnd/Stellar-Tweaks)** - Adjusts scheduling to balance device performance and efficiency. `FOSS` `[M]` `[K]` `[A]`
 - **[TNF Tweaker](https://github.com/topnotchfreaks/tnf_tweaker)** - Tweaks devices running the TopNotchFreaks and Zephyr kernels. `FOSS` `[K]`
+- **[Xperia 1 V Infinity](https://github.com/ryncsn/xperia-1-v-infinity)** - Adds 48mm zoom and native 4K to Xperia 1 V on stock Android 15/LineageOS. `Proprietary` `[M]` `[K]` `[A]`
 
 ## Task & Process Management
 

@@ -62,6 +62,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 - **[KGPT](https://github.com/eluea/KGPT)** - Integrates generative AI such as ChatGPT into the keyboard. `FOSS` `[LSP]`
 - **[LSpot](https://codeberg.org/dapsvi/LSpot)** - Blocks ads in Spotify by intercepting OkHttp requests to ad endpoints. `FOSS` `[LSP]`
 - **[MiFitnessAdAway](https://github.com/hao1196561270/MiFitnessAdAway)** - Removes ads from Xiaomi Mi Fitness 3.0+. `FOSS` `[LSP]`
+- **[NextBoard](https://github.com/AlirezaParsi/NextBoard)** - Adds clipboard, PC keys, fonts and screen scanning to Gboard. `FOSS` `[M]` `[K]` `[A]`
 - **[Niagara Outdated Fix](https://github.com/anemia004/niagara-outdated-fix)** - Suppresses the outdated-build update prompt in Niagara Launcher so older working APKs can keep running on legacy Android devices. `FOSS` `[LSP]`
 - **[NSG Tweaks](https://github.com/h3nnes/nsg-tweaks)** - Extends NSG (QuickTest) with additional columns, rows, signaling tools, and log-replay improvements. Current releases support qtrun v4.8.14, not the Google Play version. `FOSS` `[LSP]`
 - **[Nuke](https://github.com/dartcv/Nuke)** - Adds feature extensions, interface customization and ad filtering to QQ, WeChat and Douyin. Closed source. `Proprietary` `[LSP]`
@@ -174,6 +175,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 
 ### WeChat
 
+- **[Escareal WeChat](https://github.com/Escareal/Escareal-WeChat)** - Enhances WeChat with anti-recall, themes and ad removal. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[Inkhide](https://github.com/Xposed-Modules-Repo/com.lu.wxmask272)** - Hides selected contacts throughout WeChat. `Proprietary` `[LSP]`
 - **[NewMiko](https://github.com/Xposed-Modules-Repo/im.mingxi.miko)** - WeChat client tweaks including anti-recall, auto-reply and bubble customization. `Proprietary` `[LSP]`
 - **[WeChat Auxiliary](https://github.com/HdShare/WAuxiliary_Public)** - WeChat client tweaks and customization. `Proprietary` `[LSP]`

@@ -110,6 +110,7 @@ Exploits such as **DirtyFrag (CVE-2026-43284)** and **GhostLock (CVE-2026-43499)
 - **[Magisk Manager for Recovery Mode](https://github.com/Rikj000/Magisk-Manager-for-Recovery-Mode)** - Manages Magisk modules from a custom recovery terminal. `FOSS` `[M]`
 - **[Modules Manager](https://github.com/rushiranpise/lsposed-modules-manager)** - Finds, installs and updates Xposed/LSPosed modules. Declares itself as a self-scoped module for updates but does not hook apps. `FOSS` `[LSP]`
 - **[ScopeView](https://github.com/Xposed-Modules-Repo/io.github.zhongjitianqianguai.scopeview)** - Shows which LSPosed modules target an app and updates installed modules individually or in batch. `Proprietary` `[LSP]`
+- **[Skyward Helper](https://github.com/fenta4333/skyward_helper)** - Flashes and patches vendor_boot/recovery for Skyward Recovery; back up first. `FOSS` `[M]` `[K]` `[A]`
 - **[STingerLab-SN](https://github.com/dnascorpionofficial/STingerLab-SN)** - Manages Magisk, KernelSU and APatch modules with a store, installer and built-in WebUI host. `FOSS` `[M]` `[K]` `[A]`
 - **[WebUI X Portable](https://github.com/MMRLApp/WebUI-X-Portable)** - Runs module WebUIs outside a module manager, with a DOM inspector, network monitor, file editor and plugin support across KernelSU, Magisk, APatch and ADB setups. `FOSS`
 

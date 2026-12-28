@@ -38,6 +38,7 @@ Browse Android terminals, ADB and debugging tools, developer utilities, Linux en
 - **[USBManager](https://github.com/TigerSpirit217/USBManager/blob/master/README_ENG.md)** - Shows a USB mode picker when the phone is connected to a computer, with one-tap ADB toggles and optional auto-disable of USB debugging on unplug. `FOSS` `[LSP]`
 - **[Wireless ADB Controller](https://github.com/Magisk-Modules-Alt-Repo/wadbd)** - Enables, disables and manages the wireless ADB daemon per session or at boot, with custom port and key support. `FOSS` `[M]` `[K]` `[A]`
 - **[Wireless ADB Switch](https://github.com/Smooth-E/wireless-adb-switch)** - Toggles wireless debugging using a widget or Quick Settings tile. `FOSS` | [🌱](https://f-droid.org/ru/packages/com.smoothie.wirelessDebuggingSwitch)
+- **[Xiaomi USB Security Bypass](https://github.com/CHERWING/xiaomi_usb_security_bypass)** - Enables MIUI USB debugging and fastboot without Mi account or SIM. `FOSS` `[M]` `[K]`
 
 ## Automation
 
@@ -120,6 +121,7 @@ Frida allows you to inject your own scripts into black box processes, enabling y
 - **[MSD](https://github.com/chenxiaolong/MSD)** - Emulates mass storage devices over USB so computers can mount CD-ROM and disk images from the phone. `FOSS` `[M]` `[K]`
 - **[OnePlus Flash Control](https://github.com/Bartixxx32/Opflashcontrol-app)** - Controls the brightness of dual-tone and quad-tone OnePlus LED flashes. `FOSS`
 - **[Open Headunit](https://github.com/andreknieriem/open-headunit)** - Turns an Android phone or tablet into an Android Auto receiver over a USB wireless dongle, Wi-Fi Direct or a headunit hotspot. Root is optional and only needed to re-enable Android Auto's wireless startup receiver on 17.4 and newer. `FOSS` | [▶️](https://play.google.com/store/apps/details?id=com.andrerinas.headunitrevived)
+- **[SimpleBoot](https://github.com/skidworks-openengineering/SimpleBoot)** - Mounts ISO/IMG files as a bootable USB drive using root. `FOSS`
 - **[USB HID Client](https://github.com/Arian04/android-hid-client)** - Uses an Android device as a USB keyboard and mouse. `FOSS` | [🌱](https://apt.izzysoft.de/packages/me.arianb.usb_hid_client)
 - **[USB Mass Storage](https://github.com/Enginex0/UsbMassStorage)** - Presents an Android device as a USB mass-storage drive. `FOSS` `[M]` `[K]` `[A]`
 - **[USB-Arsenal](https://github.com/ravindu644/USB-Arsenal)** - Shows a rooted phone to a computer as a USB drive, CD-ROM, network adapter, keyboard or mouse over one cable, and gives the port back to Android when stopped. Needs a kernel with USB configfs. `FOSS`

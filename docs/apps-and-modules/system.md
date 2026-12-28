@@ -134,6 +134,7 @@ A built-in Android component that lets apps display web pages or web-based conte
 ### ColorOS (Oppo)
 
 - **[AstraFlow](https://github.com/Xposed-Modules-Repo/com.astraflow.tool)** - Enhances Fluid Cloud with live lyrics, resident capsules and status bar tweaks on ColorOS 16 and realme UI 7. `Proprietary` `[LSP]`
+- **[ColorOS 17 Home Toolkit](https://github.com/brokenstring777/ColorOS17HomeToolkit)** - Fixes third-party launcher swipe gestures on ColorOS 17. `FOSS` `[LSP]`
 - **[ColorOS Mod](https://github.com/Xposed-Modules-Repo/com.rikumi.colorosmod)** - Customizes the desktop, Control Center and system interface on ColorOS. `FOSS` `[LSP]`
 - **[ColorOSNotifyIcon](https://github.com/fankes/ColorOSNotifyIcon)** - Normalizes ColorOS notification icons to the stock monochrome specification, including colorful third-party icons that ColorOS 15 and newer force to the app icon. `FOSS` `[LSP]`
 - **[FCMFix ColorOS](https://github.com/ByteJuno/fcmfix-coloros)** - Restores Google FCM push delivery on Chinese ColorOS 16/17 by lifting the background restrictions that block Google services. `FOSS` `[LSP]`
@@ -144,6 +145,7 @@ A built-in Android component that lets apps display web pages or web-based conte
 - **[OPCameraPro](https://github.com/Xposed-Modules-Repo/com.tlsu.opluscamerapro)** - Adds AI functions and camera and photo tweaks to ColorOS and realme UI. `Proprietary` `[LSP]`
 - **[Oplus Launcher Radius Optimization](https://github.com/Qjj7679/ColorOS_Recent_Task_View_Radius)** - Adjusts the corner radius of recent-task cards in the ColorOS launcher. `FOSS` `[LSP]`
 - **[OShin](https://github.com/suqi8/OShin/blob/master/README_EN.md)** - Customizes the status bar, Control Center, launcher and lock screen on ColorOS 16. `FOSS` `[LSP]`
+- **[Play Keep](https://github.com/yuppiesnotzhuhao/play_keep)** - Stops ColorOS 17 rolling back Play Store and OPPO apps. `FOSS` `[M]` `[K]` `[A]`
 
 ### Flyme (Meizu)
 
