@@ -211,7 +211,7 @@ A built-in Android component that lets apps display web pages or web-based conte
 
 ### OriginOS (vivo)
 
-- **[OriginHooks](https://github.com/Doctor1911/OriginHooks/blob/main/README_EN.md)** - Customizes Atomic Island, status bar, launcher, Game Cube and Chinese ROM behavior on vivo and iQOO OriginOS 5 and 6 (Android 15 and 16). `FOSS` `[LSP]`
+- **[OriginHooks](https://github.com/Doctor1911/OriginHooks)** - Customizes Atomic Island, status bar, launcher, Game Cube and Chinese ROM behavior on vivo and iQOO OriginOS 5 and 6 (Android 15 and 16). `FOSS` `[LSP]`
 
 ### Oxygen OS (OnePlus)
 
