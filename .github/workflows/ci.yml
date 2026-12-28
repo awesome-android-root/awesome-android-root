@@ -90,11 +90,26 @@ jobs:
       - name: Build documentation
         run: bun run docs:build
 
+      # The browser suite runs on Blood Browser: the harness spawns it with
+      # `serve --cdp` and drives it with puppeteer-core's connect() (see
+      # BLOOD_BROWSER_BIN in tests/browser.spec.ts). The binary is pinned by
+      # version and verified against the release SHA-256 before use.
+      - name: Download Blood Browser v0.1.11 (verified)
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o blood-browser-linux-x64.gz \
+            https://github.com/context-dot-dev/blood-browser/releases/download/v0.1.11/blood-browser-linux-x64.gz
+          echo "ee26a44410ade43292d6c9982940797c5776414e367c0f4c4a4d90455a0bb5ac  blood-browser-linux-x64.gz" | sha256sum -c -
+          gzip -dc blood-browser-linux-x64.gz > blood-browser
+          chmod +x blood-browser
+          ./blood-browser version
+
       # Both suites read the finished build independently (the browser suite
       # serves it, the llms suite reads files from disk), so run them
-      # concurrently. ubuntu-latest includes Google Chrome, which
-      # puppeteer-core uses; do not download Chromium or install OS packages.
+      # concurrently.
       - name: Validate built outputs (llms and browser, parallel)
+        env:
+          BLOOD_BROWSER_BIN: ${{ runner.temp }}/blood-browser
         run: bun run --parallel test:llms test:browser
 
       # Every pull request gets the built site as a workflow artifact,
