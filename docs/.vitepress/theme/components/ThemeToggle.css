@@ -3,16 +3,16 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  width: 2rem;
-  height: 2rem;
-  margin-left: 0.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-left: var(--space-2);
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--vp-c-text-1);
   cursor: pointer;
-  transition: color 0.2s, background-color 0.2s;
+  transition: color var(--motion-base), background-color var(--motion-base);
   /* Nav flex order: toggle, social links, extra menu, hamburger (style.css). */
   order: 1;
 }

@@ -6,9 +6,9 @@
   gap: 5px;
   min-height: 26px;
   margin: 0 2px;
-  padding: 0 8px 0 6px;
+  padding: 0 var(--space-2) 0 6px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--vp-c-bg-soft);
   color: var(--vp-c-text-2);
   font-size: 0.8em;
@@ -17,9 +17,9 @@
   text-decoration: none;
   vertical-align: middle;
   transition:
-    color 0.15s ease,
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
 }
 
 .store-badge.store-badge:hover,

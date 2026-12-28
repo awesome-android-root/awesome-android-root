@@ -14,6 +14,32 @@
   --warn-soft: #fef3c7;
   --brand-contrast: #ffffff;
 
+  /* Spacing scale (4px base grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Border radius scale */
+  --radius-small: 4px;
+  --radius-sm: 6px;
+  --radius-base: 8px;
+  --radius-medium: 12px;
+  --radius-pill: 9999px;
+
+  /* Elevation shadows */
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-card-hover: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px -16px rgba(16, 24, 40, 0.22);
+  --shadow-panel: 0 8px 24px rgb(0 0 0 / 0.15);
+  --shadow-floating: 0 4px 16px rgb(0 0 0 / 0.15);
+
+  /* Motion */
+  --motion-fast: 160ms ease-out;
+  --motion-base: 200ms ease;
+
   --vp-c-bg: var(--bg);
   --vp-c-bg-alt: var(--surface);
   --vp-c-bg-soft: var(--surface-2);
@@ -82,6 +108,11 @@ html.dark {
   --warn: #fbbf24;
   --warn-soft: #2a2008;
   --brand-contrast: #0b0b0c;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 28px -16px rgba(0, 0, 0, 0.75);
+  --shadow-panel: 0 8px 24px rgb(0 0 0 / 0.45);
+  --shadow-floating: 0 4px 16px rgb(0 0 0 / 0.45);
 
   --vp-c-brand-2: #56e594;
   --vp-c-brand-3: #3ddc84;
@@ -234,13 +265,13 @@ html.dark {
 .landing-features .feature-card {
   display: flex;
   flex-direction: column;
-  padding: 1.5rem;
+  padding: var(--space-6);
   border: 1px solid var(--vp-c-divider);
-  border-radius: 12px;
+  border-radius: var(--radius-medium);
   background: var(--vp-c-bg-alt);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  box-shadow: var(--shadow-card);
   text-decoration: none;
-  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  transition: border-color var(--motion-base), background-color var(--motion-base), box-shadow var(--motion-base), transform var(--motion-base);
 }
 
 /* Hover is a quiet surface step and hairline, not a lift. A press scales down
@@ -248,7 +279,7 @@ html.dark {
 .landing-features .feature-card:hover {
   border-color: var(--vp-c-brand-1);
   background: var(--vp-c-bg-soft);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px -16px rgba(16, 24, 40, 0.22);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .landing-features .feature-card:active {
@@ -448,17 +479,17 @@ img {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 12px;
+  border-radius: var(--radius-medium);
   background: var(--vp-c-bg-alt);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
-  transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--motion-base), background-color var(--motion-base), transform var(--motion-base), box-shadow var(--motion-base);
 }
 
 .journey-card:hover,
 .community-card:hover {
   border-color: var(--vp-c-brand-1);
   background: var(--vp-c-bg-soft);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px -16px rgba(16, 24, 40, 0.22);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .journey-card:active,
@@ -489,7 +520,7 @@ img {
 
 /* ── Journey cards ── */
 .journey-card {
-  padding: 1.75rem 1.5rem;
+  padding: var(--space-6);
 }
 
 .journey-card .icon {
@@ -543,16 +574,16 @@ img {
 .journey-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   align-self: flex-start;
   margin-top: auto;
-  padding: 0.625rem 1.25rem;
+  padding: 0.625rem var(--space-5);
   background: var(--vp-c-brand-3);
   color: var(--brand-contrast) !important;
-  border-radius: 8px;
+  border-radius: var(--radius-base);
   font-weight: 500;
   font-size: 0.95rem;
-  transition: background 0.25s, transform 0.25s;
+  transition: background var(--motion-base), transform var(--motion-base);
   text-decoration: none !important;
 }
 
@@ -581,7 +612,7 @@ img {
   align-items: center;
   justify-content: flex-start;
   text-align: center;
-  padding: 1.75rem 1.5rem;
+  padding: var(--space-6);
   text-decoration: none !important;
 }
 
@@ -711,11 +742,11 @@ img {
   }
 
   .journey-card {
-    padding: 1.5rem 1.25rem;
+    padding: var(--space-5) var(--space-4);
   }
 
   .community-card {
-    padding: 1.5rem 1rem;
+    padding: var(--space-5) var(--space-4);
   }
   
 }
@@ -731,18 +762,7 @@ img {
   }
 }
 
-/* Dark mode enhancements */
-.dark .journey-card,
-.dark .community-card,
-.dark .landing-features .feature-card {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-}
-
-.dark .journey-card:hover,
-.dark .community-card:hover,
-.dark .landing-features .feature-card:hover {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 28px -16px rgba(0, 0, 0, 0.75);
-}
+/* Dark mode card shadows are handled via --shadow-card / --shadow-card-hover tokens. */
 
 /* Accessibility improvements */
 @media (prefers-reduced-motion: reduce) {
@@ -807,9 +827,9 @@ input:disabled {
 }
 
 .vp-doc details {
-  margin: 1.25rem 0;
+  margin: var(--space-5) 0;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 12px;
+  border-radius: var(--radius-medium);
   background: var(--vp-c-bg-alt);
   overflow: hidden;
 }
@@ -817,15 +837,15 @@ input:disabled {
 .vp-doc details summary {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   margin: 0;
   min-height: 44px;
-  padding: 0.5rem 1.25rem;
+  padding: var(--space-2) var(--space-5);
   font-weight: 600;
   color: var(--vp-c-text-1);
   cursor: pointer;
   list-style: none;
-  transition: color 0.2s ease;
+  transition: color var(--motion-base);
 }
 
 .vp-doc details summary::-webkit-details-marker {
@@ -934,17 +954,17 @@ input:disabled {
  * -------------------------------------------------------------------------- */
 .VPFooter {
   border-top: 1px solid var(--vp-c-divider);
-  padding: 32px 24px;
+  padding: var(--space-8) var(--space-6);
   background: var(--vp-c-bg-soft);
 }
 
 .vp-footer-links {
   display: flex;
-  gap: 24px;
+  gap: var(--space-6);
   justify-content: center;
   flex-wrap: wrap;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
   font-size: 14px;
 }
 
