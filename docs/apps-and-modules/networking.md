@@ -59,6 +59,7 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 - **[Magic V2Ray](https://github.com/vincentng295/Magic_V2Ray)** - Proxy client and root module that routes traffic through Xray-core, with a Web UI for subscriptions and hotspot sharing. `FOSS` `[M]` `[K]` `[A]`
 - **[Magisk NetBird](https://github.com/ahsaboy/magisk-netbird)** - Runs the official NetBird mesh-VPN daemon as a root module, with optional DNS interception and a WebUI for status and peers. `Proprietary` `[M]` `[K]`
 - **[Magisk Tailscaled](https://github.com/anasfanani/magisk-tailscaled)** - Runs Tailscale's daemon in userspace on rooted Android so it coexists with another active VPN. arm and arm64 only; MagicDNS does not work. `FOSS` `[M]` `[K]`
+- **[Mihomet](https://github.com/mihomet/mihomet)** - Runs Mihomo with non-root VPN and optional root TProxy, and converts supported Xray/Happ subscriptions with loss reports. `FOSS`
 - **[NetProxy-Magisk](https://github.com/NetProxy-Project/NetProxy)** - Starts and stops a transparent proxy based on Xray. `FOSS` `[M]` `[A]`
 - **[NoVPNDetect](https://github.com/RuslanUC/NoVPNDetect)** - Prevents some apps from detecting your phone is connected to a VPN. `FOSS` `[LSP]`
 - **[NoVPNDetect Enhanced](https://github.com/BlueCat300/NoVPNDetectEnhanced/)** - Hides VPN status from selected apps by intercepting system APIs; some low-level detection methods are not covered. `FOSS` `[LSP]`
