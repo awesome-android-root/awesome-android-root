@@ -91,7 +91,6 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 - **[BetterVia](https://github.com/JiGuroLGC/BetterVia)** - Changes Via browser whitelist, screenshot protection, components and themes. `FOSS` `[LSP]`
 - **[Chrome Download Router](https://github.com/thd2020/download-router)** - Embeds a local and Google Drive download destination picker with live cloud sync, ask-every-time prompts, and fixed-destination routing inside Mobile Chrome. `FOSS` `[LSP]`
 - **[EdgeX](https://github.com/SoClear/EdgeX)** - Adds UI tweaks and functional changes to Microsoft Edge on Android. `FOSS` `[LSP]`
-- **[FoldDevtools](https://github.com/achyuki/FoldDevtools)** - Enables Chrome DevTools debugging for Android WebViews. `FOSS` `[LSP]`
 - **[Fxxk-MiBrowser](https://github.com/DuhMatt/Fxxk-MiBrowser)** - Redirects forced Xiaomi Browser links to the system default browser. `FOSS` `[LSP]`
 - **[SBPlus](https://github.com/Xposed-Modules-Repo/com.sbplus.browser)** - Adds a download bridge to third-party managers, userscript management, user-agent spoofing, region switching, bookmark import and export, and m3u8 media sniffing to Samsung Internet. `Proprietary` `[LSP]`
 
@@ -219,7 +218,6 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 
 - **[AlmaZoom](https://github.com/zz5644934-design/almazoom)** - Extends digital zoom in Samsung Camera; specific One UI camera versions require Vector and the Xiaomi Camera version is experimental. `Proprietary` `[LSP]`
 - **[CamSpoof](https://github.com/indramccaslin/CamSpoof)** - Spoofs camera make and model in photo EXIF metadata without changing the system-wide device identity. `Proprietary` `[LSP]`
-- **[GlassMic](https://github.com/lm060719/io.mo.glassmic)** - Lets you route an imported audio file into target recording apps through AudioRecord/AAudio hooks. `FOSS` `[LSP]`
 - **[MYCAM](https://github.com/elementtime6969/mycam)** - Replaces supported apps' camera feeds with local media or RTMP on rooted Android; offers an optional LSPosed mode and paid access. `Proprietary` `[LSP]`
 - **[VideoSpeed](https://github.com/MarsGao/io.github.MarsGao.speed)** - Adjusts video playback speed across multiple apps. `FOSS` `[LSP]`
 - **[xCam](https://github.com/hazbu/xCam)** - Replaces live camera feeds and photo captures with virtual media sources. `FOSS` `[LSP]`

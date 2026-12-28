@@ -26,7 +26,6 @@ Find Android privacy tools for access control, tracking protection, app isolatio
 ## App Isolation
 
 - **[App Clone](https://github.com/doccstat/appclone)** - Runs more copies of an app than Android's built-in app cloning allows, and lists, opens, freezes or removes each copy. Android 13+. `FOSS` `[LSP]`
-- **[HFW](https://github.com/evyrx/HFW)** - Renames apps, changes their icons and hides them from the launcher, share sheet and notifications per profile. Does not hide apps from other apps. `FOSS` `[LSP]`
 - **[Insular](https://gitlab.com/secure-system/Insular)** - Isolates apps in a work profile using an Island fork. `FOSS` | [🌱](https://f-droid.org/packages/com.oasisfeng.island.fdroid)
 - **[Shelter](https://gitea.angry.im/PeterCxy/Shelter)** - Isolate and clone apps in a work profile. `FOSS` | [🌱](https://f-droid.org/app/net.typeblog.shelter)
 - **[TargetedHide](https://github.com/VisionR1/TargetedHide)** - Hides selected files, folders and packages from specific apps. `FOSS` `[LSP]`
@@ -82,6 +81,8 @@ Find Android privacy tools for access control, tracking protection, app isolatio
 - **[FuseHide](https://github.com/XiaoTong6666/FuseHide)** - Hides chosen storage paths from MediaProvider on Android 12+ at runtime, and debugs/fixes `Android/data` Unicode casefold scenarios; also available as a standalone Zygisk module. `FOSS` `[M]` `[K]` `[LSP]`
 - **[Ghost Mode](https://github.com/Foxlape/GhostMode)** - Makes incoming calls unavailable while keeping mobile data active. `FOSS`
 - **[GreenDotHide](https://github.com/Dorian399/GreenDotHide)** - Hides the green dot indicating sensitive permission use. Works only on MIUI/HyperOS. `FOSS` `[LSP]`
+- **[HFW](https://github.com/evyrx/HFW)** - Renames apps, changes their icons and hides them from the launcher, share sheet and notifications per profile. Does not hide apps from other apps. `FOSS` `[LSP]`
+- **[Hide App from Recent](https://github.com/Young-Lord/hideRecent)** - Hides selected apps from the recent tasks list. `FOSS` `[LSP]`
 - **[HyperOS Privacy Wizard](https://github.com/Unlimitedcuriousity/HyperOS-Privacy-Wizard)** - Guides rooted Xiaomi, Redmi and POCO devices offline through disabling Xiaomi telemetry across user 0 and dual-app profiles, configuring AFWall+ and in-memory bind-mounted hosts, and applying privacy settings with snapshot-based rollback. `FOSS`
 - **[IAmNotADeveloper](https://github.com/xfqwdsj/IAmNotADeveloper)** - Hides the status of Android developer settings from apps. `FOSS` `[LSP]`
 - **[microG Installer Revived Again](https://github.com/spacealtctrl/microg_installer_revived_again)** - Installs microG components and MapsV1 as privileged system apps. `FOSS` `[M]` `[K]`

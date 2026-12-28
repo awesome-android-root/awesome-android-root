@@ -37,7 +37,6 @@ Find Android file managers, storage tools and partition utilities, including opt
 - **[SD Flasher](https://github.com/theblazehen/sd_flasher)** - Flashes disk images and compressed archives to SD cards from Android. `FOSS`
 - **[StorageFixer](https://github.com/omersusin/StorageFixer)** - Root app, with an optional Xposed module, that repairs the broken `Android/data`, `Android/obb` and `Android/media` directories and appops left by Android 16 QPR1+ on AOSP-based ROMs. `FOSS` `[LSP]`
 - **[StorageRedirect](https://github.com/AcE77505/storage-redirect-module)** - Redirects an app's external storage directories to its own private data directory, bypassing the Android 11+ FUSE forwarding layer. `FOSS` `[LSP]`
-- **[USB Mass Storage](https://github.com/Enginex0/UsbMassStorage)** - Presents an Android device as a USB mass-storage drive. `FOSS` `[M]` `[K]` `[A]`
 
 ## File Managers
 
@@ -54,6 +53,7 @@ Find Android file managers, storage tools and partition utilities, including opt
 - **[Material Files](https://github.com/zhanghai/MaterialFiles)** - Manages files with optional root access. `FOSS` | [🌱](https://f-droid.org/packages/me.zhanghai.android.files)| [▶️](https://play.google.com/store/apps/details?id=me.zhanghai.android.files)
 - **[MP Manager](https://github.com/AbdurazaaqMohammed/MP-Manager)** - Dual-pane Android file manager focused on APK files. `FOSS`
 - **[MT Manager](https://mt2.cn/)** - Manages files and provides reverse-engineering tools on Android. `Proprietary`
+- **[No Photo Picker API](https://github.com/yureitzk/NoPhotoPickerAPI)** - Bypasses the Android Photo Picker API and lets apps use the classic document/file picker. `FOSS` `[LSP]`
 - **[NoStorageRestrict](https://github.com/Xposed-Modules-Repo/com.github.dan.nostoragerestrict)** - Removes the restriction when selecting folders (Sdcard, Download, data and obb) through the file manager on Android 11 and higher. `FOSS`
 - **[OpenManager](https://github.com/uamo11/OpenManager)** - Dual-pane Android file manager with root and Shizuku support, APK/DEX/Smali and HEX editors, built-in terminal with syscall/script auditing, encrypted vault, and FTP/SFTP/SMB/WebDAV clients. `FOSS`
 - **[Ordo](https://github.com/BEKO2210/ordo)** - Manages files, adds music and video players, an encrypted vault and on-device AI file commands. `FOSS` | [▶️](https://play.google.com/store/apps/details?id=com.beko2210.ordo)
