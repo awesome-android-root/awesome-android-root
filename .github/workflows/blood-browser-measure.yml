@@ -51,6 +51,7 @@ jobs:
           set +e
           bun run check:links > measure-logs/diag/check-links.log 2>&1; ec=$?
           echo "check-links exit=$ec" >> measure-logs/results.tsv
+          echo "::notice title=Diag check-links::exit=$ec"
           cat measure-logs/diag/check-links.log
 
       - name: Diagnostic typecheck
@@ -58,6 +59,7 @@ jobs:
           set +e
           bun run typecheck > measure-logs/diag/typecheck.log 2>&1; ec=$?
           echo "typecheck exit=$ec" >> measure-logs/results.tsv
+          echo "::notice title=Diag typecheck::exit=$ec"
           cat measure-logs/diag/typecheck.log
 
       - name: Diagnostic unit tests
@@ -65,6 +67,7 @@ jobs:
           set +e
           bun run test > measure-logs/diag/unit.log 2>&1; ec=$?
           echo "unit exit=$ec" >> measure-logs/results.tsv
+          echo "::notice title=Diag unit::exit=$ec"
           cat measure-logs/diag/unit.log
 
       - name: Diagnostic changed external links
@@ -75,6 +78,7 @@ jobs:
           set +e
           bun run check:external:changed > measure-logs/diag/external.log 2>&1; ec=$?
           echo "external-changed exit=$ec" >> measure-logs/results.tsv
+          echo "::notice title=Diag external-changed::exit=$ec"
           cat measure-logs/diag/external.log
 
       - name: Build documentation
@@ -93,46 +97,24 @@ jobs:
           echo "blood size bytes: $(stat -c%s blood-browser)" >> "$GITHUB_WORKSPACE/measure-logs/results.tsv"
           google-chrome --version >> "$GITHUB_WORKSPACE/measure-logs/results.tsv" || true
 
-      - name: Measure browser suite (Chrome, run 1)
-        id: chrome1
+      - name: Measure browser suite (alternating Chrome/Blood x3)
         run: |
           set +e
-          start=$(date +%s.%N)
-          bun test tests/browser.spec.ts > measure-logs/chrome1.log 2>&1; ec=$?
-          end=$(date +%s.%N)
-          elapsed=$(python3 -c "print(f'{$end - $start:.2f}')")
-          echo "chrome1 elapsed_s=$elapsed exit=$ec" >> measure-logs/results.tsv
-          echo "elapsed=$elapsed" >> "$GITHUB_OUTPUT"
-          echo "exit_code=$ec" >> "$GITHUB_OUTPUT"
-          tail -n 20 measure-logs/chrome1.log
-
-      - name: Measure browser suite (Blood Browser)
-        id: blood
-        env:
-          BLOOD_BROWSER_BIN: ${{ runner.temp }}/blood-browser
-        run: |
-          set +e
-          start=$(date +%s.%N)
-          bun test tests/browser.spec.ts > measure-logs/blood.log 2>&1; ec=$?
-          end=$(date +%s.%N)
-          elapsed=$(python3 -c "print(f'{$end - $start:.2f}')")
-          echo "blood elapsed_s=$elapsed exit=$ec" >> measure-logs/results.tsv
-          echo "elapsed=$elapsed" >> "$GITHUB_OUTPUT"
-          echo "exit_code=$ec" >> "$GITHUB_OUTPUT"
-          tail -n 20 measure-logs/blood.log
-
-      - name: Measure browser suite (Chrome, run 2)
-        id: chrome2
-        run: |
-          set +e
-          start=$(date +%s.%N)
-          bun test tests/browser.spec.ts > measure-logs/chrome2.log 2>&1; ec=$?
-          end=$(date +%s.%N)
-          elapsed=$(python3 -c "print(f'{$end - $start:.2f}')")
-          echo "chrome2 elapsed_s=$elapsed exit=$ec" >> measure-logs/results.tsv
-          echo "elapsed=$elapsed" >> "$GITHUB_OUTPUT"
-          echo "exit_code=$ec" >> "$GITHUB_OUTPUT"
-          tail -n 20 measure-logs/chrome2.log
+          measure() {
+            label=$1; shift
+            start=$(date +%s.%N)
+            "$@" > "measure-logs/$label.log" 2>&1; ec=$?
+            end=$(date +%s.%N)
+            elapsed=$(python3 -c "print(f'{$end - $start:.2f}')")
+            counts=$(grep -E "^ *[0-9]+ (pass|fail)" "measure-logs/$label.log" | tr '\n' ' ' | sed 's/  */ /g')
+            echo "$label elapsed_s=$elapsed exit=$ec $counts" >> measure-logs/results.tsv
+            echo "::notice title=Measure $label::elapsed_s=$elapsed exit=$ec $counts"
+            tail -n 12 "measure-logs/$label.log"
+          }
+          for i in 1 2 3; do
+            measure "chrome$i" env -u BLOOD_BROWSER_BIN bun test tests/browser.spec.ts
+            measure "blood$i" env BLOOD_BROWSER_BIN="$RUNNER_TEMP/blood-browser" bun test tests/browser.spec.ts
+          done
 
       - name: Write measurement summary
         if: always()
@@ -143,7 +125,7 @@ jobs:
             echo '```text'
             cat measure-logs/results.tsv 2>/dev/null
             echo '```'
-            for f in measure-logs/chrome1.log measure-logs/blood.log measure-logs/chrome2.log; do
+            for f in measure-logs/chrome*.log measure-logs/blood*.log; do
               echo ""
               echo "### $f"
               echo '```text'
