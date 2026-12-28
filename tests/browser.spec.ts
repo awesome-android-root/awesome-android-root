@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { join } from 'node:path'
-import { connect, launch } from 'puppeteer-core'
+import { launch } from 'puppeteer-core'
 import type { Browser, HTTPRequest, Page } from 'puppeteer-core'
 import type { ModelTool } from '../docs/.vitepress/theme/utils/mcp.ts'
 
@@ -18,7 +18,6 @@ setDefaultTimeout(30_000)
 
 const base = process.env.SITE_BASE || '/'
 const baseURL = `http://127.0.0.1:4173${base}`
-const bloodMode = Boolean(process.env.BLOOD_BROWSER_BIN || process.env.BLOOD_BROWSER_CDP_URL)
 
 let browser: Browser
 let stopSuite: (() => Promise<void>) | undefined
@@ -33,16 +32,9 @@ beforeAll(async () => {
   })
   const serverLog = new Response(server.stderr).text()
   let launched: Browser | undefined
-  // Blood Browser mode: spawn `blood-browser serve --cdp` and drive it with
-  // puppeteer-core's connect() instead of launching Chrome. Set
-  // BLOOD_BROWSER_BIN to the binary path (CI does); BLOOD_BROWSER_CDP_URL
-  // instead attaches to an already-running CDP server.
-  let bloodServer: ReturnType<typeof Bun.spawn> | undefined
   stopSuite = async () => {
     try { await launched?.close() }
     finally {
-      bloodServer?.kill()
-      if (bloodServer) await bloodServer.exited
       server.kill()
       await server.exited
     }
@@ -55,28 +47,10 @@ beforeAll(async () => {
       if (Date.now() > deadline) throw new Error(`Preview did not start at ${baseURL}`)
       await Bun.sleep(100)
     }
-    const bloodBin = process.env.BLOOD_BROWSER_BIN
-    const bloodCDP = process.env.BLOOD_BROWSER_CDP_URL
-    if (bloodBin) {
-      bloodServer = Bun.spawn([bloodBin, 'serve', '--cdp', '--host', '127.0.0.1', '--port', '9222'], {
-        stdout: 'ignore', stderr: 'ignore'
-      })
-      const cdpDeadline = Date.now() + 20_000
-      while (true) {
-        if (bloodServer.exitCode !== null) throw new Error(`Blood Browser exited with code ${bloodServer.exitCode}`)
-        if (await fetch('http://127.0.0.1:9222/json/version').then((response) => response.ok, () => false)) break
-        if (Date.now() > cdpDeadline) throw new Error('Blood Browser CDP server did not start on port 9222')
-        await Bun.sleep(100)
-      }
-      launched = await connect({ browserURL: 'http://127.0.0.1:9222' })
-    } else if (bloodCDP) {
-      launched = await connect({ browserURL: bloodCDP })
-    } else {
-      launched = await launch({
-        ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' }),
-        args: ['--no-sandbox', '--disable-dev-shm-usage']
-      })
-    }
+    launched = await launch({
+      ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' }),
+      args: ['--no-sandbox', '--disable-dev-shm-usage']
+    })
     browser = launched
   } catch (error) {
     await stopSuite()
@@ -92,15 +66,7 @@ beforeEach(async () => {
   page.setDefaultTimeout(5_000)
   page.setDefaultNavigationTimeout(10_000)
   browserErrors = []
-  page.on('pageerror', (error) => {
-    const message = error instanceof Error ? error.message : String(error)
-    // Blood Browser's CDP Fetch domain breaks Service Worker evaluation while
-    // request interception is enabled (even when every request is continued),
-    // so the PWA registration rejection is a harness artifact there, not a
-    // page error. Chrome does not need this filter.
-    if (bloodMode && message.startsWith('Failed to register a ServiceWorker')) return
-    browserErrors.push(message)
-  })
+  page.on('pageerror', (error) => browserErrors.push(error instanceof Error ? error.message : String(error)))
   page.on('console', (message) => { if (message.text().startsWith('[Vue warn]')) browserErrors.push(message.text()) })
 })
 
