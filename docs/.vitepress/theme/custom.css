@@ -12,15 +12,6 @@
   --type-2: .875rem;
   --type-3: 1rem;
   --type-4: 1.25rem;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --radius-small: 4px;
-  --radius-medium: 12px;
-  --shadow-panel: 0 8px 24px rgb(0 0 0 / .15);
-  --motion-fast: 160ms ease-out;
 }
 
 html.dark {
@@ -110,7 +101,7 @@ html.dark {
   margin: 0 0 var(--space-6);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-base);
   background: transparent;
   transition: background var(--motion-fast), border-color var(--motion-fast), box-shadow var(--motion-fast);
 }
@@ -122,7 +113,7 @@ html.dark {
   padding: var(--space-2);
   border-color: var(--vp-c-divider);
   background: var(--vp-c-bg-soft);
-  box-shadow: 0 8px 24px rgb(0 0 0 / .12);
+  box-shadow: var(--shadow-panel);
 }
 
 .filter-toolbar {
@@ -139,8 +130,8 @@ html.dark {
   min-height: 44px;
   gap: var(--space-2);
   padding: 0 var(--space-3);
-  border: 1px solid var(--vp-c-border);
-  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--radius-base);
   background: var(--vp-c-bg-alt);
   color: var(--vp-c-text-2);
   transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
@@ -149,7 +140,7 @@ html.dark {
 .filter-search:focus-within {
   border-color: var(--vp-c-brand-1);
   outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .filter-search svg, .filter-trigger svg, .filter-pin svg {
@@ -188,8 +179,8 @@ html.dark {
   gap: var(--space-1);
   min-height: 44px;
   padding: 0 var(--space-3);
-  border: 1px solid var(--vp-c-border);
-  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--radius-base);
   background: var(--vp-c-bg-alt);
   color: var(--vp-c-text-1);
   font-size: var(--type-2);
@@ -311,11 +302,11 @@ html.dark {
   width: min(480px, calc(100% - 32px));
   max-height: 90dvh;
   overflow-y: auto;
-  border: 1px solid var(--vp-c-border);
-  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--radius-medium);
   background: var(--vp-c-bg-elv);
   color: var(--vp-c-text-1);
-  box-shadow: 0 8px 24px rgb(0 0 0 / .2);
+  box-shadow: var(--shadow-panel);
 }
 
 .filter-dialog::backdrop {
@@ -430,7 +421,7 @@ html.dark {
   justify-content: space-between;
   gap: var(--space-3);
   border-top: 1px solid var(--vp-c-divider);
-  padding-top: var(--space-2);
+  padding-top: var(--space-4);
   color: var(--vp-c-text-2);
   font-size: var(--type-2);
   font-variant-numeric: tabular-nums;
@@ -469,7 +460,7 @@ html.dark {
     margin: 0;
     width: 100%;
     max-width: none;
-    border-radius: 8px 8px 0 0;
+    border-radius: var(--radius-medium) var(--radius-medium) 0 0;
   }
 }
 

@@ -1,9 +1,9 @@
 /* Preparation checklist card shown near the start of guide pages. */
 .step-checklist {
-  margin: 1.5rem 0;
-  padding: 1.25rem;
+  margin: var(--space-6) 0;
+  padding: var(--space-5);
   border: 1px solid var(--vp-c-divider);
-  border-radius: 12px;
+  border-radius: var(--radius-medium);
   background: var(--vp-c-bg-alt);
 }
 
@@ -30,13 +30,14 @@
 .step-checklist__reset {
   flex: none;
   min-height: 44px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--vp-c-border);
-  border-radius: 8px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--radius-base);
   background: var(--vp-c-bg-soft);
   color: var(--vp-c-brand-1);
   font-size: 0.875rem;
   font-weight: 600;
+  transition: border-color var(--motion-fast), background-color var(--motion-fast);
 }
 
 .step-checklist__reset:hover {

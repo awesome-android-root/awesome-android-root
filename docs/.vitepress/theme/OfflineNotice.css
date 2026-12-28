@@ -1,15 +1,15 @@
 /* Kept in the DOM so the live region exists before a status change. */
 .offline-notice {
   position: fixed;
-  bottom: 20px;
+  bottom: var(--space-5);
   left: 50%;
   transform: translateX(-50%);
   z-index: 10000;
-  padding: 12px 20px;
+  padding: var(--space-3) var(--space-4);
   background: var(--vp-c-bg-soft);
   border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border-radius: var(--radius-base);
+  box-shadow: var(--shadow-floating);
   max-width: 90vw;
   width: auto;
   min-width: 300px;
@@ -74,9 +74,9 @@
 /* Mobile responsive */
 @media (max-width: 640px) {
   .offline-notice {
-    bottom: 10px;
-    left: 10px;
-    right: 10px;
+    bottom: var(--space-3);
+    left: var(--space-3);
+    right: var(--space-3);
     transform: none;
     max-width: none;
     width: auto;
