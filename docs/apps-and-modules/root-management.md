@@ -133,7 +133,6 @@ Exploits such as **DirtyFrag (CVE-2026-43284)** and **GhostLock (CVE-2026-43499)
 - **[Play Integrity Alert](https://github.com/Xiddoc/PlayIntegrityAlert)** - Notifies when an app calls the Play Integrity API. `FOSS` `[LSP]`
 - **[Securify](https://github.com/RabehX/Securify)** - Checks root-related modifications and Play Integrity results. `FOSS`
 - **[TB Checker](https://play.google.com/store/apps/details?id=krypton.tbsafetychecker)** - Safety checker that reports root, hooking, Play Integrity and SafetyNet attestation results. `Proprietary`
-- **[VD-Infos](https://github.com/VD171/VD-Infos)** - Diagnostics app that shows what apps can read from your device: fingerprint, attestation, and root, tamper and hook detection signals. `FOSS` `[M]` `[K]` `[A]`
 - **[ZygoteNextProbe](https://github.com/XiaoTong6666/ZygoteNextProbe)** - Research probe that checks whether Android 17's `zygote_next` native isolated services leak a global mount view - potentially exposing Magisk/Zygisk/LSPosed mounts to apps. `FOSS`
 
 ## Root Hiding & Play Integrity
