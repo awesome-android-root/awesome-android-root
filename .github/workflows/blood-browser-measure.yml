@@ -80,6 +80,7 @@ jobs:
           echo "external-changed exit=$ec" >> measure-logs/results.tsv
           echo "::notice title=Diag external-changed::exit=$ec"
           cat measure-logs/diag/external.log
+          tail -n 30 measure-logs/diag/external.log | while IFS= read -r line; do echo "::notice title=ExtDiag::$line"; done
 
       - name: Build documentation
         run: bun run docs:build
@@ -109,6 +110,7 @@ jobs:
             counts=$(grep -E "^ *[0-9]+ (pass|fail)" "measure-logs/$label.log" | tr '\n' ' ' | sed 's/  */ /g')
             echo "$label elapsed_s=$elapsed exit=$ec $counts" >> measure-logs/results.tsv
             echo "::notice title=Measure $label::elapsed_s=$elapsed exit=$ec $counts"
+            grep "(fail)" "measure-logs/$label.log" | while IFS= read -r line; do echo "::notice title=Fail $label::$line"; done
             tail -n 12 "measure-logs/$label.log"
           }
           for i in 1 2 3; do
