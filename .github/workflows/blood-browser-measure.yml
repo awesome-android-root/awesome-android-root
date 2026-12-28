@@ -5,6 +5,10 @@ name: Blood Browser measurement (temporary)
 # the job summary. Not a gate; remove once the switch decision is made.
 on:
   workflow_dispatch:
+  # workflow_dispatch only registers from the default branch; a push to this
+  # branch is how the measurement actually triggers.
+  push:
+    branches: [arena/a4144c52-awesome-android-root]
 
 permissions:
   contents: read
