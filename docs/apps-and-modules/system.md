@@ -54,7 +54,6 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 - **[Universal Installer](https://github.com/pass-with-high-score/universal-installer)** - Installs and manages APK packages, including split APKs. `FOSS`
 - **[Update Locker](https://github.com/Xposed-Modules-Repo/ru.mike.updatelocker/)** - Block updates (and auto-updates) selected apps via popular markets including Google Play Market, Huawei AppGallery and Samsung Galaxy Store. `Proprietary`
 - **[Updates Manager Extended](https://github.com/Senliast/xposed-modules/tree/main/Updates_Manager_Extended)** - Allows to block app updates (including automatic updates) for specific apps, no matter from which app store they were installed. `FOSS` `[LSP]`
-- **[VD-Installer](https://github.com/VD171/VD-Installer)** - Installs single, batch and split APKs (xapk/apkm/apks) from a root WebUI, with a Play Protect verifier toggle and install-source spoofing. `FOSS` `[M]` `[K]` `[A]`
 
 > [!TIP]
 >
@@ -85,7 +84,6 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 - **[Castro - system info](https://play.google.com/store/apps/details?id=com.itemstudio.castro)** - Shows detailed device information and monitoring tools. `Proprietary`
 - **[Device Info HW](https://play.google.com/store/apps/details?id=ru.andr7e.deviceinfohw)** - A hardware and software information app for Android devices. `Proprietary`
 - **[Infamick Script](https://github.com/Infamousmick/Infamick-script/)** - Provides access to system information and settings. `FOSS` `[M]` `[A]`
-- **[VD-Google](https://github.com/VD171/VD-Google)** - Shows locally stored Google RCS, Wallet and Play Integrity information, with zero telemetry and nothing leaving the device. `FOSS` `[M]` `[K]` `[A]`
 
 
 ## System Tweaks
