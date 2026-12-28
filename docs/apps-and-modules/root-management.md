@@ -26,24 +26,13 @@ Browse managers for Magisk, KernelSU and APatch, temporary-root tools, module ma
 - **[⭐ KernelSU](https://github.com/tiann/KernelSU)** - Provides kernel-based root access and module management. `FOSS`
 - **[APatch](https://github.com/bmax121/APatch)** - Provides kernel-based root access with userspace and kernel module support. `FOSS`
 - **[Aster](https://github.com/LyraVoid/Aster)** - Root manager built on KernelPatch and continuing the APatch capability chain, with APM and KPM modules, a module repository and protected runtime operations. `FOSS`
+- **[BakaSU](https://github.com/Baka-SU/BakaSU)** - Kernel-based root solution formerly known as ReSukiSU, with metamodule mounting, tracepoint, manual and SUSFS inline hook modes, and built-in SUSFS management. `FOSS`
 - **[FolkPatch](https://github.com/LyraVoid/FolkPatch)** - Manages root access and modules using an APatch-based interface. `FOSS`
+- **[KernelSU-next](https://github.com/KernelSU-Next/KernelSU-Next)** - Provides kernel-based root access, module management and SUSFS LKM support. `FOSS`
 - **[Magisk](https://github.com/topjohnwu/Magisk)** - Provides systemless root access and module management. `FOSS`
 
-### KernelSU Forks
-
-- **[BakaSU](https://github.com/Baka-SU/BakaSU)** - Kernel-based root solution formerly known as ReSukiSU, with metamodule mounting, tracepoint, manual and SUSFS inline hook modes, and built-in SUSFS management. `FOSS`
-- **[FinaSU](https://github.com/LyraVoid/FinaSU)** - KernelSU fork with the built-in FolkZygisk engine, a Sui Shizuku backend, Folk-Mount with an optional NoMount backend, kernel-level hiding and a theme store. `FOSS`
-- **[KazeSU](https://github.com/KazeSU/KazeSU)** - From SukiSU lineage, with per-app profiles, KPM modules, a built-in Zygisk, SUSFS tooling, themes and a kernel extension center in the manager. `FOSS`
-- **[KernelSU-next](https://github.com/KernelSU-Next/KernelSU-Next)** - Provides kernel-based root access, module management and SUSFS LKM support. `FOSS`
-- **[KOWSU](https://github.com/KOWX712/KernelSU)** - KernelSU fork with a re-themed manager and wider translation coverage; its manager can also administrate BakaSU kernels. `FOSS`
-- **[MKSU](https://github.com/5ec1cff/KernelSU)** - KernelSU maintainer's research branches where Magic Mount and the no-mount and no-tmpfs options were developed; builds are research releases rather than versioned forks. `FOSS`
-- **[RexxSU](https://github.com/RexxSU/KernelSU)** - Continuation of the xxKSU driver line, an upstream-compliant KernelSU driver for Linux 3.0 to 5.4+ on arm64-v8a and armeabi-v7a, rebased on upstream releases. `FOSS`
-- **[RKSU](https://github.com/rksuorg/KernelSU)** - KernelSU fork that keeps non-GKI and GKI 1.0 support, with Magic Mount, manual hooks and spoofed-package manager builds. `FOSS`
-- **[SakiSU](https://github.com/XingChenRS/SakiSU)** - KernelSU downstream for vivo and iQOO devices that adapts one generic LKM's vermagic at runtime and removes conflicting vendor modules from `vendor_boot`. `FOSS`
-- **[Samsung KernelSU](https://github.com/diabl0w/KernelSU)** - Upstream KernelSU with Samsung DEFEX, RKP and KDP jailbreak handling in `kernel/compat/`, built as per-KMI LKM modules. `FOSS`
-- **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** - KernelSU fork formerly known as SukiSU-Ultra, with KPM support, a bundled mount engine, built-in NyaZygisk, SUSFS controls and a theme store. `FOSS`
-- **[XECKernel Ultra](https://github.com/byBOOK10086/XECKernelPro)** - Supports per-app profiles, hot-loadable `kernelsu.ko` per KMI, a late-load route that avoids flashing boot, module backup and restore, and SUSFS support in GKI builds. `FOSS`
-- **[YukiSU](https://github.com/Rouyashiki/YukiSU)** - Kernel-based root solution forked from SukiSU-Ultra with the userspace manager rewritten in C++, external MetaModule lifecycle and script integration, app profiles and dynamic manager support. `FOSS`
+> [!TIP]
+> See complete lits of KernelSU Forks in [KernelSU Guide ↗](../rooting-guides/kernelsu-guide.md#kernelsu-variants)
 
 
 ## Temporary Root (Locked Bootloader)

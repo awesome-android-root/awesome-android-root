@@ -123,14 +123,19 @@ Use the [framework comparison](./root-framework-comparison.md) for installation 
 
 ## KernelSU Variants
 
-| Variant | Main reason to consider it | Compatibility |
-|---------|----------------------------|---------------|
-| [Official KernelSU](https://github.com/tiann/KernelSU) | Official upstream implementation | Check official kernel/KMI requirements and Manager result |
-| [KernelSU Next](https://github.com/KernelSU-Next/KernelSU-Next) | Additional fork-specific features | Verify a matching kernel and manager in the fork's documentation |
-| [SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) | Alternative kernel integration and KPM features | Verify the exact supported kernel and required configuration |
-| Other forks (for example BakaSU) | Specialized or legacy use | Verify upstream status, kernel, manager and recovery instructions; do not flash archived projects (Wild KSU was archived in 2026, though the WildKernels kernel repos still publish KernelSU/KernelSU-Next builds) |
+Various forks and downstreams of KernelSU exist. They may add features, change the Manager, or support specific devices.
 
-A fork is not a compatibility workaround by itself. Check its current README and release notes rather than assuming features or manager compatibility carry across forks. Use the [root-management catalog](../apps-and-modules/root-management.md) for project links; release-specific feature inventories belong upstream, not in this installation guide.
+- **[FinaSU](https://github.com/LyraVoid/FinaSU)** - KernelSU fork with the built-in FolkZygisk engine, a Sui Shizuku backend, Folk-Mount with an optional NoMount backend, kernel-level hiding and a theme store. `FOSS`
+- **[KazeSU](https://github.com/KazeSU/KazeSU)** - From SukiSU lineage, with per-app profiles, KPM modules, a built-in Zygisk, SUSFS tooling, themes and a kernel extension center in the manager. `FOSS`
+- **[KOWSU](https://github.com/KOWX712/KernelSU)** - KernelSU fork with a re-themed manager and wider translation coverage; its manager can also administrate BakaSU kernels. `FOSS`
+- **[MKSU](https://github.com/5ec1cff/KernelSU)** - KernelSU maintainer's research branches where Magic Mount and the no-mount and no-tmpfs options were developed; builds are research releases rather than versioned forks. `FOSS`
+- **[RexxSU](https://github.com/RexxSU/KernelSU)** - Continuation of the xxKSU driver line, an upstream-compliant KernelSU driver for Linux 3.0 to 5.4+ on arm64-v8a and armeabi-v7a, rebased on upstream releases. `FOSS`
+- **[RKSU](https://github.com/rksuorg/KernelSU)** - KernelSU fork that keeps non-GKI and GKI 1.0 support, with Magic Mount, manual hooks and spoofed-package manager builds. `FOSS`
+- **[SakiSU](https://github.com/XingChenRS/SakiSU)** - KernelSU downstream for vivo and iQOO devices that adapts one generic LKM's vermagic at runtime and removes conflicting vendor modules from `vendor_boot`. `FOSS`
+- **[Samsung KernelSU](https://github.com/diabl0w/KernelSU)** - Upstream KernelSU with Samsung DEFEX, RKP and KDP jailbreak handling in `kernel/compat/`, built as per-KMI LKM modules. `FOSS`
+- **[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova)** - KernelSU fork formerly known as SukiSU-Ultra, with KPM support, a bundled mount engine, built-in NyaZygisk, SUSFS controls and a theme store. `FOSS`
+- **[XECKernel Ultra](https://github.com/byBOOK10086/XECKernelPro)** - Supports per-app profiles, hot-loadable `kernelsu.ko` per KMI, a late-load route that avoids flashing boot, module backup and restore, and SUSFS support in GKI builds. `FOSS`
+- **[YukiSU](https://github.com/Rouyashiki/YukiSU)** - Kernel-based root solution forked from SukiSU-Ultra with the userspace manager rewritten in C++, external MetaModule lifecycle and script integration, app profiles and dynamic manager support. `FOSS`
 
 
 ## Installation Modes
