@@ -20,6 +20,7 @@ Browse Android audio apps and modules for system-wide processing, audio controls
 
 - **[Audio jitter silencer](https://github.com/Magisk-Modules-Alt-Repo/audio-jitter-silencer)** - Disables adaptive charging, connectivity and audio-app battery optimizations to reduce audio jitter. `FOSS` `[M]`
 - **[DisableAudioFocus](https://github.com/auag0/DisableAudioFocus)** - Disables audio focus so multiple apps can play audio simultaneously. `FOSS` `[LSP]`
+- **[GlassMic](https://github.com/lm060719/io.mo.glassmic)** - Lets you route an imported audio file into target recording apps through AudioRecord/AAudio hooks. `FOSS` `[LSP]`
 - **[HuaweiPods](https://github.com/Nshpiter/HuaweiPods)** - Huawei audio device integration for Xiaomi HyperOS. `FOSS` `[LSP]`
 - **[HyperEars](https://github.com/silverpoetry/HyperEars)** - Adds battery level and noise-control modes for third-party Bluetooth headphones to the HyperOS MiLink device center, so they show up next to Xiaomi earbuds. `FOSS` `[LSP]`
 - **[LibrePods](https://github.com/librepods-org/librepods)** - Adds AirPods battery status, noise control and ear detection to non-Apple devices. `FOSS` `[LSP]` `[M]` `[K]`

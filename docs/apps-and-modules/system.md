@@ -26,6 +26,7 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 - **[⭐ Hail](https://github.com/aistra0528/Hail)** - Disables, hides, suspends or uninstalls apps. `FOSS` | [🌱](https://f-droid.org/packages/com.aistra.hail/)
 - **[⭐ InstallerX-Revived](https://github.com/wxxsfxyzm/InstallerX-Revived)** - Installs APKs and split packages using Shizuku, root, Dhizuku or the system installer. `FOSS` `[LSP]`
 - **[⭐ Zygisk Detach](https://github.com/j-hc/zygisk-detach)** - Detaches installed apps from the Play Store by hooking Binder. `FOSS` `[M]` `[K]`
+- **[Activity Manager](https://github.com/sdex/ActivityManager)** - Lists installed app activities and creates shortcuts to launch them. `FOSS` | [🌱](https://f-droid.org/packages/com.activitymanager/)
 - **[AlterInstaller](https://github.com/chenxiaolong/AlterInstaller)** - Spoof Android package manager installer fields to bypass installation restrictions. `FOSS` `[M]` `[K]`
 - **[App Manager](https://play.google.com/store/apps/details?id=com.lb.app_manager)** - App manager with batch operations. `Proprietary`
 - **[AppDash: App Manager & Backup](https://play.google.com/store/apps/details?id=flar2.appdashboard&hl=en)** - Manages APKs and installed apps. `Proprietary`
@@ -53,7 +54,6 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 - **[Universal Installer](https://github.com/pass-with-high-score/universal-installer)** - Installs and manages APK packages, including split APKs. `FOSS`
 - **[Update Locker](https://github.com/Xposed-Modules-Repo/ru.mike.updatelocker/)** - Block updates (and auto-updates) selected apps via popular markets including Google Play Market, Huawei AppGallery and Samsung Galaxy Store. `Proprietary`
 - **[Updates Manager Extended](https://github.com/Senliast/xposed-modules/tree/main/Updates_Manager_Extended)** - Allows to block app updates (including automatic updates) for specific apps, no matter from which app store they were installed. `FOSS` `[LSP]`
-- **[VD-Installer](https://github.com/VD171/VD-Installer)** - Installs single, batch and split APKs (xapk/apkm/apks) from a root WebUI, with a Play Protect verifier toggle and install-source spoofing. `FOSS` `[M]` `[K]` `[A]`
 
 > [!TIP]
 >
@@ -84,7 +84,6 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 - **[Castro - system info](https://play.google.com/store/apps/details?id=com.itemstudio.castro)** - Shows detailed device information and monitoring tools. `Proprietary`
 - **[Device Info HW](https://play.google.com/store/apps/details?id=ru.andr7e.deviceinfohw)** - A hardware and software information app for Android devices. `Proprietary`
 - **[Infamick Script](https://github.com/Infamousmick/Infamick-script/)** - Provides access to system information and settings. `FOSS` `[M]` `[A]`
-- **[VD-Google](https://github.com/VD171/VD-Google)** - Shows locally stored Google RCS, Wallet and Play Integrity information, with zero telemetry and nothing leaving the device. `FOSS` `[M]` `[K]` `[A]`
 
 
 ## System Tweaks
@@ -97,20 +96,10 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 - **[HyperOS Accessibility Fix](https://github.com/chkndrp/hyperos-accessibility-fix)** - Stops HyperOS from randomly disabling accessibility services. `FOSS` `[M]` `[K]`
 - **[MiPushFramework](https://github.com/magisk317/MiPushFramework)** - Provides Xiaomi system-level push service as com.xiaomi.xmsf on non-MIUI devices with notification rewriting and HyperIsland support. `FOSS` `[LSP]`
 - **[Multi Userui Enabler](https://github.com/InsertX2k/multiuseruienabler)** - Attempts to enable the multi-user interface. `FOSS` `[M]`
-- **[Noogle Magisk](https://github.com/SelfRef/noogle-magisk)** - Magisk modules for removing/replacing Google applications on stock Android 11-17. `FOSS` `[M]` `[K]` `[A]`
 - **[Secure Element Access](https://github.com/jqssun/android-se-access)** - Enables access to the secure element for trusted apps. `FOSS`
 - **[SetEditPlus](https://github.com/kerneldroid/SetEditPlus)** - Views and edits System, Secure and Global settings tables using Shizuku or root. `FOSS`
 - **[Steps](https://github.com/xiaoji0308/Steps)** - Simulates additional steps in the HyperOS step counter on Xiaomi, Redmi and POCO devices, with a WebUI and an adjustment log. `Proprietary` `[M]` `[K]`
 - **[TWRP A/B Retention Script](https://github.com/Magisk-Modules-Repo/twrp-keep)** - Keeps TWRP installed after an A/B OTA. `FOSS` `[M]`
-
-<details><summary><strong>What is VBMeta</strong></summary>
-
-- VBMeta is a critical component of Android Verified Boot (AVB), a security feature designed to **ensure the integrity of the software running on an Android device during the boot process**.
-
-<br>
-</details>
-
-- **[VBMeta Disguiser](https://github.com/Astoritin/VBMetaDisguiser)** - Spoofs verified-boot properties without changing hardware attestation results. `FOSS` `[M]` `[K]` `[A]`
 
 ### WebView
 
@@ -143,6 +132,7 @@ A built-in Android component that lets apps display web pages or web-based conte
 ### ColorOS (Oppo)
 
 - **[AstraFlow](https://github.com/Xposed-Modules-Repo/com.astraflow.tool)** - Enhances Fluid Cloud with live lyrics, resident capsules and status bar tweaks on ColorOS 16 and realme UI 7. `Proprietary` `[LSP]`
+- **[ColorOS 17 Home Toolkit](https://github.com/brokenstring777/ColorOS17HomeToolkit)** - Fixes third-party launcher swipe gestures on ColorOS 17. `FOSS` `[LSP]`
 - **[ColorOS Mod](https://github.com/Xposed-Modules-Repo/com.rikumi.colorosmod)** - Customizes the desktop, Control Center and system interface on ColorOS. `FOSS` `[LSP]`
 - **[ColorOSNotifyIcon](https://github.com/fankes/ColorOSNotifyIcon)** - Normalizes ColorOS notification icons to the stock monochrome specification, including colorful third-party icons that ColorOS 15 and newer force to the app icon. `FOSS` `[LSP]`
 - **[FCMFix ColorOS](https://github.com/ByteJuno/fcmfix-coloros)** - Restores Google FCM push delivery on Chinese ColorOS 16/17 by lifting the background restrictions that block Google services. `FOSS` `[LSP]`
@@ -153,6 +143,7 @@ A built-in Android component that lets apps display web pages or web-based conte
 - **[OPCameraPro](https://github.com/Xposed-Modules-Repo/com.tlsu.opluscamerapro)** - Adds AI functions and camera and photo tweaks to ColorOS and realme UI. `Proprietary` `[LSP]`
 - **[Oplus Launcher Radius Optimization](https://github.com/Qjj7679/ColorOS_Recent_Task_View_Radius)** - Adjusts the corner radius of recent-task cards in the ColorOS launcher. `FOSS` `[LSP]`
 - **[OShin](https://github.com/suqi8/OShin/blob/master/README_EN.md)** - Customizes the status bar, Control Center, launcher and lock screen on ColorOS 16. `FOSS` `[LSP]`
+- **[Play Keep](https://github.com/yuppiesnotzhuhao/play_keep)** - Stops ColorOS 17 rolling back Play Store and OPPO apps. `FOSS` `[M]` `[K]` `[A]`
 
 ### Flyme (Meizu)
 

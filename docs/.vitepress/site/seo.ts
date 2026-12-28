@@ -78,8 +78,10 @@ const ARTICLE_ROUTES = new Set(['/non-root-alternatives', '/resources', '/contri
 const isArticle = (route: string): boolean =>
   ARTICLE_SECTIONS.has(routeSegments(route)[0] ?? '') || ARTICLE_ROUTES.has(route)
 
-/** Published routes that must not be indexed, listed or advertised. */
-const UNLISTED_ROUTES = new Set(['/count'])
+/** Published routes that must not be indexed, listed or advertised:
+ * /count (maintainer build output) and /archived/down (graveyard for
+ * entries whose upstream repositories are gone). */
+const UNLISTED_ROUTES = new Set(['/count', '/archived/down'])
 
 /** Read a page's raw markdown so structured data can be derived from it at build time. */
 const markdownCache = new Map<string, string>()
@@ -150,8 +152,8 @@ export function faqFromMarkdown(markdown: string) {
 export const sitemap: NonNullable<UserConfig['sitemap']> = {
   hostname: SITE,
   transformItems(items) {
-    // 404 is not a page, and /count is a maintainer-only build output.
-    return items.filter((item) => !/^\/?(404|count)(\.html)?$/.test(item.url))
+    // 404 is not a page, and /count plus /archived/down are unlisted.
+    return items.filter((item) => !/^\/?(404|count|archived\/down)(\.html)?$/.test(item.url))
   }
 }
 
@@ -256,7 +258,7 @@ export function transformHead({ pageData }: TransformContext): HeadConfig[] {
   }
 
   const tags: HeadConfig[] = []
-  // /count stays published for maintainers but is kept out of search engines.
+  // Unlisted routes stay published but are kept out of search engines.
   // mergeHead replaces the global robots meta because both share name="robots".
   if (UNLISTED_ROUTES.has(route)) tags.push(['meta', { name: 'robots', content: 'noindex, follow' }])
   if (pageData.lastUpdated) {

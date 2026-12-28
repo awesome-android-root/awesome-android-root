@@ -25,4 +25,3 @@ Find Android backup and recovery tools for apps, data, files and partitions. Bac
 - **[Dumpster: Photo/Video Recovery](https://play.google.com/store/apps/details?id=com.baloota.dumpster)** - Restores deleted photos, videos, apps and other files. `Proprietary`
 - **[Neo Backup](https://github.com/NeoApplications/Neo-Backup)** - Backs up and restores apps. `FOSS` | [🌱](https://f-droid.org/packages/com.machiav3lli.backup/)
 - **[Restoid](https://github.com/hddq/restoid)** - Backs up files with restic encryption and deduplication, with root support for app data. `FOSS` | [🌱](https://f-droid.org/packages/io.github.hddq.restoid/)
-- **[VD-Backup](https://github.com/VD171/VD-Backup)** - Backs up and restores APKs, app data, OBB and media from a root-manager WebUI. `FOSS` `[M]` `[K]` `[A]`

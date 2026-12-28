@@ -54,7 +54,6 @@ Find Android security tools, including firewalls, access controls and system mon
 - **[Custom Certificate Authorities](https://github.com/Magisk-Modules-Alt-Repo/custom-certificate-authorities)** - Moves user-installed certificate authorities into the system trust store, making them trusted by all apps. `FOSS` `[M]`
 - **[Custom Certificates](https://github.com/YujiaCheng1996/custom-certificates)** - Adds custom certificates to the system trust store. `FOSS` `[M]` `[K]`
 - **[Custos](https://github.com/E1DIGITALPF/Custos)** - Keeps USB on charging only and shuts ADB down on rooted phones, and adds a panic mode started by pressing volume down 5 times. Requires root with Magisk; prototype tested on Android 13. `FOSS`
-- **[deadhand](https://github.com/VD171/deadhand)** - Irreversibly wipes the device through a crypto-shred and factory reset when Volume Down and Volume Up are held together; ships disarmed and in dry-run mode. `FOSS` `[M]` `[K]` `[A]`
 - **[FacePass](https://github.com/axiom-fn/FacePass)** - Lets selected apps authenticate with ColorOS 17 face unlock. `Proprietary` `[LSP]`
 - **[Flag Secure Patcher](https://github.com/j-hc/FlagSecurePatcher)** - Patches services jars on-device to disable screenshot restrictions and listeners. `FOSS` `[M]`
 - **[FLAG_SECURE-next](https://github.com/Dev97633/FLAG_SECURE-next)** - Disables FLAG_SECURE globally, allowing secure windows to be screenshotted and recorded. `FOSS` `[LSP]`
@@ -73,6 +72,5 @@ Find Android security tools, including firewalls, access controls and system mon
 - **[StrykerOSS](https://github.com/zalexdev/strykerapp)** - Bundles a curated set of network, wireless and web security tools into a single rooted-Android application for penetration testing. `FOSS`
 - **[TapDucky](https://github.com/iodn/tap-ducky)** - Runs DuckyScript on rooted Android devices with USB gadget support. `FOSS`  | [🌱](https://f-droid.org/en/packages/org.kaijinlab.tap_ducky/)
 - **[TrustAnyCert](https://github.com/gorkemgun/TrustAnyCert)** - Installs CA certificates into the system trust store from a WebUI, including an APEX bypass on Android 14 and newer. Changes trust for all apps. `FOSS` `[M]` `[K]` `[A]`
-- **[VD-Infos](https://github.com/VD171/VD-Infos)** - Diagnostics app that shows what apps can read from your device: fingerprint, attestation, and root, tamper and hook detection signals. `FOSS` `[M]` `[K]` `[A]`
 - **[WPAForge](https://github.com/wlmosv-png/wpaforge)** - Wi-Fi audit tool for rooted Android that builds candidates from the target SSID and hints and verifies each one with a real association, plus WPS PIN and split-halving attacks, LAN recon and offline `.cap`/`.hc22000` checks. `FOSS`
 - **[Zygisk Cacerts](https://github.com/vvb2060/zygisk_cacerts)** - Replaces the local root certificate store with the AOSP CA certificate list. `Proprietary` `[M]` `[K]`

@@ -110,6 +110,7 @@ Exploits such as **DirtyFrag (CVE-2026-43284)** and **GhostLock (CVE-2026-43499)
 - **[Magisk Manager for Recovery Mode](https://github.com/Rikj000/Magisk-Manager-for-Recovery-Mode)** - Manages Magisk modules from a custom recovery terminal. `FOSS` `[M]`
 - **[Modules Manager](https://github.com/rushiranpise/lsposed-modules-manager)** - Finds, installs and updates Xposed/LSPosed modules. Declares itself as a self-scoped module for updates but does not hook apps. `FOSS` `[LSP]`
 - **[ScopeView](https://github.com/Xposed-Modules-Repo/io.github.zhongjitianqianguai.scopeview)** - Shows which LSPosed modules target an app and updates installed modules individually or in batch. `Proprietary` `[LSP]`
+- **[Skyward Helper](https://github.com/fenta4333/skyward_helper)** - Flashes and patches vendor_boot/recovery for Skyward Recovery; back up first. `FOSS` `[M]` `[K]` `[A]`
 - **[STingerLab-SN](https://github.com/dnascorpionofficial/STingerLab-SN)** - Manages Magisk, KernelSU and APatch modules with a store, installer and built-in WebUI host. `FOSS` `[M]` `[K]` `[A]`
 - **[WebUI X Portable](https://github.com/MMRLApp/WebUI-X-Portable)** - Runs module WebUIs outside a module manager, with a DOM inspector, network monitor, file editor and plugin support across KernelSU, Magisk, APatch and ADB setups. `FOSS`
 
@@ -151,11 +152,15 @@ Banking, payment, and some streaming/game apps detect root and refuse to run. Hi
 Since Google's mid-2025 changes, `DEVICE_INTEGRITY` requires a **locked bootloader on Android 13+**, and `STRONG_INTEGRITY` needs an **unrevoked hardware keybox** (increasingly scarce). For most rooted users, passing `BASIC` + `DEVICE` integrity (via PIF + TrickyStore) is the practical ceiling - chasing `STRONG` is a deep, often futile rabbit hole.
 </details>
 
+<details><summary><strong>What is VBMeta</strong></summary>
+
+- VBMeta is a critical component of Android Verified Boot (AVB), a security feature designed to **ensure the integrity of the software running on an Android device during the boot process**.
+</details>
+
 - **[⭐ HMA-OSS](https://github.com/frknkrc44/HMA-OSS)** - FOSS rewrite of Hide My Applist; hides your app list, settings, and package installers. `FOSS` `[M]` `[K]`
 - **[⭐ TEESimulator](https://github.com/JingMatrix/TEESimulator)** - Provides a software KeyMint for selected apps and signs attestations using a user-supplied keybox. `FOSS` `[M]` `[K]` `[A]`
 - **[Always Strong](https://gitlab.com/Evokerr/AlwaysStrong)** - Bundles TEESimulator-RS and PlayIntegrityFork into a single module for strong integrity on rooted devices. `FOSS` `[M]` `[K]` `[A]`
 - **[AuditPatch](https://github.com/silvzr/AuditPatch)** - Hooks `logd` to replace sensitive SELinux contexts in the audit log, fixing AVC log leak detection without SUSFS or ZygiskNext. `Proprietary` `[M]` `[K]`
-- **[COPG-VD](https://github.com/VD171/COPG-VD)** - Globally spoof the device fingerprint and build properties so the whole device, including system apps, sees the forged values, with per-app scope and a WebUI. `FOSS` `[M]` `[K]` `[A]`
 - **[DirtySepolicy Bypass](https://github.com/flipphoneguy/DirtySepolicy_Bypass)** - Bypasses new DirtySepolicy on rooted Android devices to keep apps working. `FOSS` `[M]` `[K]` `[A]`
 - **[Duck ToolBox](https://github.com/eltavine/Duck-ToolBox)** - Provides a WebUI for Tricky Store, TEESimulator and OhMyKeymint configuration, Remote Key Provisioning CSR creation and verification, and Qualcomm Keymaster device ID provisioning. `FOSS` `[M]` `[K]` `[A]`
 - **[fgetpriority](https://github.com/aerath-stuff/fgetpriority)** - Filters getpriority calls to assist app-list hiding; requires a matching loadable kernel module. `FOSS`
@@ -180,6 +185,7 @@ Since Google's mid-2025 changes, `DEVICE_INTEGRITY` requires a **locked bootload
 - **[TrickyStore](https://github.com/5ec1cff/TrickyStore)** - Modifies the Android key attestation certificate chain using a keybox. `Proprietary` `[M]` `[K]`
 - **[TrickyStore OSS](https://github.com/beakthoven/TrickyStoreOSS)** - Modifies Android key attestations using an optional keybox and configurable target apps. `FOSS` `[M]`
 - **[UID Filter](https://github.com/longze777/UID-)** - Filters getpriority UID checks for selected apps using Zygisk on arm64 Android 13+. `FOSS`
+- **[VBMeta Disguiser](https://github.com/Astoritin/VBMetaDisguiser)** - Spoofs verified-boot properties without changing hardware attestation results. `FOSS` `[M]` `[K]` `[A]`
 - **[YuriKey](https://github.com/Yurii0307/yurikey)** - Configures keybox-based attestation with Tricky Store or TEESimulator for Play Integrity. `FOSS` `[M]` `[K]` `[A]`
 - **[Zygisk Assistant](https://github.com/snake-4/Zygisk-Assistant)** - Hides root on KernelSU, Magisk and APatch using Zygisk. `FOSS` `[M]` `[K]` `[A]`
 - **[zygisk_iohide](https://github.com/ymceric1/zygisk_iohide)** - Hides `/proc/self/io` counters from selected apps using eBPF kprobes. `FOSS` `[M]` `[K]` `[A]`

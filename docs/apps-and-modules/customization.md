@@ -45,7 +45,6 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 
 ## Gestures & Controls
 
-- **[Hide App from Recent](https://github.com/Young-Lord/hideRecent)** - Hides selected apps from the recent tasks list. `FOSS` `[LSP]`
 - **[Multi Finger Gesture X](https://github.com/EliLei/MultiFingerGestureX)** - Adds support for gestures using three or more fingers on Android 15+. `FOSS` `[LSP]`
 - **[Ogesture](https://github.com/tanujnotes/ogesture)** - Enables gesture navigation with third-party launchers. `FOSS`
 - **[OPlusKey](https://github.com/Xposed-Modules-Repo/io.github.lo0kie.opluskey)** - Remaps the OnePlus and OPPO side key to single-, double- and long-press actions. `Proprietary` `[LSP]`
@@ -58,7 +57,6 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 ## Launchers & Home Screen
 
 - **[⭐ Lawnchair](https://github.com/Goooler/LawnchairRelease/)** - Provides a customizable Pixel-style launcher. `FOSS`
-- **[Activity Manager](https://github.com/sdex/ActivityManager)** - Lists installed app activities and creates shortcuts to launch them. `FOSS` | [🌱](https://f-droid.org/packages/com.activitymanager/)
 - **[Google Shortcuts Launcher](https://github.com/WSTxda/Google-Shortcuts-Launcher)** - Adds shortcuts to Google app features in the launcher app drawer. `FOSS`
 - **[HyperDesk](https://github.com/LuigiColantuono/HyperDesk)** - Applies icon packs and per-app icons to HyperOS and POCO launchers, and tweaks launcher and System UI visuals. HyperOS 2+; some hooks depend on the ROM build. `FOSS` `[LSP]`
 - **[HyperStack](https://github.com/cramqin/HyperStack)** - Enables widget stacking on HyperOS 4 V8 launchers by flipping a hidden launcher preference. `FOSS`
@@ -69,7 +67,9 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 - **[PigLauncher](https://github.com/dinopig1219/PigLauncher)** - Unlocks dark folders, advanced textures and widget animations in POCO Launcher, and adds folder icon fill, home screen icon hiding and a predictive back speed fix. Targets `com.mi.android.globallauncher`, tested on the OS3 builds named upstream; source has no project-wide license. `Proprietary` `[LSP]`
 - **[Pixel Launcher Enhanced](https://github.com/Mahmud0808/PixelLauncherEnhanced)** - Customizes home-screen grids, dock, folders and other settings in Pixel Launcher and Launcher3. `FOSS` `[LSP]`
 - **[Pixel Taskbar Enabler](https://github.com/beymans-code/pixel-taskbar-enabler)** - Enables and customizes the tablet taskbar, Recents layout and bubbles in Pixel Launcher on stock Pixel firmware. `FOSS` `[LSP]`
+- **[Pulse](https://github.com/xUmutKx/Pulse)** - Provides a Windows-style launcher with file, app, installer and system tools, using root or Shizuku for privileged features. `FOSS` `[LSP]`
 - **[Root Activity Launcher](https://play.google.com/store/apps/details?id=tk.zwander.rootactivitylauncher)** - Launches app activities from home-screen shortcuts using root. `Proprietary`
+- **[Smart Dock](https://github.com/axel358/smartdock)** - Provides an Android desktop launcher with multi-window support and keyboard shortcuts. `FOSS`
 
 ## Lockscreen & AOD
 
@@ -126,7 +126,6 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 - **[QS Boundless Tiles](https://github.com/hxreborn/qs-boundless-tiles)** - Keeps third-party Quick Settings tiles responsive on Android 13+. `FOSS` `[LSP]`
 - **[Quick-Tile Settings](https://github.com/RBN-Apps/Quick-Tile-Settings)** - Provides customizable Quick Settings tiles for managing Private DNS and USB Debugging. `FOSS` | [🌱](https://f-droid.org/packages/com.rbn.qtsettings) 
 - **[RamStatusBar](https://github.com/GJR787878/RamStatusBar)** - Shows live RAM usage in the status bar clock and cycles CPU and GPU usage and temperature on tap. `FOSS` `[LSP]`
-- **[Smart Dock](https://github.com/axel358/smartdock)** - Provides an Android desktop launcher with multi-window support and keyboard shortcuts. `FOSS`
 
 ## Themes & Visual Mods
 
