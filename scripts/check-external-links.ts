@@ -131,13 +131,15 @@ function markdownFiles(dir: string): string[] {
  * `docs/apps-and-modules/`, which `collectEntryUrls` covers with real entry
  * locations). Frontmatter, fenced code and inline code are skipped: they
  * hold site assets and examples rather than links to check. The generated
- * `docs/count.md` is skipped too when present.
+ * `docs/count.md` is skipped too when present, as is `docs/archived/down.md`:
+ * the graveyard page deliberately parks links already known to be dead
+ * (deleted upstreams) until their entries are removed.
  */
 export function collectDocUrls(docsDir: string = DOCS_DIR): EntryUrl[] {
   const byUrl = new Map<string, EntryUrl>()
   for (const file of markdownFiles(docsDir)) {
-    const rel = relative(docsDir, file)
-    if (rel === 'count.md') continue
+    const rel = relative(docsDir, file).replaceAll('\\', '/')
+    if (rel === 'count.md' || rel === 'archived/down.md' || rel.startsWith('.vitepress/')) continue
     const locationPrefix = relative(ROOT, file).replaceAll('\\', '/')
     let inFence = false
     let inFrontmatter = false

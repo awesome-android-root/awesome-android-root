@@ -23,8 +23,9 @@ export interface PageIndexEntry {
 }
 
 /** Published pages that must not be offered to agents: the 404 is not
- * documentation, and the count page is a maintainer-only build output. */
-export const UNLISTED_PAGES: readonly string[] = ['404.md', 'count.md']
+ * documentation, the count page is a maintainer-only build output, and
+ * archived/down is the graveyard for entries with no live upstream. */
+export const UNLISTED_PAGES: readonly string[] = ['404.md', 'count.md', 'archived/down.md']
 
 const FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/
 

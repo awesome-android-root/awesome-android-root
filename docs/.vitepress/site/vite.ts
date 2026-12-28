@@ -32,7 +32,7 @@ export const vite: NonNullable<UserConfig['vite']> = {
       // Safety net: a page missing from llmsSidebar still appears, under
       // "Other", and tests/unit/llms.test.ts fails until it is listed.
       includeUnlistedPages: true,
-      // Keep 404 and the maintainer-only count page out of llms.txt and
+      // Keep unlisted pages (404, count, archived/down) out of llms.txt and
       // llms-full.txt. Their per-page Markdown copies are still emitted, so
       // Accept: text/markdown keeps working for every published route.
       ignoreFilesPerOutput: { llmsTxt: [...UNLISTED_PAGES], llmsFullTxt: [...UNLISTED_PAGES] }
