@@ -158,9 +158,11 @@ Browser-based flashers use WebUSB/Web Serial in Chrome or Edge. No desktop insta
 | Tool | Purpose | Platform | Source |
 |:-----|:--------|:---------|:-------|
 | **Android Flash Tool** | Google's official web flasher for Pixel and AOSP devices | Web (Chrome/Edge) | [flash.android.com](https://flash.android.com/) |
-| **LineageOS Flash Tools** | Official LineageOS WebUSB flasher with ADB, Fastboot, Odin and Amlogic modes | Web (Chrome/Edge) | [flash.lineageos.org](https://flash.lineageos.org/) · [Docs](https://wiki.lineageos.org/web_flash_tools) |
+| **LineageOS Flash Tools** | Official LineageOS WebUSB flasher with ADB, Fastboot, Odin and Amlogic modes | Web (Chrome/Edge) | [download.lineageos.org/flash](https://download.lineageos.org/flash) · [Docs](https://wiki.lineageos.org/web_flash_tools) |
 | **SamFW OdinWeb** | Official SamFW web Odin for Samsung Download Mode; flashes from ZIP without extracting | Web (Chrome/Edge) | [samfw.com/Odinweb](https://samfw.com/Odinweb) |
-| **samloader-rs Web / Android** | Upstream Samsung firmware downloader and Download Mode flasher (WebUSB/Web Serial and USB OTG Android app) | Web (Chrome/Edge) & Android 8.0+ | [Web App](https://topjohnwu.github.io/samloader-rs/) · [Android APK](https://topjohnwu.github.io/samloader-rs/samloader.apk) · [GitHub](https://github.com/topjohnwu/samloader-rs) |
+| **samloader-rs Web / Android** | Upstream Samsung firmware downloader and Download Mode flasher (WebUSB/Web Serial and USB OTG Android app) | Web (Chrome/Edge/Firefox 151+ desktop) & Android 8.0+ | [Web App](https://topjohnwu.github.io/samloader-rs/) · [Android APK](https://topjohnwu.github.io/samloader-rs/samloader.apk) · [GitHub](https://github.com/topjohnwu/samloader-rs) |
+| **Tango** | Browser ADB client over WebUSB: device info, files, app install and screen mirroring; does not flash partitions | Web (Chromium) | [app.tangoapp.dev](https://app.tangoapp.dev/) · [GitHub](https://github.com/yume-chan/ya-webadb) |
+| **GrapheneOS web installer** | Official GrapheneOS installer that flashes supported Pixels from the browser over WebUSB | Web (Chromium) | [grapheneos.org/install/web](https://grapheneos.org/install/web) |
 
 > [!NOTE]
 > LineageOS Flash Tools complement, not replace, the [LineageOS Wiki](https://wiki.lineageos.org/devices/) installation guides. SamFW OdinWeb is beta; verify firmware model, CSC and binary version before flashing.
@@ -187,6 +189,7 @@ Browser-based flashers use WebUSB/Web Serial in Chrome or Edge. No desktop insta
 | **MiUnlockTool** | Third-party Xiaomi bootloader unlock client that signs in with your Xiaomi account; same official process, no waiting-period bypass | All (Python) | [GitHub](https://github.com/MiForge/MiUnlockTool) |
 | **SP Flash Tool** | MediaTek flashing with device-specific scatter/DA files | Windows/Linux | Use the device vendor's documented package |
 | **MTK Client** | Open-source MediaTek bypass/flash | Python | [GitHub](https://github.com/bkerler/mtkclient) |
+| **spd_dump (spreadtrum_flash)** | Unisoc/Spreadtrum download-mode tool for reading and writing partitions; needs matching FDL files | Windows/Linux | [GitHub](https://github.com/TomKing062/spreadtrum_flash) |
 | **QFIL (Qualcomm)** | Qualcomm EDL mode flashing | Windows | Qualcomm package |
 | **QDL** | Qualcomm's open-source EDL flasher; needs a matching flash loader | Windows/macOS/Linux | [GitHub](https://github.com/qualcomm/qdl) |
 | **LineageOS Recovery** | Official LineageOS recovery builds | Device-specific | [LineageOS Wiki](https://wiki.lineageos.org/devices/) |
@@ -194,6 +197,7 @@ Browser-based flashers use WebUSB/Web Serial in Chrome or Edge. No desktop insta
 | **LeafFlasher-PC** | Guided flashing of full ROMs, `payload.bin` OTAs, `.img` partitions and recovery ADB sideload, with bundled Platform Tools and log capture | Windows/Linux | [GitHub](https://github.com/devvsid/LeafFlasher-PC) |
 | **OSmosis** | Web UI and CLI that detects the connected device, downloads ROMs and guides flashing through Heimdall, fastboot or ADB sideload, with pre-flight checks and backups | Linux; macOS and Windows (WSL2) less tested | [GitHub](https://github.com/thdelmas/OSmosis) |
 | **EDL** | Qualcomm Sahara/Firehose research and recovery tooling | Python; compatible loader/device required | [GitHub](https://github.com/bkerler/edl) |
+| **newflasher** | Sony Xperia flashmode flasher for Xperia XZ Premium and later | Windows/macOS/Linux | [GitHub](https://github.com/munjeni/newflasher) |
 
 > [!WARNING]
 > Desktop GUIs do not remove flashing risks. EDL and MTK tools are not universal unbrick utilities: authentication, loaders, chipset support and firmware must match. Never erase calibration/security partitions or flash another device's EFS/persist backup.
@@ -203,11 +207,15 @@ Browser-based flashers use WebUSB/Web Serial in Chrome or Edge. No desktop insta
 | Brand | Official Source | Alternative | Notes |
 |:------|:----------------|:------------|:------|
 | **Google Pixel** | [Factory Images](https://developers.google.com/android/images) | [OTA Images](https://developers.google.com/android/ota) | Direct from Google |
-| **Samsung** | Samsung update servers via [samloader](https://github.com/topjohnwu/samloader-rs) | [Bifrost](https://github.com/zacharee/Bifrost), [Frija](https://github.com/SlackingVeteran/frija) | Match model and CSC/region; before flashing an older build, compare bootloader binary versions with the [FirmwareIndex downgrade check](https://firmwareindex.com/tools/samsung-downgrade-check/) |
-| **Xiaomi** | [MIUI/HyperOS ROM](https://c.mi.com/global/miuidownload/index) | [XM Firmware Updater](https://xmfirmwareupdater.com/) | Fastboot & Recovery |
+| **Samsung** | Samsung update servers via [samloader](https://github.com/topjohnwu/samloader-rs) | [Bifrost](https://github.com/zacharee/Bifrost), [Frija](https://github.com/SlackingVeteran/frija), [SamDB](https://samdb.org/) | Match model and CSC/region; before flashing an older build, compare bootloader binary versions with the [FirmwareIndex downgrade check](https://firmwareindex.com/tools/samsung-downgrade-check/) |
+| **Xiaomi** | [MIUI/HyperOS ROM](https://c.mi.com/global/miuidownload/index) | [XM Firmware Updater](https://xmfirmwareupdater.com/), [MiFW archive](https://mifw.net/firmware) | Fastboot & Recovery |
 | **OnePlus** | [OnePlus Support](https://service.oneplus.com/) | [OS Updater](https://github.com/oxygen-updater/os-updater) (formerly Oxygen Updater) | payload.bin format |
-| **Nothing** | [Nothing Support](https://nothing.tech/support) | [Nothing Archive](https://github.com/spike0en/nothing_archive) | Match model and exact Nothing OS build |
+| **Nothing** | [Nothing Support](https://nothing.tech/pages/support-centre) | [Nothing Archive](https://github.com/spike0en/nothing_archive) | Match model and exact Nothing OS build |
 | **Motorola** | [Software Fix](https://en-us.support.motorola.com/app/softwarefix) | [Lolinet Mirrors](https://mirrors.lolinet.com/firmware/lenomola/) | Verify region |
+| **realme** | realme Support | [Realme Updater](https://realmeupdater.com/) | From the makers of XM Firmware Updater; keeps older builds |
+| **vivo/iQOO** | [vivo OS Update](https://www.vivo.com/en/support/upgradePackageHome) | [FWAtlas vivo](https://fwatlas.com/vivo) | Match the exact PD model code and region |
+| **Sony Xperia** | Sony update servers via [XperiFirm on XDA](https://xdaforums.com/t/tool-xperifirm-xperia-firmware-downloader-v5-8-1.2834142/) | | Match model and customization; flash with newflasher |
+| **Multiple brands** | [FWAtlas](https://fwatlas.com/) | [Android OTA Archive](https://mouseos.github.io/ota-archive-web/en/) | Independent indexes; confirm model, region and checksums |
 
 ### Module & App Repositories
 
@@ -233,6 +241,11 @@ Browser-based flashers use WebUSB/Web Serial in Chrome or Edge. No desktop insta
 | **Neo Backup** | Root-based app and app-data backup/restore; test restores and copy backups off-device | [GitHub](https://github.com/NeoApplications/Neo-Backup) |
 | **SD Maid SE** | Storage analysis and cleanup with optional root/ADB access | [GitHub](https://github.com/d4rken-org/sdmaid-se) |
 | **scrcpy** | Display/control Android over USB or TCP/IP for diagnosis | [GitHub](https://github.com/Genymobile/scrcpy) |
+| **otaripper** | Rust extractor for `payload.bin` and full OTA ZIPs; verifies output images by default, incremental packages not supported | [GitHub](https://github.com/syedinsaf/otaripper) |
+| **payload-dumper-rust** | Parallel `payload.bin` extractor that reads ROM ZIPs directly and can extract from a remote URL without downloading the whole file | [GitHub](https://github.com/rhythmcache/payload-dumper-rust) |
+| **Pixel Plucker** | Extracts single partition images from local or remote Pixel factory images using range requests; reads bootloader anti-rollback and AVB rollback index values | [GitHub](https://github.com/capntrips/PixelPlucker) |
+| **avbroot** | Patches A/B OTA images with Magisk or KernelSU and re-signs them with custom AVB keys for devices that accept a custom AVB root of trust; also packs and unpacks boot, vbmeta and payload images. Read its hard-brick warnings first | [GitHub](https://github.com/chenxiaolong/avbroot) |
+| **lpunpack** | AOSP tool that extracts logical partitions (`system`, `vendor`, `product`) from `super.img` | [AOSP](https://android.googlesource.com/platform/system/extras/+/refs/heads/main/partition_tools/) |
 
 Prefer full OTA payloads when extracting standalone images; incremental updates may require the original partition data. Back up before debloating, keep a record of package changes, and do not disable core system components in bulk.
 
@@ -324,7 +337,7 @@ Unlock eligibility depends on the exact model, carrier, region, account and firm
 
 For other brands, confirm the manufacturer's current policy for your model before buying tools or requesting codes. Do not assume an old ASUS/Realme/Huawei/OPPO tutorial still works. Warranty coverage and statutory consumer rights depend on local law and the cause of the fault, not just unlock status.
 
-The community-maintained [Bootloader Unlock Wall of Shame](https://github.com/zenfyrdev/bootloader-unlock-wall-of-shame) tracks how each manufacturer handles unlocking. Check it before buying a device.
+The community-maintained [Bootloader Unlock Wall of Shame](https://github.com/zenfyrdev/bootloader-unlock-wall-of-shame) tracks how each manufacturer handles unlocking. Check it before buying a device. Another community summary, the [2026 all-brands bootloader unlock status](https://github.com/AdaUnlocked/2026-All-Brands-Bootloader-Unlock-Status), lists unlock rules by brand and by China and global variants, including anti-rollback notes. It is written in Chinese.
 
 ### Popular custom ROMs
 
@@ -341,6 +354,13 @@ Before buying a phone for GrapheneOS, check this [GrapheneOS supported devices t
 
 > [!NOTE]
 > Root is separate from installing a custom ROM. Check the exact device build and maintainer instructions. Do not assume a ROM bundles root, integrity spoofing or attestation keys; third-party key material can be revoked and creates trust and privacy risks.
+
+### Custom ROM directories
+
+| Directory | Covers | Link |
+|:----------|:-------|:-----|
+| **unrom** | Custom ROMs per device from each project's own build pages, with source links; dataset available as JSON or SQLite | [unrom.com](https://unrom.com/) |
+| **Minnal Lab** | Devices officially supported by LineageOS, /e/OS, Evolution X, crDroid, PixelOS, CalyxOS, GrapheneOS and DerpFest | [minnallab.com/devices](https://minnallab.com/devices/) |
 
 ---
 
@@ -374,6 +394,7 @@ See [Desktop and CLI flashers](#desktop-and-cli-flashers) for full tool details.
 | **MediaTek** | SP Flash Tool | Download Mode | Full flash recovery |
 | **Samsung Exynos** | Odin, Heimdall or samloader | Download Mode | Firmware restoration |
 | **Kirin (Huawei)** | HiSuite | Fastboot | Limited recovery |
+| **Unisoc/Spreadtrum** | spd_dump | Download Mode | Partition read/write and recovery, with matching FDL files |
 
 ### Critical backups
 
@@ -409,6 +430,7 @@ Recovery backups may omit internal storage and may not decrypt modern Android da
 | **Play Integrity API** | Official guidance on root detection | [Developer Docs](https://developer.android.com/google/play/integrity) |
 | **Project Treble** | HAL abstraction layers | [Treble Docs](https://source.android.com/docs/core/architecture) |
 | **Key and ID Attestation** | Hardware-backed key and device ID attestation | [Attestation Docs](https://source.android.com/docs/security/features/keystore/attestation) |
+| **Android Security Bulletins** | Android platform, upstream kernel and SoC manufacturer security fixes and severity ratings; use to check a firmware's patch level | [Bulletins](https://source.android.com/docs/security/bulletin) |
 
 ### Kernel sources
 
@@ -422,6 +444,7 @@ Vendor kernel source is needed to build KernelSU into a non-GKI kernel. Use the 
 | **Motorola** | Kernel for MSM-based Motorola devices | [GitHub](https://github.com/MotorolaMobilityLLC/kernel-msm) |
 | **Nothing** | Kernel and module repositories per platform | [GitHub](https://github.com/NothingOSS) |
 | **Samsung** | Source packages per model and firmware version, searchable in the Release Center | [Samsung Open Source](https://opensource.samsung.com/uploadList?menuItem=mobile) |
+| **Android Dumps** | Read-only firmware and partition dumps for many vendors | [dumps.tadiphone.dev](https://dumps.tadiphone.dev/dumps) |
 
 ---
 
