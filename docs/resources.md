@@ -361,6 +361,7 @@ Before buying a phone for GrapheneOS, check this [GrapheneOS supported devices t
 |:----------|:-------|:-----|
 | **unrom** | Custom ROMs per device from each project's own build pages, with source links; dataset available as JSON or SQLite | [unrom.com](https://unrom.com/) |
 | **Minnal Lab** | Devices officially supported by LineageOS, /e/OS, Evolution X, crDroid, PixelOS, CalyxOS, GrapheneOS and DerpFest | [minnallab.com/devices](https://minnallab.com/devices/) |
+| **Doctor Fix Pro** | Daily-rebuilt index of LineageOS, crDroid, Evolution X, DerpFest, PixelOS, Matrixx, AxionOS, RisingOS and Infinity X builds, plus OrangeFox recovery, GApps, Magisk, Google factory images, Nothing archive, Motorola and Xiaomi firmware, and 5,650 vendor stock firmware builds. Each row links to the file on the source that published it. | [elfaresgsm.github.io/doctorfixpro](https://elfaresgsm.github.io/doctorfixpro/) |
 
 ---
 
