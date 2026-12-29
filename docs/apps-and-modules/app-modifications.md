@@ -115,6 +115,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 
 - **[Revenge](https://github.com/revenge-mod/revenge-bundle-next)** - Modifies the Discord Android client. Upstream is discontinued and archived. `FOSS`
 - **[RevengeXposed](https://github.com/revenge-mod/revenge-xposed)** - Bootstraps the Revenge bundle inside the Discord Android process and bridges its plugin system to the platform. Provides a root installation method for Revenge. `FOSS` `[LSP]`
+- **[Sunposed](https://github.com/Minuga-RC/sunposed)** - Loads the Sunbird native plugin runtime into stock Android Discord (Phoenix) with in-app loader self-updating, idle React Native skipping, and safe mode. `FOSS` `[LSP]`
 - **[Valenced](https://github.com/Valenced)** - Discord client modification with plugins, themes and experiments. `FOSS` `[LSP]`
 
 ### Facebook
