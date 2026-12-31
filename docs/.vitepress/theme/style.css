@@ -178,6 +178,25 @@ html.dark {
   order: 4;
 }
 
+/* Below 48rem the bar holds only the title and three controls: search, theme
+   toggle and menu. They sit as one cluster of 44px targets on a single 8px
+   rhythm, so no icon ends up 20px from one neighbour and touching the other. */
+@media (max-width: 767px) {
+  .VPNav .content-body {
+    gap: var(--space-2);
+  }
+
+  /* The built-in search slot is empty on this site (PagefindSearch paints the
+     trigger) and a zero-width flex item would add a second gap of its own. */
+  .VPNav .content-body > .search:empty {
+    display: none;
+  }
+
+  .VPNav .content-body > .hamburger {
+    width: 2.75rem;
+  }
+}
+
 /**
  * Component: Home
  * -------------------------------------------------------------------------- */

@@ -238,6 +238,44 @@ describe('directory filters', () => {
   })
 })
 
+describe('navbar', () => {
+  test('spaces the three mobile controls evenly and keeps 44px targets', async () => {
+    await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
+    await page.goto(new URL('updates/', baseURL).href)
+    await page.waitForSelector('.VPNavBarHamburger')
+
+    const cluster = await page.evaluate(() => {
+      const box = (selector: string) => {
+        const rect = document.querySelector(selector)?.getBoundingClientRect()
+        return rect ? { x: rect.x, width: rect.width, right: rect.right, centerY: rect.y + rect.height / 2 } : null
+      }
+      return {
+        viewport: window.innerWidth,
+        search: box('.aar-search-button'),
+        theme: box('.theme-toggle'),
+        menu: box('.VPNavBarHamburger')
+      }
+    })
+
+    const { search, theme, menu, viewport } = cluster
+    expect(search).not.toBeNull()
+    expect(theme).not.toBeNull()
+    expect(menu).not.toBeNull()
+    if (!search || !theme || !menu) return
+
+    // Each control is a full-size target, not a bare icon.
+    for (const control of [search, theme, menu]) expect(control.width).toBeGreaterThanOrEqual(44)
+    // One line, one rhythm: the two gaps are equal, and the last control keeps
+    // the wrapper's 8px inset from the edge. Before the fix the search and theme
+    // controls sat 20px apart while the theme toggle touched the menu button.
+    expect(theme.x - search.right).toBeCloseTo(menu.x - theme.right, 0)
+    expect(theme.x - search.right).toBeGreaterThanOrEqual(6)
+    expect(viewport - menu.right).toBeCloseTo(8, 0)
+    expect(theme.centerY).toBeCloseTo(search.centerY, 0)
+    expect(menu.centerY).toBeCloseTo(search.centerY, 0)
+  })
+})
+
 describe('updates', () => {
   /** Visible posts and the count the component reports for them. */
   const state = () => page.evaluate(() => ({
