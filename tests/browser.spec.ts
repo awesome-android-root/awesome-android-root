@@ -333,6 +333,26 @@ describe('updates', () => {
     expect(fallback.visible).toBe(initial.visible)
   })
 
+  test('lists the newest three updates on the home page', async () => {
+    await page.goto(baseURL)
+    await page.waitForSelector('.latest-updates')
+
+    const rows = await page.$$eval('.latest-updates-list a', (links) => links.map((link) => ({
+      href: link.getAttribute('href') ?? '',
+      date: link.querySelector('time')?.getAttribute('datetime') ?? '',
+      title: link.querySelector('.latest-updates-title')?.textContent?.trim() ?? ''
+    })))
+    expect(rows.length).toBeGreaterThan(0)
+    expect(rows.length).toBeLessThanOrEqual(3)
+    // Newest first, and every row is a complete link to a post.
+    expect(rows.map((row) => row.date)).toEqual(rows.map((row) => row.date).toSorted().reverse())
+    for (const row of rows) {
+      expect(row.href).toMatch(/\/updates\/[a-z0-9-]+$/)
+      expect(row.title).not.toBe('')
+    }
+    expect(await page.$eval('.latest-updates-all', (link) => link.getAttribute('href'))).toBe(`${base}updates/`)
+  })
+
   test('serves discoverable RSS, Atom and JSON feeds that match the page', async () => {
     await page.goto(new URL('updates/', baseURL).href)
     await page.waitForSelector('.updates-item')
