@@ -38,7 +38,7 @@ maintenance:
 - Site changes such as new feeds or search features
 
 Fixes to spelling, formatting and links are not posted on their own; they are
-noticed through the regular [commit history](https://github.com/awesome-android-root/awesome-android-root/commits/main).
+noticed through the regular [commit history](https://github.com/awesome-android-root/awesome-android-root).
 
 ## Where to start
 

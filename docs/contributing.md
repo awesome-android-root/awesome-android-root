@@ -132,7 +132,7 @@ After adding, removing, or relinking an entry, `bun run docs:build` regenerates 
 
 ## Publishing a site update
 
-Project news, new guide sections, added categories and site changes are posted in [`docs/updates/`](https://github.com/awesome-android-root/awesome-android-root/tree/main/docs/updates), which is published at [`/updates`](https://awesome-android-root.xyz/updates/) with RSS, Atom and JSON feeds.
+Project news, new guide sections, added categories and site changes are posted in `docs/updates/`, which is published on the [updates page](/updates/) with RSS, Atom and JSON feeds.
 
 1. Copy `docs/updates/_template.md` to `docs/updates/YYYY-MM-DD-short-slug.md`; the file name decides the URL.
 2. Fill in `title` and `date` (both required), plus `description`, `author`, `tags` and `image` where they apply. `date` is read as UTC.
