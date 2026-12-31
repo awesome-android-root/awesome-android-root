@@ -1,0 +1,141 @@
+/* /updates index: subscription links, tag filter and the post list. */
+
+.updates-list {
+  margin-top: 1.5rem;
+}
+
+.updates-subscribe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.updates-rss {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--vp-c-brand-1);
+  border-radius: var(--radius-sm);
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--motion-fast);
+}
+
+.updates-rss:hover {
+  background: var(--vp-c-brand-soft);
+}
+
+.updates-subscribe-alt {
+  color: var(--vp-c-text-2);
+  font-size: 0.9rem;
+}
+
+.updates-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.updates-tags button,
+.updates-item-tags button,
+.updates-reset {
+  padding: 0.15rem 0.65rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--radius-pill);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-2);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: color var(--motion-fast), border-color var(--motion-fast), background-color var(--motion-fast);
+}
+
+.updates-tags button:hover,
+.updates-item-tags button:hover,
+.updates-reset:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.updates-tags button[aria-pressed='true'] {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+
+.updates-tags button:focus-visible,
+.updates-item-tags button:focus-visible,
+.updates-reset:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+.updates-count {
+  margin-top: 1rem;
+  color: var(--vp-c-text-2);
+  font-size: 0.9rem;
+}
+
+/* The list is numbered by date in text, not by markers. */
+.vp-doc .updates-items,
+.vp-doc .updates-item-tags {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.updates-item {
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc .updates-item {
+  margin: 0;
+  padding-left: 0;
+}
+
+.updates-item time {
+  color: var(--vp-c-text-2);
+  font-size: 0.9rem;
+}
+
+.vp-doc .updates-item h2 {
+  margin: 0.2rem 0 0.4rem;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.updates-item h2 a {
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+}
+
+.updates-item h2 a:hover {
+  color: var(--vp-c-brand-1);
+}
+
+.updates-item p {
+  margin: 0;
+  color: var(--vp-c-text-2);
+}
+
+.vp-doc .updates-item-tags {
+  margin-top: 0.6rem;
+  gap: 0.4rem;
+}
+
+.vp-doc .updates-item-tags > li {
+  margin: 0;
+  padding-left: 0;
+}
+
+.updates-reset {
+  font-size: 0.9rem;
+}

@@ -1,0 +1,32 @@
+/* Date, author and tags above an update post. */
+
+.update-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin: 0 0 1rem;
+  color: var(--vp-c-text-2);
+  font-size: 0.9rem;
+}
+
+.update-meta-tag {
+  padding: 0 0.55rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--radius-pill);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-2);
+  font-size: 0.8rem;
+  text-decoration: none;
+  transition: color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.update-meta-tag:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.update-meta-tag:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}

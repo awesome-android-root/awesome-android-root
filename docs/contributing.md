@@ -130,6 +130,17 @@ bun run test:llms     # verifies generated Markdown endpoints, llms.txt and llms
 
 After adding, removing, or relinking an entry, `bun run docs:build` regenerates the app index automatically; for a standalone local refresh, run `bun run index:build`. The generated `docs/public/app-index.json` is git-ignored and deployed at [`https://awesome-android-root.xyz/app-index.json`](https://awesome-android-root.xyz/app-index.json) on every site deployment, so do not commit it. The `bun run test:browser` browser tests also need Google Chrome, or a compatible browser set in `CHROMIUM_PATH`.
 
+## Publishing a site update
+
+Project news, new guide sections, added categories and site changes are posted in [`docs/updates/`](https://github.com/awesome-android-root/awesome-android-root/tree/main/docs/updates), which is published at [`/updates`](https://awesome-android-root.xyz/updates/) with RSS, Atom and JSON feeds.
+
+1. Copy `docs/updates/_template.md` to `docs/updates/YYYY-MM-DD-short-slug.md`; the file name decides the URL.
+2. Fill in `title` and `date` (both required), plus `description`, `author`, `tags` and `image` where they apply. `date` is read as UTC.
+3. Use root-relative links such as `/rooting-guides/` for internal pages, so they work on the site and in the feeds.
+4. Run `bun run docs:build` and check `docs/.vitepress/dist/updates/feed.xml`.
+
+The template is not published: files in `docs/updates/` that start with `_`, and posts with `draft: true`, are excluded from the build, the feeds, the sitemap and `llms.txt`. Never rename a published post without adding `guid:` with its original URL; feed readers use the URL as the item id and would show the post again as new.
+
 ## Other contributions
 
 For guide changes, preserve prerequisites, warnings, commands, exceptions, and recovery instructions. Link to an existing canonical guide rather than duplicating long procedures where possible.

@@ -6,14 +6,21 @@ import { firstPublishedDate } from './git-dates.ts'
 /** Site identity. */
 export const SITE = 'https://awesome-android-root.xyz'
 export const SITE_NAME = 'Awesome Android Root'
+/** Configured base path, always ending in a slash. */
+const BASE_PATH = process.env.SITE_BASE || '/'
 const TWITTER_SITE = '@awsm_and_root'
 const DEFAULT_OG_IMAGE = '/images/og.png'
 
 export const FOLDER_LABELS: Record<string, string> = {
   'rooting-guides': 'Rooting Guides',
   'apps-and-modules': 'Apps & Modules',
-  'general-guides': 'Tutorials'
+  'general-guides': 'Tutorials',
+  updates: 'Updates'
 }
+
+/** Absolute URL for a site-relative image path, keeping absolute URLs as they are. */
+const absoluteImage = (path: string): string =>
+  /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(path) ? path : `${SITE}${path.startsWith('/') ? '' : '/'}${path}`
 
 const ORGANIZATION_ID = `${SITE}/#organization`
 const WEBSITE_ID = `${SITE}/#website`
@@ -73,7 +80,7 @@ const isCollection = (route: string): boolean => {
 }
 
 /** Pages whose content is an article and therefore need an Article schema item. */
-const ARTICLE_SECTIONS = new Set(['rooting-guides', 'general-guides', 'apps-and-modules'])
+const ARTICLE_SECTIONS = new Set(['rooting-guides', 'general-guides', 'apps-and-modules', 'updates'])
 const ARTICLE_ROUTES = new Set(['/non-root-alternatives', '/resources', '/contributing', '/troubleshooting'])
 const isArticle = (route: string): boolean =>
   ARTICLE_SECTIONS.has(routeSegments(route)[0] ?? '') || ARTICLE_ROUTES.has(route)
@@ -197,7 +204,11 @@ export function transformHead({ pageData }: TransformContext): HeadConfig[] {
     else if (tag === 'link' && attrs.rel === 'canonical') frontmatterTagKeys.add('link:canonical')
   }
 
-  const ogImage = `${SITE}${DEFAULT_OG_IMAGE}`
+  // An update can carry its own image, used for social cards and the Article node.
+  const postImage = segments[0] === 'updates' && typeof pageData.frontmatter?.image === 'string'
+    ? absoluteImage(pageData.frontmatter.image)
+    : undefined
+  const ogImage = postImage ?? `${SITE}${DEFAULT_OG_IMAGE}`
   const articleImage = frontmatterHead.find(
     (entry) => Array.isArray(entry) && entry[0] === 'meta' && entry[1]?.property === 'og:image'
   )?.[1]?.content ?? ogImage
@@ -315,6 +326,11 @@ export const head: HeadConfig[] = [
   // Sitemap and robots.txt
   ['link', { rel: 'robots', type: 'text/plain', href: '/robots.txt' }],
   ['link', { rel: 'sitemap', type: 'application/xml', href: '/sitemap.xml' }],
+
+  // Updates feeds: RSS autodiscovery for readers, plus Atom and JSON Feed.
+  ['link', { rel: 'alternate', type: 'application/rss+xml', title: `${SITE_NAME} Updates`, href: `${BASE_PATH}updates/feed.xml` }],
+  ['link', { rel: 'alternate', type: 'application/atom+xml', title: `${SITE_NAME} Updates (Atom)`, href: `${BASE_PATH}updates/atom.xml` }],
+  ['link', { rel: 'alternate', type: 'application/feed+json', title: `${SITE_NAME} Updates (JSON Feed)`, href: `${BASE_PATH}updates/feed.json` }],
 
   // Web manifest
   ['link', { rel: 'manifest', href: '/manifest.json' }],

@@ -1,0 +1,49 @@
+/* Latest updates section on the home page. */
+
+.latest-updates {
+  margin: 0 0 3rem;
+}
+
+.latest-updates-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.vp-doc .latest-updates-head h2 {
+  margin: 0 auto 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.latest-updates-head a {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.vp-doc .latest-updates ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc .latest-updates li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.latest-updates time {
+  min-width: 9.5rem;
+  color: var(--vp-c-text-2);
+  font-size: 0.9rem;
+}

@@ -149,6 +149,8 @@ hero:
   </a>
 </div>
 
+<LatestUpdates />
+
 ## Rooting Guides
 
 <div class="custom-journey-selector">

@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig, type DefaultTheme } from 'vitepress'
 import { withPwa } from '@vite-pwa/vitepress'
 import { finalizeLlmsOutputs } from '../../scripts/llms-output.ts'
@@ -9,6 +10,8 @@ import { LLMS_DESCRIPTION, LLMS_SECTIONS } from './site/llms.ts'
 import { pwa } from './site/pwa.ts'
 import { head, sitemap, transformHead } from './site/seo.ts'
 import { nav, sidebar } from './site/sidebar.ts'
+import { buildUpdatesFeeds } from './site/updates-feed.ts'
+import { unpublishedUpdateFiles } from './site/updates-source.ts'
 import { vite } from './site/vite.ts'
 
 // Composition only: site constants, SEO, navigation, PWA and Vite settings live
@@ -17,6 +20,9 @@ export default withPwa(defineConfig<DefaultTheme.Config>({
   lang: 'en-US',
   appearance: 'dark',
   base: process.env.SITE_BASE || '/',
+  // Drafts (`draft: true`) and `_` files in docs/updates are not built: no
+  // route, no feed item, no sitemap entry and no search entry.
+  srcExclude: unpublishedUpdateFiles(fileURLToPath(new URL('../', import.meta.url))),
   async buildEnd(site) {
     await buildSearchIndex(site.outDir, site.srcDir)
     // vitepress-plugin-llms has written llms.txt, llms-full.txt and the
@@ -33,6 +39,8 @@ export default withPwa(defineConfig<DefaultTheme.Config>({
       sections: LLMS_SECTIONS
     })
     console.log(`LLM outputs: ${llms.links} internal links rewritten in ${llms.copies} Markdown copies; llms-full.txt has ${llms.documents} documents`)
+    const updates = await buildUpdatesFeeds(site)
+    console.log(`Updates feeds: ${updates} posts in ${site.outDir}/updates/{feed.xml,atom.xml,feed.json}`)
     const pages = await writePageIndex(site.outDir, site.srcDir, site.pages)
     console.log(`WebMCP page index: ${pages} pages in ${site.outDir}/page-index.json`)
   },
@@ -80,6 +88,8 @@ export default withPwa(defineConfig<DefaultTheme.Config>({
       label: 'On this page'
     },
     socialLinks: [
+      // Theme social links are not base-prefixed, so build the URL here.
+      { icon: 'rss', link: `${process.env.SITE_BASE || '/'}updates/feed.xml`, ariaLabel: 'Updates RSS feed' },
       { icon: 'x', link: 'https://x.com/awsm_and_root' },
       { icon: 'github', link: 'https://github.com/awesome-android-root/awesome-android-root' }
     ],

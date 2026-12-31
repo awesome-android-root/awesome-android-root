@@ -10,6 +10,7 @@ import { join, relative, resolve, sep } from 'node:path'
 import { createMarkdownRenderer } from 'vitepress'
 import type { MarkdownRenderer } from 'vitepress'
 import { LLMS_DESCRIPTION, LLMS_SECTIONS } from '../docs/.vitepress/site/llms.ts'
+import { unpublishedUpdateFiles } from '../docs/.vitepress/site/updates-source.ts'
 import { analyzeMarkdown, isExternalHref, resolveLocalTarget, splitHref } from '../scripts/check-links.ts'
 import { documentEnd, documentStart, withBase } from '../scripts/llms-output.ts'
 import { pageLocations } from '../scripts/page-index.ts'
@@ -23,6 +24,8 @@ const baseUrl = new URL(withBase(base, '/'), ORIGIN).toString()
 const read = (file: string) => readFileSync(join(DIST, file), 'utf8')
 const isFile = (file: string) => statSync(file, { throwIfNoEntry: false })?.isFile() === true
 const sitePath = (pathname: string) => decodeURIComponent(base === '/' ? pathname : pathname.slice(base.length - 1))
+/** Drafts and `_` files under docs/updates are excluded from the build. */
+const UNPUBLISHED_UPDATES = new Set(unpublishedUpdateFiles(DOCS))
 
 if (!existsSync(join(DIST, 'llms-full.txt'))) throw new Error('Run `bun run docs:build` before this suite')
 
@@ -30,6 +33,7 @@ if (!existsSync(join(DIST, 'llms-full.txt'))) throw new Error('Run `bun run docs
 const SOURCE_PAGES = readdirSync(DOCS, { recursive: true, encoding: 'utf8' })
   .filter((file) => file.endsWith('.md') && !file.split(sep).some((part) => part.startsWith('.') || part === 'public' || part === 'node_modules'))
   .map((file) => file.split(sep).join('/'))
+  .filter((file) => !UNPUBLISHED_UPDATES.has(file))
 const LISTED = (JSON.parse(read('page-index.json')) as { pages: PageIndexEntry[] }).pages
 const markdownUrls = LISTED.map((entry) => withBase(base, entry.markdown))
 const pageByMarkdown = new Map(SOURCE_PAGES.map((page) => [withBase(base, pageLocations(page).markdown), page]))

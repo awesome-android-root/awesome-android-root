@@ -45,6 +45,8 @@ Titles 50-60 chars (max 70), descriptions 110-155 (allowed 70-160); keyword firs
 
 Pin runtimes via `.bun-version`, `.nvmrc`; stack Bun, Node.js, VitePress/Vue, Markdown/YAML, TS/TSX, Python, Bash. Custom Vue components: checked TSX + Vue JSX runtime (not React/`vue-tsc`); keep rendering/stylesheet conventions. Commands: `bun run docs:dev`, `docs:build`, `docs:preview`.
 
+Updates live in `docs/updates/`: one Markdown file per post, `docs:build` writes `/updates/{feed.xml,atom.xml,feed.json}` from the published posts. Drafts (`draft: true`) and `_` files are excluded through `srcExclude`; `llms.txt`, the sitemap and the sidebar read the same folder, so a new post needs no list edit.
+
 TypeScript: modern ECMAScript, `const`/`let`, focused deterministic functions, no needless deps/abstractions, preserve behavior; four strict typecheck environments (browser/tools/worker/tests); `bun run typecheck` = native `bun check --no-script` (no direct TypeScript dependency), plain `bun check` = full `check`; `bun:test` assertions, no ignores/disabled strictness/untyped shims; validate untrusted input. Reuse dependencies; VitePress stays on its alpha line, no second compiler.
 
 ### Modern web guidance

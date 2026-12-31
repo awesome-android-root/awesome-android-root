@@ -60,6 +60,23 @@
   Cache-Control: no-cache
 
 # -----------------------------------------------------------------------------
+# Updates feeds - regenerated on every deploy, so readers revalidate and pick up
+# a new post immediately. The content types are what feed readers expect; a
+# static host would otherwise serve .xml and .json with generic types.
+# -----------------------------------------------------------------------------
+/updates/feed.xml
+  Cache-Control: no-cache
+  Content-Type: application/rss+xml; charset=UTF-8
+
+/updates/atom.xml
+  Cache-Control: no-cache
+  Content-Type: application/atom+xml; charset=UTF-8
+
+/updates/feed.json
+  Cache-Control: no-cache
+  Content-Type: application/feed+json; charset=UTF-8
+
+# -----------------------------------------------------------------------------
 # VitePress hashed assets - filename includes content hash → immutable.
 # 1-year TTL + immutable = zero revalidation cost from Cloudflare edge.
 # -----------------------------------------------------------------------------

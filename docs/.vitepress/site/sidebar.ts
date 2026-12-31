@@ -1,7 +1,13 @@
 /** Top navigation and per-section sidebars. `icon` keys become inline SVG via withIcons. */
+import { fileURLToPath } from 'node:url'
 import type { DefaultTheme } from 'vitepress'
 import { withIcons } from '../icons.ts'
 import type { IconName } from '../icons.ts'
+import { publishedUpdateSummaries } from './updates-source.ts'
+
+const DOCS_DIR = fileURLToPath(new URL('../../', import.meta.url))
+/** Recent update posts in the /updates sidebar; older posts stay on the index. */
+const RECENT_UPDATES = 10
 
 type NavLink = { text: string; link: string; icon?: IconName }
 type MenuGroup = { text: string; items: MenuItem[]; icon?: IconName }
@@ -38,6 +44,7 @@ export const nav = withIcons([
   { text: 'Apps & Modules', link: '/apps-and-modules/', activeMatch: '^/apps-and-modules/' },
   { text: 'Rooting Guides', link: '/rooting-guides/', activeMatch: '^/rooting-guides/' },
   { text: 'Tutorials', link: '/general-guides/', activeMatch: '^/general-guides/' },
+  { text: 'Updates', link: '/updates/', activeMatch: '^/updates/' },
   {
     text: 'Help',
     items: [
@@ -339,6 +346,18 @@ const sidebarGroups: Record<string, MenuItem[]> = withIcons({
       link('Benefits vs Risks', '/rooting-guides/#benefits-vs-risks'),
       link('Root Apps', '/apps-and-modules/'),
       link('Home', '/')
+    ])
+  ],
+
+  '/updates/': [
+    group('Updates', [
+      link('All updates', '/updates/'),
+      ...publishedUpdateSummaries(DOCS_DIR).slice(0, RECENT_UPDATES).map(({ title, route }) => link(title, route))
+    ]),
+    group('Related', [
+      link('Rooting Guides', '/rooting-guides/'),
+      link('Apps & Modules', '/apps-and-modules/'),
+      link('Troubleshooting', '/troubleshooting')
     ])
   ],
 
