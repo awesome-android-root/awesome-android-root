@@ -5,9 +5,15 @@ import { data as posts } from '../../../updates/index.data.ts'
 import './UpdatesList.css'
 
 /**
- * Full list of published updates with a tag filter. The server-rendered HTML
- * always lists every post, so the page works without JavaScript; `?tag=` is
- * read and written after mount, which keeps filtered views shareable.
+ * Published updates: the tag filter, the result count and the post list.
+ * The filter uses the shared .update-tag chip and the count the tabular
+ * --type-1 line the directory toolbar uses; the list is one card panel with
+ * hairline rows, matching the cards used across the site. The three feed
+ * formats live in the page's Subscribe section.
+ *
+ * The server-rendered HTML always lists every post, so the page works without
+ * JavaScript; `?tag=` is read and written after mount, which keeps filtered
+ * views shareable.
  *
  * A selection replaces the current history entry, matching the directory
  * filters elsewhere on the site: back and forward move between pages, not
@@ -43,16 +49,9 @@ export default defineComponent(() => {
   onBeforeUnmount(() => window.removeEventListener('popstate', restore))
 
   return () => <div class="updates-list">
-    <p class="updates-subscribe">
-      <a class="updates-rss" href={withBase('/updates/feed.xml')}>Subscribe via RSS</a>
-      <span class="updates-subscribe-alt">
-        Also available as <a href={withBase('/updates/atom.xml')}>Atom</a> and <a href={withBase('/updates/feed.json')}>JSON Feed</a>.
-      </span>
-    </p>
-
     {tags.value.length > 0 && <div class="updates-tags" role="group" aria-label="Filter updates by tag">
-      <button type="button" aria-pressed={active.value === ''} onClick={() => select('')}>All</button>
-      {tags.value.map((tag) => <button type="button" key={tag.slug} aria-pressed={active.value === tag.slug} onClick={() => select(tag.slug)}>{tag.label}</button>)}
+      <button type="button" class="update-tag" aria-pressed={active.value === ''} onClick={() => select('')}>All</button>
+      {tags.value.map((tag) => <button type="button" class="update-tag" key={tag.slug} aria-pressed={active.value === tag.slug} onClick={() => select(tag.slug)}>{tag.label}</button>)}
     </div>}
 
     <p class="updates-count" role="status" aria-live="polite">
@@ -66,7 +65,7 @@ export default defineComponent(() => {
         {post.description && <p>{post.description}</p>}
         {post.tags.length > 0 && <ul class="updates-item-tags" aria-label="Tags">
           {post.tags.map((tag) => <li key={tag}>
-            <button type="button" onClick={() => select(tagSlug(tag))}>{tag}</button>
+            <button type="button" class="update-tag" onClick={() => select(tagSlug(tag))}>{tag}</button>
           </li>)}
         </ul>}
       </li>)}

@@ -276,6 +276,56 @@ describe('navbar', () => {
   })
 })
 
+describe('home', () => {
+  test('keeps the three hero actions on one line and the sponsor card full width', async () => {
+    await page.setViewport({ width: 1440, height: 900 })
+    await page.goto(baseURL)
+    await page.waitForSelector('.sponsor-card')
+
+    const hero = await page.evaluate(() => {
+      const actions = [...document.querySelectorAll('.VPHero .actions .VPButton')]
+      return {
+        links: actions.map((action) => ({
+          text: action.textContent?.trim() ?? '',
+          href: action.getAttribute('href') ?? ''
+        })),
+        // Distinct rounded tops: 1 means one row, more means a wrapped row.
+        rows: new Set(actions.map((action) => Math.round(action.getBoundingClientRect().top))).size
+      }
+    })
+    // The updates page is reachable from the hero, not only from the nav bar.
+    expect(hero.links.map(({ href }) => href)).toEqual([
+      `${base}apps-and-modules/`,
+      `${base}rooting-guides/`,
+      `${base}updates/`
+    ])
+    expect(hero.links[2]?.text).toBe('Updates')
+    expect(hero.rows).toBe(1)
+
+    const sponsor = await page.evaluate(() => {
+      const card = document.querySelector('.sponsor-card')
+      const section = document.querySelector('.sponsor-spotlight')
+      if (!card || !section) return null
+      return {
+        href: card.getAttribute('href') ?? '',
+        label: card.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+        // 1 means the card fills its section instead of floating as a small logo.
+        fill: card.getBoundingClientRect().width / section.getBoundingClientRect().width,
+        logo: card.querySelector('.sponsor-logo img')?.getAttribute('src') ?? '',
+        chip: card.querySelector('.entry-chip')?.textContent?.trim() ?? ''
+      }
+    })
+    expect(sponsor).not.toBeNull()
+    if (!sponsor) return
+    expect(sponsor.fill).toBe(1)
+    expect(sponsor.href).toMatch(/^https:\/\/addy\.io/)
+    expect(sponsor.logo).toBe('/images/addy-logo.svg')
+    expect(sponsor.chip).toBe('Sponsor')
+    expect(sponsor.label).toContain('addy.io')
+    expect(sponsor.label).toContain('Visit')
+  })
+})
+
 describe('updates', () => {
   /** Visible posts and the count the component reports for them. */
   const state = () => page.evaluate(() => ({
@@ -290,6 +340,18 @@ describe('updates', () => {
     await page.setViewport({ width: 1440, height: 900 })
     await page.goto(new URL('updates/', baseURL).href)
     await page.waitForSelector('.updates-item')
+
+    // The page carries the same chrome as every other doc page (sidebar plus an
+    // outline built from its sections) and its own subscription buttons, rather
+    // than the bare, unstyled index it shipped with.
+    const chrome = await page.evaluate(() => ({
+      sidebar: Boolean(document.querySelector('.VPSidebar')),
+      outline: [...document.querySelectorAll('.VPDocAsideOutline .outline-link')].map((link) => link.textContent?.trim()),
+      feeds: [...document.querySelectorAll('.updates-feeds .updates-feed')].map((link) => link.getAttribute('href'))
+    }))
+    expect(chrome.sidebar).toBe(true)
+    expect(chrome.outline).toEqual(['Subscribe', 'All updates'])
+    expect(chrome.feeds).toEqual([`${base}updates/feed.xml`, `${base}updates/atom.xml`, `${base}updates/feed.json`])
 
     const initial = await state()
     // The server-rendered HTML already lists every post, so nothing waits on JS.
@@ -331,26 +393,6 @@ describe('updates', () => {
     const fallback = await state()
     expect(fallback.pressed).toBe('All')
     expect(fallback.visible).toBe(initial.visible)
-  })
-
-  test('lists the newest three updates on the home page', async () => {
-    await page.goto(baseURL)
-    await page.waitForSelector('.latest-updates')
-
-    const rows = await page.$$eval('.latest-updates-list a', (links) => links.map((link) => ({
-      href: link.getAttribute('href') ?? '',
-      date: link.querySelector('time')?.getAttribute('datetime') ?? '',
-      title: link.querySelector('.latest-updates-title')?.textContent?.trim() ?? ''
-    })))
-    expect(rows.length).toBeGreaterThan(0)
-    expect(rows.length).toBeLessThanOrEqual(3)
-    // Newest first, and every row is a complete link to a post.
-    expect(rows.map((row) => row.date)).toEqual(rows.map((row) => row.date).toSorted().reverse())
-    for (const row of rows) {
-      expect(row.href).toMatch(/\/updates\/[a-z0-9-]+$/)
-      expect(row.title).not.toBe('')
-    }
-    expect(await page.$eval('.latest-updates-all', (link) => link.getAttribute('href'))).toBe(`${base}updates/`)
   })
 
   test('serves discoverable RSS, Atom and JSON feeds that match the page', async () => {

@@ -51,8 +51,11 @@ html.dark {
   color: var(--accent);
 }
 
-/* Directory badges retain their colors without changing the original list layout. */
-.entry-chip {
+/* Directory badges retain their colors without changing the original list layout.
+   `.update-tag` is the same chip, interactive: update tags on the updates list
+   and the post meta line, and the tag filters on the updates index. */
+.entry-chip,
+.update-tag {
   display: inline-block;
   margin: var(--space-1) var(--space-1) var(--space-1) 0;
   padding: 0 var(--space-2);
@@ -62,6 +65,31 @@ html.dark {
   line-height: 1.7;
   font-weight: 500;
   vertical-align: baseline;
+}
+
+.update-tag {
+  background: transparent;
+  color: var(--vp-c-text-2);
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color var(--motion-fast), border-color var(--motion-fast), background var(--motion-fast);
+}
+
+.update-tag:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.update-tag:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+.update-tag[aria-pressed='true'] {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
 }
 
 .entry-chip--magisk {

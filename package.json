@@ -37,6 +37,7 @@
     "test:search": "bun test tests/browser.spec.ts -t '^search '",
     "test:filter": "bun test tests/browser.spec.ts -t '^directory filters '",
     "test:navbar": "bun test tests/browser.spec.ts -t '^navbar '",
+    "test:home": "bun test tests/browser.spec.ts -t '^home '",
     "test:webmcp": "bun test tests/browser.spec.ts -t '^WebMCP '",
     "test:updates": "bun test tests/browser.spec.ts -t '^updates '",
     "test:a11y": "bun test tests/browser.spec.ts -t '^accessibility '",

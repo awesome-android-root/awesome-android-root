@@ -470,8 +470,7 @@ img {
 }
 
 
-.VPHero img,
-.community-card img {
+.VPHero img {
   aspect-ratio: 1;
   object-fit: contain;
 }
@@ -649,11 +648,104 @@ img {
   color: var(--vp-c-text-2);
 }
 
-.community-card.sponsor-card img {
-  aspect-ratio: auto;
-  width: min(100%, 220px);
+/* ── Sponsor spotlight ── */
+/* One sponsor gets the same card surface as the grids around it, with a logo
+   tile, the sponsor's own chip, and the arrow affordance the journey cards
+   use. The whole card is the link. */
+.sponsor-spotlight {
+  margin: 1.5rem 0 2.5rem;
+}
+
+.sponsor-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5) var(--space-6);
+  padding: var(--space-6);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--radius-medium);
+  background: var(--vp-c-bg-alt);
+  box-shadow: var(--shadow-card);
+  text-decoration: none !important;
+  transition: border-color var(--motion-base), background-color var(--motion-base), box-shadow var(--motion-base);
+}
+
+.sponsor-card:hover {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-bg-soft);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.sponsor-logo {
+  flex: none;
+  width: 11rem;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-base);
+}
+
+.sponsor-logo img {
+  display: block;
+  width: 100%;
   height: auto;
-  margin-bottom: 0.5rem;
+}
+
+.sponsor-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1 1 16rem;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.sponsor-body strong {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--vp-c-text-1);
+}
+
+.sponsor-text {
+  font-size: var(--type-2);
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
+}
+
+.sponsor-cta {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+  color: var(--vp-c-brand-1);
+  font-size: var(--type-2);
+  font-weight: 600;
+}
+
+.sponsor-cta::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z' clip-rule='evenodd'/%3E%3C/svg%3E");
+  mask-size: contain;
+  transition: transform var(--motion-base);
+}
+
+.sponsor-card:hover .sponsor-cta::after {
+  transform: translateX(4px);
+}
+
+@media (max-width: 40rem) {
+  .sponsor-card {
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .sponsor-cta {
+    margin-inline-start: 0;
+  }
 }
 
 

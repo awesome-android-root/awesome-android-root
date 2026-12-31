@@ -13,7 +13,6 @@ import ThemeToggle from './components/ThemeToggle.tsx'
 import PagefindSearch from './components/PagefindSearch.tsx'
 import UpdatesList from './components/UpdatesList.tsx'
 import UpdateMeta from './components/UpdateMeta.tsx'
-import LatestUpdates from './components/LatestUpdates.tsx'
 
 // The one signature detail: a quiet monospace kicker naming the frameworks this
 // directory actually covers. It uses the product's own nouns, not a tagline.
@@ -68,6 +67,5 @@ export default {
     app.component('FilterBar', FilterBar)
     app.component('StoreLink', StoreLink)
     app.component('UpdatesList', UpdatesList)
-    app.component('LatestUpdates', LatestUpdates)
   }
 } satisfies Theme
