@@ -57,6 +57,7 @@ Browse themes, launchers, status bar and navigation tweaks, gestures, fonts, not
 ## Launchers & Home Screen
 
 - **[⭐ Lawnchair](https://github.com/Goooler/LawnchairRelease/)** - Provides a customizable Pixel-style launcher. `FOSS`
+- **[DastLauncher](https://github.com/danielsebesta/DastLauncher)** - Replaces the home screen with a one-handed app list, alphabet rail and offline search. Runs on Android 10+ without root. `FOSS`
 - **[Google Shortcuts Launcher](https://github.com/WSTxda/Google-Shortcuts-Launcher)** - Adds shortcuts to Google app features in the launcher app drawer. `FOSS`
 - **[HyperDesk](https://github.com/LuigiColantuono/HyperDesk)** - Applies icon packs and per-app icons to HyperOS and POCO launchers, and tweaks launcher and System UI visuals. HyperOS 2+; some hooks depend on the ROM build. `FOSS` `[LSP]`
 - **[HyperStack](https://github.com/cramqin/HyperStack)** - Enables widget stacking on HyperOS 4 V8 launchers by flipping a hidden launcher preference. `FOSS`
