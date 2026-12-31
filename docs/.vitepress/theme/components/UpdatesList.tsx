@@ -1,6 +1,6 @@
 import { computed, defineComponent, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
-import { tagSlug } from '../../shared/updates.ts'
+import { filterByTag, tagOptions, tagSlug } from '../../shared/updates.ts'
 import { data as posts } from '../../../updates/index.data.ts'
 import './UpdatesList.css'
 
@@ -8,21 +8,24 @@ import './UpdatesList.css'
  * Full list of published updates with a tag filter. The server-rendered HTML
  * always lists every post, so the page works without JavaScript; `?tag=` is
  * read and written after mount, which keeps filtered views shareable.
+ *
+ * A selection replaces the current history entry, matching the directory
+ * filters elsewhere on the site: back and forward move between pages, not
+ * between filter steps. `popstate` is still handled, because arriving from a
+ * shared `?tag=` link and going back changes the query without a mount.
  */
 export default defineComponent(() => {
   const active = ref('')
-  const tags = computed(() => {
-    const seen = new Map<string, string>()
-    for (const post of posts) for (const tag of post.tags) if (!seen.has(tagSlug(tag))) seen.set(tagSlug(tag), tag)
-    return [...seen].map(([slug, label]) => ({ slug, label })).toSorted((a, b) => a.label.localeCompare(b.label))
-  })
-  const visible = computed(() => active.value
-    ? posts.filter((post) => post.tags.some((tag) => tagSlug(tag) === active.value))
-    : posts)
+  const tags = computed(() => tagOptions(posts))
+  const visible = computed(() => filterByTag(posts, active.value))
 
   function restore() {
     const tag = new URLSearchParams(location.search).get('tag')
-    active.value = tag && tags.value.some((item) => item.slug === tag) ? tag : ''
+    const known = tag !== null && tags.value.some((item) => item.slug === tag)
+    active.value = known ? tag : ''
+    // A stale or misspelled ?tag= is dropped from the address bar instead of
+    // leaving the page unfiltered under a filter that does not exist.
+    if (tag !== null && !known) select('')
   }
 
   function select(slug: string) {
@@ -41,7 +44,7 @@ export default defineComponent(() => {
 
   return () => <div class="updates-list">
     <p class="updates-subscribe">
-      <a class="updates-rss" href={withBase('/updates/feed.xml')} type="application/rss+xml">Subscribe via RSS</a>
+      <a class="updates-rss" href={withBase('/updates/feed.xml')}>Subscribe via RSS</a>
       <span class="updates-subscribe-alt">
         Also available as <a href={withBase('/updates/atom.xml')}>Atom</a> and <a href={withBase('/updates/feed.json')}>JSON Feed</a>.
       </span>
@@ -56,19 +59,17 @@ export default defineComponent(() => {
       {visible.value.length} {visible.value.length === 1 ? 'update' : 'updates'}
     </p>
 
-    {visible.value.length === 0
-      ? <p>No updates for this tag yet. <button type="button" class="updates-reset" onClick={() => select('')}>Show all updates</button></p>
-      : <ol class="updates-items">
-        {visible.value.map((post) => <li key={post.url} class="updates-item">
-          <time datetime={post.date.slice(0, 10)}>{post.dateLabel}</time>
-          <h2><a href={withBase(post.url)}>{post.title}</a></h2>
-          {post.description && <p>{post.description}</p>}
-          {post.tags.length > 0 && <ul class="updates-item-tags" aria-label="Tags">
-            {post.tags.map((tag) => <li key={tag}>
-              <button type="button" onClick={() => select(tagSlug(tag))}>{tag}</button>
-            </li>)}
-          </ul>}
-        </li>)}
-      </ol>}
+    <ol class="updates-items">
+      {visible.value.map((post) => <li key={post.url} class="updates-item">
+        <time datetime={post.date.slice(0, 10)}>{post.dateLabel}</time>
+        <h2><a href={withBase(post.url)}>{post.title}</a></h2>
+        {post.description && <p>{post.description}</p>}
+        {post.tags.length > 0 && <ul class="updates-item-tags" aria-label="Tags">
+          {post.tags.map((tag) => <li key={tag}>
+            <button type="button" onClick={() => select(tagSlug(tag))}>{tag}</button>
+          </li>)}
+        </ul>}
+      </li>)}
+    </ol>
   </div>
 })

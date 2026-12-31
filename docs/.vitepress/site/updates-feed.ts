@@ -10,6 +10,10 @@
  * `_` files never reach this module: `srcExclude` removes them from the build
  * (see ../shared/updates.ts and ./updates-source.ts).
  *
+ * Frontmatter is read first and only the posts that reach the feed are
+ * rendered, so a long archive does not pay for Markdown rendering and URL
+ * rewriting on every build.
+ *
  * `feed` writes all three documents from one item list and takes care of
  * escaping, dates and the Atom and JSON variants. Adding a post needs no
  * change here.
@@ -19,13 +23,17 @@ import { join } from 'node:path'
 import { Feed } from 'feed'
 import { createContentLoader } from 'vitepress'
 import type { SiteConfig } from 'vitepress'
-import { isDraft, isUpdatePost, toUpdatePost } from '../shared/updates.ts'
+import { compareUpdates, isDraft, isUpdatePost, toUpdatePost, updateSourceFile } from '../shared/updates.ts'
+import type { UpdatePost } from '../shared/updates.ts'
 import { feedHtml, summary } from './feed-html.ts'
 import { SITE, SITE_NAME } from './seo.ts'
+import { siteUrl } from './site-url.ts'
+import type { SiteUrlScope } from './site-url.ts'
 
 const FEED_TITLE = `${SITE_NAME} Updates`
 const FEED_DESCRIPTION = 'News, new entries and site changes from the Awesome Android Root project.'
 const FEED_PATH = '/updates/'
+const UPDATE_GLOB = 'updates/*.md'
 const FEED_FILES = { rss: 'feed.xml', atom: 'atom.xml', json: 'feed.json' } as const
 const MAX_ITEMS = 50
 
@@ -48,21 +56,9 @@ export interface FeedEntry {
   guid: string
 }
 
-export interface FeedSiteOptions {
-  /** Site origin without a trailing slash, for example `https://awesome-android-root.xyz`. */
-  origin: string
-  /** Configured base path, always ending in a slash. */
-  base: string
+export interface FeedSiteOptions extends SiteUrlScope {
   /** Item cap, default 50. */
   limit?: number
-}
-
-/** Absolute URL for a site path, keeping an already absolute URL as it is. */
-export function siteUrl(path: string, { origin, base }: FeedSiteOptions): string {
-  if (/^[a-z][a-z0-9+.-]*:/i.test(path) || path.startsWith('//')) return new URL(path, origin).href
-  const rooted = path.startsWith('/') ? path : `/${path}`
-  const prefixed = base !== '/' && !rooted.startsWith(base) ? `${base.replace(/\/$/, '')}${rooted}` : rooted
-  return `${origin}${prefixed}`
 }
 
 const IMAGE_TYPES: Record<string, string> = {
@@ -75,7 +71,14 @@ const IMAGE_TYPES: Record<string, string> = {
   webp: 'image/webp'
 }
 
-const imageType = (url: string): string | undefined => IMAGE_TYPES[url.split('.').pop()?.toLowerCase() ?? '']
+/** Image MIME type from the URL path, ignoring query strings and fragments. */
+const imageType = (url: string): string | undefined => {
+  try {
+    return IMAGE_TYPES[new URL(url).pathname.split('.').pop()?.toLowerCase() ?? '']
+  } catch {
+    return undefined
+  }
+}
 
 /** Stable feed id. A renamed post keeps its old id through frontmatter `guid`. */
 function guidOf(frontmatter: Record<string, unknown>, url: string): string {
@@ -137,6 +140,49 @@ export function renderFeeds(entries: FeedEntry[], options: FeedSiteOptions): Fee
   }
 }
 
+interface SelectedPost {
+  post: UpdatePost
+  frontmatter: Record<string, unknown>
+}
+
+/** Published posts, newest first, capped at the feed limit. */
+async function selectPosts(options: FeedSiteOptions): Promise<SelectedPost[]> {
+  const entries = await createContentLoader(UPDATE_GLOB).load()
+  return entries
+    .filter(({ url }) => isUpdatePost(url))
+    .filter(({ frontmatter }) => !isDraft(frontmatter))
+    .map(({ url, frontmatter }) => ({ post: toUpdatePost(url, frontmatter), frontmatter }))
+    // Same order as the page: newest first, route as the tie-break.
+    .toSorted((a, b) => compareUpdates(a.post, b.post))
+    .slice(0, options.limit ?? MAX_ITEMS)
+}
+
+/** Feed entries for the selected posts, with their HTML rendered by the site pipeline. */
+export async function feedEntries(srcDir: string, options: FeedSiteOptions): Promise<FeedEntry[]> {
+  const selected = await selectPosts(options)
+  if (selected.length === 0) return []
+  const rendered = await createContentLoader(UPDATE_GLOB, { render: true })
+    .load(selected.map(({ post }) => join(srcDir, updateSourceFile(post.url))))
+  const htmlByRoute = new Map(rendered.map(({ url, html }) => [url.replace(/\.html$/, ''), html ?? '']))
+
+  return selected.map(({ post, frontmatter }) => {
+    const link = siteUrl(post.url, options)
+    const image = post.image ? siteUrl(post.image, options) : undefined
+    const html = htmlByRoute.get(post.url) ?? ''
+    if (!post.description) console.warn(`Updates feed: ${post.url} has no frontmatter description, using its first paragraph`)
+    return {
+      url: link,
+      title: post.title,
+      description: post.description || summary(html),
+      date: new Date(post.date),
+      tags: post.tags,
+      html: feedHtml(html, { pageUrl: link, origin: options.origin }),
+      ...(image ? { image } : {}),
+      guid: guidOf(frontmatter, link)
+    }
+  })
+}
+
 /** Read the published posts, write the three feeds, and return the item count. */
 export async function buildUpdatesFeeds(site: SiteConfig): Promise<number> {
   const options: FeedSiteOptions = {
@@ -145,29 +191,7 @@ export async function buildUpdatesFeeds(site: SiteConfig): Promise<number> {
     limit: MAX_ITEMS
   }
 
-  const posts = (await createContentLoader('updates/*.md', { render: true }).load())
-    .filter(({ url }) => isUpdatePost(url))
-    .filter(({ frontmatter }) => !isDraft(frontmatter))
-    .map(({ url, frontmatter, html }): FeedEntry => {
-      const post = toUpdatePost(url, frontmatter)
-      const link = siteUrl(post.url, options)
-      const image = post.image ? siteUrl(post.image, options) : undefined
-      const description = post.description || summary(html ?? '')
-      if (!post.description) console.warn(`Updates feed: ${post.url} has no frontmatter description, using its first paragraph`)
-      return {
-        url: link,
-        title: post.title,
-        description,
-        date: new Date(post.date),
-        tags: post.tags,
-        html: feedHtml(html ?? '', { pageUrl: link, origin: options.origin }),
-        ...(image ? { image } : {}),
-        guid: guidOf(frontmatter, link)
-      }
-    })
-    .toSorted((a, b) => b.date.getTime() - a.date.getTime() || a.url.localeCompare(b.url))
-    .slice(0, options.limit ?? MAX_ITEMS)
-
+  const posts = await feedEntries(site.srcDir, options)
   const outDir = join(site.outDir, 'updates')
   const documents = renderFeeds(posts, options)
   await mkdir(outDir, { recursive: true })

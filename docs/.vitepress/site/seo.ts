@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { HeadConfig, TransformContext, UserConfig } from 'vitepress'
 import { firstPublishedDate } from './git-dates.ts'
+import { siteUrl } from './site-url.ts'
 
 /** Site identity. */
 export const SITE = 'https://awesome-android-root.xyz'
@@ -18,9 +19,12 @@ export const FOLDER_LABELS: Record<string, string> = {
   updates: 'Updates'
 }
 
-/** Absolute URL for a site-relative image path, keeping absolute URLs as they are. */
-const absoluteImage = (path: string): string =>
-  /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(path) ? path : `${SITE}${path.startsWith('/') ? '' : '/'}${path}`
+/**
+ * Absolute, base-aware URL for a site-relative image path, keeping absolute
+ * URLs as they are. The explicit `base` lets a test cover a subpath build
+ * without the environment of the running test process.
+ */
+export const socialImage = (path: string, base: string = BASE_PATH): string => siteUrl(path, { origin: SITE, base })
 
 const ORGANIZATION_ID = `${SITE}/#organization`
 const WEBSITE_ID = `${SITE}/#website`
@@ -82,8 +86,12 @@ const isCollection = (route: string): boolean => {
 /** Pages whose content is an article and therefore need an Article schema item. */
 const ARTICLE_SECTIONS = new Set(['rooting-guides', 'general-guides', 'apps-and-modules', 'updates'])
 const ARTICLE_ROUTES = new Set(['/non-root-alternatives', '/resources', '/contributing', '/troubleshooting'])
-const isArticle = (route: string): boolean =>
-  ARTICLE_SECTIONS.has(routeSegments(route)[0] ?? '') || ARTICLE_ROUTES.has(route)
+const isArticle = (route: string): boolean => {
+  const [section, ...rest] = routeSegments(route)
+  // The /updates index is a CollectionPage of posts, not an article itself.
+  if (section === 'updates' && rest.length === 0) return false
+  return ARTICLE_SECTIONS.has(section ?? '') || ARTICLE_ROUTES.has(route)
+}
 
 /** Published routes that must not be indexed, listed or advertised:
  * /count (maintainer build output) and /archived/down (graveyard for
@@ -205,10 +213,11 @@ export function transformHead({ pageData }: TransformContext): HeadConfig[] {
   }
 
   // An update can carry its own image, used for social cards and the Article node.
+  // It goes through the same base-aware resolver as the feed enclosures.
   const postImage = segments[0] === 'updates' && typeof pageData.frontmatter?.image === 'string'
-    ? absoluteImage(pageData.frontmatter.image)
+    ? socialImage(pageData.frontmatter.image)
     : undefined
-  const ogImage = postImage ?? `${SITE}${DEFAULT_OG_IMAGE}`
+  const ogImage = postImage ?? socialImage(DEFAULT_OG_IMAGE)
   const articleImage = frontmatterHead.find(
     (entry) => Array.isArray(entry) && entry[0] === 'meta' && entry[1]?.property === 'og:image'
   )?.[1]?.content ?? ogImage

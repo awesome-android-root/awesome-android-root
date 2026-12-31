@@ -238,6 +238,95 @@ describe('directory filters', () => {
   })
 })
 
+describe('updates', () => {
+  /** Visible posts and the count the component reports for them. */
+  const state = () => page.evaluate(() => ({
+    visible: document.querySelectorAll('.updates-item').length,
+    pressed: document.querySelector('.updates-tags [aria-pressed="true"]')?.textContent?.trim(),
+    count: document.querySelector('.updates-count')?.textContent?.trim(),
+    search: location.search,
+    historyLength: history.length
+  }))
+
+  test('filters the list, keeps the selection in the URL and restores it on load', async () => {
+    await page.setViewport({ width: 1440, height: 900 })
+    await page.goto(new URL('updates/', baseURL).href)
+    await page.waitForSelector('.updates-item')
+
+    const initial = await state()
+    // The server-rendered HTML already lists every post, so nothing waits on JS.
+    expect(initial.count).toBe(`${initial.visible} ${initial.visible === 1 ? 'update' : 'updates'}`)
+    expect(initial.pressed).toBe('All')
+    expect(initial.search).toBe('')
+
+    const chips = await page.$$eval('.updates-tags button', (buttons) => buttons.map((button) => ({
+      label: button.textContent?.trim() ?? '',
+      pressed: button.getAttribute('aria-pressed')
+    })))
+    expect(chips[0]).toEqual({ label: 'All', pressed: 'true' })
+    const tag = chips[1]
+    expect(tag?.pressed).toBe('false')
+
+    await page.locator('.updates-tags button:nth-child(2)').click()
+    await page.waitForFunction(() => location.search.includes('tag='))
+    const filtered = await state()
+    expect(filtered.pressed).toBe(tag?.label)
+    expect(filtered.count).toBe(`${filtered.visible} ${filtered.visible === 1 ? 'update' : 'updates'}`)
+    const slug = new URL(page.url()).searchParams.get('tag') ?? ''
+    expect(slug).toMatch(/^[a-z0-9-]+$/)
+    // Only posts that carry the tag stay listed, and each one shows it.
+    expect(await page.$$eval('.updates-item', (items, wanted) => items.every((item) =>
+      [...item.querySelectorAll('.updates-item-tags button')].some((button) => (button.textContent ?? '').trim() === wanted)
+    ), tag?.label)).toBe(true)
+    // A filter replaces the history entry, so Back leaves the page instead of stepping through filters.
+    expect(filtered.historyLength).toBe(initial.historyLength)
+
+    // A shared link with the tag restores the filtered view.
+    await page.goto(new URL(`updates/?tag=${slug}`, baseURL).href)
+    await page.waitForFunction(() => document.querySelector('.updates-tags [aria-pressed="true"]')?.textContent?.trim() !== 'All')
+    expect((await state()).pressed).toBe(tag?.label)
+
+    // An unknown tag is ignored rather than showing an empty list.
+    await page.goto(new URL('updates/?tag=no-such-tag', baseURL).href)
+    await page.waitForSelector('.updates-item')
+    await page.waitForFunction(() => location.search === '')
+    const fallback = await state()
+    expect(fallback.pressed).toBe('All')
+    expect(fallback.visible).toBe(initial.visible)
+  })
+
+  test('serves discoverable RSS, Atom and JSON feeds that match the page', async () => {
+    await page.goto(new URL('updates/', baseURL).href)
+    await page.waitForSelector('.updates-item')
+
+    const alternates = await page.$$eval('head link[rel="alternate"]', (links) => links.map((link) => ({
+      type: link.getAttribute('type'),
+      href: link.getAttribute('href')
+    })))
+    expect(alternates.filter(({ type }) => type?.includes('xml') || type?.includes('json'))).toEqual(expect.arrayContaining([
+      expect.objectContaining({ type: 'application/rss+xml', href: `${base}updates/feed.xml` }),
+      expect.objectContaining({ type: 'application/atom+xml', href: `${base}updates/atom.xml` }),
+      expect.objectContaining({ type: 'application/feed+json', href: `${base}updates/feed.json` })
+    ]))
+
+    const rss = await fetch(new URL('updates/feed.xml', baseURL))
+    expect(rss.ok).toBe(true)
+    const rssText = await rss.text()
+    expect(rssText).toStartWith('<?xml')
+    expect(rssText).toContain('<rss')
+    expect(rssText).toContain('version="2.0"')
+
+    const json = await fetch(new URL('updates/feed.json', baseURL))
+    expect(json.ok).toBe(true)
+    const feed = await json.json() as { items: { title: string; url: string }[] }
+    // The feed lists the same posts the page does, newest first.
+    const titles = await page.$$eval('.updates-item h2', (headings) => headings.map((heading) => heading.textContent?.trim()))
+    expect(feed.items.map((item) => item.title)).toEqual(titles)
+    // Feed links are absolute canonical URLs, built with the same base as the site.
+    for (const item of feed.items) expect(item.url).toStartWith(`https://awesome-android-root.xyz${base}updates/`)
+  })
+})
+
 describe('WebMCP', () => {
   test('registers tools and executes search, list, read, validation and navigation', async () => {
     await page.setCacheEnabled(false)

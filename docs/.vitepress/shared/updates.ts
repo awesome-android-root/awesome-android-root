@@ -26,8 +26,14 @@ export interface UpdatePost {
   image?: string
 }
 
-/** `draft: true` in the frontmatter keeps a post out of the build and the feeds. */
-export const isDraft = (frontmatter: Record<string, unknown>): boolean => frontmatter.draft === true
+/**
+ * `draft: true` keeps a post out of the build and the feeds. A quoted
+ * `"true"` counts too, so a post cannot publish by quoting the value.
+ */
+export const isDraft = (frontmatter: Record<string, unknown>): boolean => {
+  const draft = frontmatter.draft
+  return draft === true || (typeof draft === 'string' && /^(?:true|yes)$/i.test(draft.trim()))
+}
 
 /**
  * Loader URL as a clean site route without any configured base:
@@ -39,6 +45,13 @@ export function updateRoute(url: string): string {
   const marker = clean.lastIndexOf(`/${UPDATES_DIR}/`)
   return marker < 0 ? clean : clean.slice(marker)
 }
+
+/**
+ * Source file a route came from, for example `/updates/2026-12-31-example` to
+ * `updates/2026-12-31-example.md`. The feed build resolves routes back to files
+ * so it can render only the posts it publishes.
+ */
+export const updateSourceFile = (route: string): string => `${updateRoute(route).replace(/^\/+|\/+$/g, '')}.md`
 
 /** True for a post route: the index page and files starting with `_` are not posts. */
 export function isUpdatePost(url: string): boolean {
@@ -90,6 +103,25 @@ export function toUpdatePost(url: string, frontmatter: Record<string, unknown>):
   }
 }
 
+/** Tag filter labels, one per slug and sorted, for the /updates filter buttons. */
+export function tagOptions(posts: readonly UpdatePost[]): { slug: string; label: string }[] {
+  const labels = new Map<string, string>()
+  for (const post of posts) {
+    for (const tag of post.tags) {
+      const slug = tagSlug(tag)
+      if (slug && !labels.has(slug)) labels.set(slug, tag)
+    }
+  }
+  return [...labels].map(([slug, label]) => ({ slug, label })).toSorted((a, b) => a.label.localeCompare(b.label))
+}
+
+/** Posts carrying a tag slug; an empty slug lists every post. */
+export const filterByTag = (posts: readonly UpdatePost[], slug: string): UpdatePost[] =>
+  slug ? posts.filter((post) => post.tags.some((tag) => tagSlug(tag) === slug)) : [...posts]
+
 /** Newest first, with the route as a stable tie-break so builds are deterministic. */
-export const sortUpdates = (posts: UpdatePost[]): UpdatePost[] =>
-  posts.toSorted((a, b) => b.date.localeCompare(a.date) || a.url.localeCompare(b.url))
+export const compareUpdates = (a: UpdatePost, b: UpdatePost): number =>
+  b.date.localeCompare(a.date) || a.url.localeCompare(b.url)
+
+/** Sorted copy of a post list, using the order the page and the feeds share. */
+export const sortUpdates = (posts: UpdatePost[]): UpdatePost[] => posts.toSorted(compareUpdates)

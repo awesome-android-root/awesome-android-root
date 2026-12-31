@@ -32,11 +32,15 @@ export interface FeedHtmlOptions {
 /**
  * Make every link and image absolute and drop page-only markup, so the item
  * renders correctly outside the site. Root-relative URLs keep the configured
- * base they already carry; relative ones resolve against the page URL.
+ * base they already carry, relative ones resolve against the page URL, and a
+ * fragment resolves against the post itself: `#installation` inside a feed
+ * reader would otherwise point at the reader's own document.
  */
 export function feedHtml(html: string, { pageUrl, origin }: FeedHtmlOptions): string {
   const resolve = (value: string): string => {
-    if (!value || value.startsWith('#') || SCHEME_RE.test(value)) return value
+    if (!value) return value
+    if (value.startsWith('#')) return `${pageUrl}${value}`
+    if (SCHEME_RE.test(value)) return value
     try {
       return new URL(value, value.startsWith('/') ? origin : pageUrl).href
     } catch {

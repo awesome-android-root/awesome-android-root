@@ -43,8 +43,7 @@
 }
 
 .updates-tags button,
-.updates-item-tags button,
-.updates-reset {
+.updates-item-tags button {
   padding: 0.15rem 0.65rem;
   border: 1px solid var(--vp-c-divider);
   border-radius: var(--radius-pill);
@@ -56,8 +55,7 @@
 }
 
 .updates-tags button:hover,
-.updates-item-tags button:hover,
-.updates-reset:hover {
+.updates-item-tags button:hover {
   border-color: var(--vp-c-brand-1);
   color: var(--vp-c-brand-1);
 }
@@ -69,8 +67,7 @@
 }
 
 .updates-tags button:focus-visible,
-.updates-item-tags button:focus-visible,
-.updates-reset:focus-visible {
+.updates-item-tags button:focus-visible {
   outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 2px;
 }
@@ -134,8 +131,4 @@
 .vp-doc .updates-item-tags > li {
   margin: 0;
   padding-left: 0;
-}
-
-.updates-reset {
-  font-size: 0.9rem;
 }

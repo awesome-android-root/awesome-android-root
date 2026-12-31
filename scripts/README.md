@@ -330,8 +330,8 @@ Bun's `expect`. Browser tests use `puppeteer-core` to drive **installed Google
 Chrome**, or `CHROMIUM_PATH` for an explicit compatible binary. There is no
 Playwright dependency, browser bundle/downloader or second test runner.
 Unit tests live in `tests/unit/*.test.ts`; the browser smoke suite lives in
-`tests/browser.spec.ts` (`test:search`, `test:filter` and `test:webmcp` run its
-individual sections). After building, plain `bun test` runs both suites;
+`tests/browser.spec.ts` (`test:search`, `test:filter`, `test:webmcp`,
+`test:updates` and `test:a11y` run its individual sections). After building, plain `bun test` runs both suites;
 `bunfig.toml` excludes local audit checkouts and generated output from discovery.
 
 `tests/browser.spec.ts` starts one production preview, waits for readiness, launches
@@ -555,12 +555,13 @@ download a browser.
   exact-title promotion with the 18-result cap, Escape/focus restoration,
   mobile viewport layout, duplicate-import protection, and in-place Retry
   recovery), one directory-filter test (framework/license/query filtering, URL
-  state sync, section hiding and category navigation), and one WebMCP test
-  (tool registration, live callbacks and router navigation), and one
-  accessibility test (axe-core over the home page, a category page and
-  FAQs: no critical violations gate, serious ones are printed for
-  follow-up). Run `bun run test:browser` (or `test:search`, `test:filter`,
-  `test:webmcp`, `test:a11y`).
+  state sync, section hiding and category navigation), one updates test (tag
+  filtering, `?tag=` restoration, unknown-tag fallback, history replacement and
+  the RSS, Atom and JSON feed documents), one WebMCP test (tool registration,
+  live callbacks and router navigation), and one accessibility test (axe-core
+  over the home page, a category page and FAQs: no critical violations gate,
+  serious ones are printed for follow-up). Run `bun run test:browser` (or
+  `test:search`, `test:filter`, `test:webmcp`, `test:updates`, `test:a11y`).
 
 Removed the broad third-party relevance matrix, generic theme-controls journey,
 mobile duplicate of entry navigation and fragment retry duplicate. The owned
