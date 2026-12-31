@@ -17,6 +17,16 @@
   order: 1;
 }
 
+/* Below 48rem the toggle joins the search trigger and the menu button as one
+   cluster of 44px targets, spaced by the mobile nav rules in style.css. */
+@media (max-width: 767px) {
+  .theme-toggle {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: 0;
+  }
+}
+
 @media (min-width: 48rem) {
   .theme-toggle {
     color: var(--vp-c-text-2);

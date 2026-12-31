@@ -6,11 +6,13 @@ import { createMarkdownRenderer } from 'vitepress'
 import type { MarkdownRenderer } from 'vitepress'
 import { markdownOptions } from '../../docs/.vitepress/markdown/index.ts'
 import { LLMS_SECTIONS } from '../../docs/.vitepress/site/llms.ts'
+import { unpublishedUpdateFiles } from '../../docs/.vitepress/site/updates-source.ts'
 import { markdownDestination, rewriteMarkdownLinks } from '../../scripts/llms-output.ts'
 import type { LinkContext } from '../../scripts/llms-output.ts'
 import { markdownTitle, pageLocations, UNLISTED_PAGES } from '../../scripts/page-index.ts'
 
 const DOCS = resolve(import.meta.dirname, '../../docs')
+const UNPUBLISHED_UPDATES = new Set(unpublishedUpdateFiles(DOCS))
 
 describe('LLM navigation', () => {
   const links = LLMS_SECTIONS.flatMap((section) => section.items.map((item) => item.link))
@@ -23,6 +25,8 @@ describe('LLM navigation', () => {
       .filter((file) => file.endsWith('.md') && !file.split(sep).some((part) => part.startsWith('.') || part === 'public' || part === 'node_modules'))
       .map((file) => file.split(sep).join('/'))
       .filter((file) => !UNLISTED_PAGES.includes(file))
+      // Drafts and `_` files under docs/updates are not built, so they are not listed.
+      .filter((file) => !UNPUBLISHED_UPDATES.has(file))
       .map((file) => pageLocations(file).route)
     expect(links.length).toBe(new Set(links).size)
     expect(links.toSorted()).toEqual(routes.toSorted())

@@ -10,10 +10,14 @@
  * page routes that `scripts/page-index.ts` produces.
  *
  * When a page is added, list it here too: tests/unit/llms.test.ts fails while
- * a published page is missing or listed twice.
+ * a published page is missing or listed twice. The one exception is
+ * /updates: its posts are read from docs/updates/ and listed newest first, so
+ * publishing an update never edits this file.
  */
+import { fileURLToPath } from 'node:url'
 import type { DefaultTheme } from 'vitepress'
 import { SITE } from './seo.ts'
+import { publishedUpdateSummaries } from './updates-source.ts'
 
 export interface LlmsSection {
   text: string
@@ -22,6 +26,10 @@ export interface LlmsSection {
 
 const item = (text: string, link: string) => ({ text, link })
 const section = (text: string, items: LlmsSection['items']): LlmsSection => ({ text, items })
+
+/** Published update posts, newest first: a new file in docs/updates needs no entry here. */
+const updateItems = (): LlmsSection['items'] =>
+  publishedUpdateSummaries(fileURLToPath(new URL('../../', import.meta.url))).map(({ title, route }) => item(title, route))
 
 export const LLMS_SECTIONS: LlmsSection[] = [
   section('Getting Started', [
@@ -82,6 +90,10 @@ export const LLMS_SECTIONS: LlmsSection[] = [
   ]),
   section('Non-Root Alternatives', [item('Non-Root Alternatives', '/non-root-alternatives')]),
   section('Resources and Community', [item('Resources', '/resources')]),
+  section('Updates', [
+    item('Updates', '/updates/'),
+    ...updateItems()
+  ]),
   section('Project and Contributing', [
     item('About', '/about'),
     item('Contributing', '/contributing'),

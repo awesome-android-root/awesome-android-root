@@ -1,0 +1,20 @@
+/* Date, author and tags above an update post.
+
+   Same type scale as the breadcrumb it follows (.doc-breadcrumb): muted
+   --type-2 text with no bespoke colours, and the tag chips come from the
+   shared .update-tag style. Nothing here needs a divider of its own, because
+   the post's first heading already carries one. */
+
+.update-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-6);
+  color: var(--vp-c-text-2);
+  font-size: var(--type-2);
+}
+
+.update-meta time {
+  font-variant-numeric: tabular-nums;
+}

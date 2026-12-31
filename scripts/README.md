@@ -244,7 +244,7 @@ bun run lint            # internal links and entry lint (blocking on errors)
 bun run check:external  # external URLs over the network (changed-only in PR CI, weekly entries audit)
 bun run docs:build      # generate counts, render VitePress, then index Pagefind
 bun run test:llms       # llms.txt, llms-full.txt and Markdown copies in the build (no browser)
-bun run test:browser    # search, filter and WebMCP smoke tests; uses installed Google Chrome
+bun run test:browser    # search, filter, home, updates and WebMCP smoke tests; uses installed Google Chrome
 bun run check           # all of the above checks, including build/browser tests
 bun run hooks:setup     # opt in to the .githooks/pre-push fast checks for this clone
 ```
@@ -330,9 +330,11 @@ Bun's `expect`. Browser tests use `puppeteer-core` to drive **installed Google
 Chrome**, or `CHROMIUM_PATH` for an explicit compatible binary. There is no
 Playwright dependency, browser bundle/downloader or second test runner.
 Unit tests live in `tests/unit/*.test.ts`; the browser smoke suite lives in
-`tests/browser.spec.ts` (`test:search`, `test:filter` and `test:webmcp` run its
-individual sections). After building, plain `bun test` runs both suites;
-`bunfig.toml` excludes local audit checkouts and generated output from discovery.
+`tests/browser.spec.ts` (`test:search`, `test:filter`, `test:navbar`,
+`test:home`, `test:updates`, `test:webmcp` and `test:a11y` run its individual
+sections). After
+building, plain `bun test` runs both suites; `bunfig.toml` excludes local audit
+checkouts and generated output from discovery.
 
 `tests/browser.spec.ts` starts one production preview, waits for readiness, launches
 one Chrome instance for the full suite and closes both during teardown, including
@@ -548,19 +550,26 @@ download a browser.
   search/fragment completion and cancellation, single-flight loader imports
   and initialization retries, and late-import Retry isolation with
   active-instance destruction. Run `bun test tests/unit/search.test.ts`.
-- `tests/browser.spec.ts`: **six** production-output smoke tests sharing a
+- `tests/browser.spec.ts`: **eleven** production-output smoke tests sharing a
   single preview server and Chrome instance: three search tests (strict lazy
   loading, engine initialization on open from the configured base, Pagefind/WASM
   results, highlights, keyboard selection, IME Enter safety, entry navigation,
   exact-title promotion with the 18-result cap, Escape/focus restoration,
   mobile viewport layout, duplicate-import protection, and in-place Retry
   recovery), one directory-filter test (framework/license/query filtering, URL
-  state sync, section hiding and category navigation), and one WebMCP test
-  (tool registration, live callbacks and router navigation), and one
-  accessibility test (axe-core over the home page, a category page and
-  FAQs: no critical violations gate, serious ones are printed for
-  follow-up). Run `bun run test:browser` (or `test:search`, `test:filter`,
-  `test:webmcp`, `test:a11y`).
+  state sync, section hiding and category navigation), one navbar test (the
+  search trigger, theme toggle and menu button form one evenly spaced cluster
+  of 44px targets below 48rem), one home test (the three hero calls to action
+  keep one row at desktop width and the third opens the updates page, and the
+  sponsor card fills its section instead of rendering as a floating logo),
+  three updates tests (tag filtering, `?tag=` restoration, unknown-tag
+  fallback, history replacement, the page's sidebar/outline chrome and
+  subscription buttons, and the RSS, Atom and JSON feed documents), one WebMCP
+  test (tool registration, live callbacks and router navigation), and one
+  accessibility test (axe-core over the home page, a category page and FAQs: no
+  critical violations gate, serious ones are printed for follow-up). Run
+  `bun run test:browser` (or `test:search`, `test:filter`, `test:navbar`,
+  `test:home`, `test:updates`, `test:webmcp`, `test:a11y`).
 
 Removed the broad third-party relevance matrix, generic theme-controls journey,
 mobile duplicate of entry navigation and fragment retry duplicate. The owned

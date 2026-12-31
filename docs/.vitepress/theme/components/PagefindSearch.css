@@ -5,4 +5,4 @@
 .aar-search kbd { border: 1px solid var(--vp-c-divider); border-radius: var(--radius-small); padding: 0 var(--space-1); font-size: 11px; }
 .aar-search-button.aar-search-button:hover { border-color: var(--vp-c-brand-1); color: var(--vp-c-text-1); }
 .aar-search-button.aar-search-button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
-@media (max-width: 767px) { .aar-search.aar-search { margin-inline: auto var(--space-3); } .aar-search-button.aar-search-button { border: 0; background: transparent; } .aar-search-button.aar-search-button span, .aar-search kbd { display: none; } }
+@media (max-width: 767px) { .aar-search.aar-search { margin-inline: auto 0; } .aar-search-button.aar-search-button { width: 2.75rem; height: 2.75rem; padding: 0; justify-content: center; border: 0; background: transparent; } .aar-search-button.aar-search-button span, .aar-search kbd { display: none; } }

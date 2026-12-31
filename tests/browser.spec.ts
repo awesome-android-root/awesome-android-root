@@ -238,6 +238,195 @@ describe('directory filters', () => {
   })
 })
 
+describe('navbar', () => {
+  test('spaces the three mobile controls evenly and keeps 44px targets', async () => {
+    await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
+    await page.goto(new URL('updates/', baseURL).href)
+    await page.waitForSelector('.VPNavBarHamburger')
+
+    const cluster = await page.evaluate(() => {
+      const box = (selector: string) => {
+        const rect = document.querySelector(selector)?.getBoundingClientRect()
+        return rect ? { x: rect.x, width: rect.width, right: rect.right, centerY: rect.y + rect.height / 2 } : null
+      }
+      return {
+        viewport: window.innerWidth,
+        search: box('.aar-search-button'),
+        theme: box('.theme-toggle'),
+        menu: box('.VPNavBarHamburger')
+      }
+    })
+
+    const { search, theme, menu, viewport } = cluster
+    expect(search).not.toBeNull()
+    expect(theme).not.toBeNull()
+    expect(menu).not.toBeNull()
+    if (!search || !theme || !menu) return
+
+    // Each control is a full-size target, not a bare icon.
+    for (const control of [search, theme, menu]) expect(control.width).toBeGreaterThanOrEqual(44)
+    // One line, one rhythm: the two gaps are equal, and the last control keeps
+    // the wrapper's 8px inset from the edge. Before the fix the search and theme
+    // controls sat 20px apart while the theme toggle touched the menu button.
+    expect(theme.x - search.right).toBeCloseTo(menu.x - theme.right, 0)
+    expect(theme.x - search.right).toBeGreaterThanOrEqual(6)
+    expect(viewport - menu.right).toBeCloseTo(8, 0)
+    expect(theme.centerY).toBeCloseTo(search.centerY, 0)
+    expect(menu.centerY).toBeCloseTo(search.centerY, 0)
+  })
+})
+
+describe('home', () => {
+  test('keeps the three hero actions on one line and the sponsor card full width', async () => {
+    await page.setViewport({ width: 1440, height: 900 })
+    await page.goto(baseURL)
+    await page.waitForSelector('.sponsor-card')
+
+    const hero = await page.evaluate(() => {
+      const actions = [...document.querySelectorAll('.VPHero .actions .VPButton')]
+      return {
+        links: actions.map((action) => ({
+          text: action.textContent?.trim() ?? '',
+          href: action.getAttribute('href') ?? ''
+        })),
+        // Distinct rounded tops: 1 means one row, more means a wrapped row.
+        rows: new Set(actions.map((action) => Math.round(action.getBoundingClientRect().top))).size
+      }
+    })
+    // The updates page is reachable from the hero, not only from the nav bar.
+    expect(hero.links.map(({ href }) => href)).toEqual([
+      `${base}apps-and-modules/`,
+      `${base}rooting-guides/`,
+      `${base}updates/`
+    ])
+    expect(hero.links[2]?.text).toBe('Updates')
+    expect(hero.rows).toBe(1)
+
+    const sponsor = await page.evaluate(() => {
+      const card = document.querySelector('.sponsor-card')
+      const section = document.querySelector('.sponsor-spotlight')
+      if (!card || !section) return null
+      return {
+        href: card.getAttribute('href') ?? '',
+        label: card.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+        // 1 means the card fills its section instead of floating as a small logo.
+        fill: card.getBoundingClientRect().width / section.getBoundingClientRect().width,
+        logo: card.querySelector('.sponsor-logo img')?.getAttribute('src') ?? '',
+        chip: card.querySelector('.entry-chip')?.textContent?.trim() ?? ''
+      }
+    })
+    expect(sponsor).not.toBeNull()
+    if (!sponsor) return
+    expect(sponsor.fill).toBe(1)
+    expect(sponsor.href).toMatch(/^https:\/\/addy\.io/)
+    expect(sponsor.logo).toBe('/images/addy-logo.svg')
+    expect(sponsor.chip).toBe('Sponsor')
+    expect(sponsor.label).toContain('addy.io')
+    expect(sponsor.label).toContain('Visit')
+  })
+})
+
+describe('updates', () => {
+  /** Visible posts and the count the component reports for them. */
+  const state = () => page.evaluate(() => ({
+    visible: document.querySelectorAll('.updates-item').length,
+    pressed: document.querySelector('.updates-tags [aria-pressed="true"]')?.textContent?.trim(),
+    count: document.querySelector('.updates-count')?.textContent?.trim(),
+    search: location.search,
+    historyLength: history.length
+  }))
+
+  test('filters the list, keeps the selection in the URL and restores it on load', async () => {
+    await page.setViewport({ width: 1440, height: 900 })
+    await page.goto(new URL('updates/', baseURL).href)
+    await page.waitForSelector('.updates-item')
+
+    // The page carries the same chrome as every other doc page (sidebar plus an
+    // outline built from its sections) and its own subscription buttons, rather
+    // than the bare, unstyled index it shipped with.
+    const chrome = await page.evaluate(() => ({
+      sidebar: Boolean(document.querySelector('.VPSidebar')),
+      outline: [...document.querySelectorAll('.VPDocAsideOutline .outline-link')].map((link) => link.textContent?.trim()),
+      feeds: [...document.querySelectorAll('.updates-feeds .updates-feed')].map((link) => link.getAttribute('href'))
+    }))
+    expect(chrome.sidebar).toBe(true)
+    expect(chrome.outline).toEqual(['Subscribe', 'All updates'])
+    expect(chrome.feeds).toEqual([`${base}updates/feed.xml`, `${base}updates/atom.xml`, `${base}updates/feed.json`])
+
+    const initial = await state()
+    // The server-rendered HTML already lists every post, so nothing waits on JS.
+    expect(initial.count).toBe(`${initial.visible} ${initial.visible === 1 ? 'update' : 'updates'}`)
+    expect(initial.pressed).toBe('All')
+    expect(initial.search).toBe('')
+
+    const chips = await page.$$eval('.updates-tags button', (buttons) => buttons.map((button) => ({
+      label: button.textContent?.trim() ?? '',
+      pressed: button.getAttribute('aria-pressed')
+    })))
+    expect(chips[0]).toEqual({ label: 'All', pressed: 'true' })
+    const tag = chips[1]
+    expect(tag?.pressed).toBe('false')
+
+    await page.locator('.updates-tags button:nth-child(2)').click()
+    await page.waitForFunction(() => location.search.includes('tag='))
+    const filtered = await state()
+    expect(filtered.pressed).toBe(tag?.label)
+    expect(filtered.count).toBe(`${filtered.visible} ${filtered.visible === 1 ? 'update' : 'updates'}`)
+    const slug = new URL(page.url()).searchParams.get('tag') ?? ''
+    expect(slug).toMatch(/^[a-z0-9-]+$/)
+    // Only posts that carry the tag stay listed, and each one shows it.
+    expect(await page.$$eval('.updates-item', (items, wanted) => items.every((item) =>
+      [...item.querySelectorAll('.updates-item-tags button')].some((button) => (button.textContent ?? '').trim() === wanted)
+    ), tag?.label)).toBe(true)
+    // A filter replaces the history entry, so Back leaves the page instead of stepping through filters.
+    expect(filtered.historyLength).toBe(initial.historyLength)
+
+    // A shared link with the tag restores the filtered view.
+    await page.goto(new URL(`updates/?tag=${slug}`, baseURL).href)
+    await page.waitForFunction(() => document.querySelector('.updates-tags [aria-pressed="true"]')?.textContent?.trim() !== 'All')
+    expect((await state()).pressed).toBe(tag?.label)
+
+    // An unknown tag is ignored rather than showing an empty list.
+    await page.goto(new URL('updates/?tag=no-such-tag', baseURL).href)
+    await page.waitForSelector('.updates-item')
+    await page.waitForFunction(() => location.search === '')
+    const fallback = await state()
+    expect(fallback.pressed).toBe('All')
+    expect(fallback.visible).toBe(initial.visible)
+  })
+
+  test('serves discoverable RSS, Atom and JSON feeds that match the page', async () => {
+    await page.goto(new URL('updates/', baseURL).href)
+    await page.waitForSelector('.updates-item')
+
+    const alternates = await page.$$eval('head link[rel="alternate"]', (links) => links.map((link) => ({
+      type: link.getAttribute('type'),
+      href: link.getAttribute('href')
+    })))
+    expect(alternates.filter(({ type }) => type?.includes('xml') || type?.includes('json'))).toEqual(expect.arrayContaining([
+      expect.objectContaining({ type: 'application/rss+xml', href: `${base}updates/feed.xml` }),
+      expect.objectContaining({ type: 'application/atom+xml', href: `${base}updates/atom.xml` }),
+      expect.objectContaining({ type: 'application/feed+json', href: `${base}updates/feed.json` })
+    ]))
+
+    const rss = await fetch(new URL('updates/feed.xml', baseURL))
+    expect(rss.ok).toBe(true)
+    const rssText = await rss.text()
+    expect(rssText).toStartWith('<?xml')
+    expect(rssText).toContain('<rss')
+    expect(rssText).toContain('version="2.0"')
+
+    const json = await fetch(new URL('updates/feed.json', baseURL))
+    expect(json.ok).toBe(true)
+    const feed = await json.json() as { items: { title: string; url: string }[] }
+    // The feed lists the same posts the page does, newest first.
+    const titles = await page.$$eval('.updates-item h2', (headings) => headings.map((heading) => heading.textContent?.trim()))
+    expect(feed.items.map((item) => item.title)).toEqual(titles)
+    // Feed links are absolute canonical URLs, built with the same base as the site.
+    for (const item of feed.items) expect(item.url).toStartWith(`https://awesome-android-root.xyz${base}updates/`)
+  })
+})
+
 describe('WebMCP', () => {
   test('registers tools and executes search, list, read, validation and navigation', async () => {
     await page.setCacheEnabled(false)

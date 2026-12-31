@@ -16,8 +16,14 @@ export interface LinkCheckResult {
   errors: string[]
 }
 
-/** Root-relative files VitePress generates in the build output, not source or public files. */
-export const GENERATED_SITE_FILES: ReadonlySet<string> = new Set(['/sitemap.xml'])
+/** Root-relative files the build generates, not source or public files: the
+ * VitePress sitemap and the updates feeds written by docs/.vitepress/site/updates-feed.ts. */
+export const GENERATED_SITE_FILES: ReadonlySet<string> = new Set([
+  '/sitemap.xml',
+  '/updates/feed.xml',
+  '/updates/atom.xml',
+  '/updates/feed.json'
+])
 
 /** External destinations (`https:`, `mailto:`, `tel:`, protocol-relative): never resolved or rewritten. */
 export const isExternalHref = (href: string): boolean => /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href)

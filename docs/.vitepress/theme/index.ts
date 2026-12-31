@@ -11,6 +11,8 @@ import BackToTop from './BackToTop.tsx'
 import StoreLink from './components/StoreLink.tsx'
 import ThemeToggle from './components/ThemeToggle.tsx'
 import PagefindSearch from './components/PagefindSearch.tsx'
+import UpdatesList from './components/UpdatesList.tsx'
+import UpdateMeta from './components/UpdateMeta.tsx'
 
 // The one signature detail: a quiet monospace kicker naming the frameworks this
 // directory actually covers. It uses the product's own nouns, not a tagline.
@@ -48,7 +50,7 @@ export default {
 
   Layout: () => {
     return h(DefaultTheme.Layout, null, {
-      'doc-before': () => h(DocExtras),
+      'doc-before': () => [h(DocExtras), h(UpdateMeta)],
       'nav-bar-content-before': () => h(PagefindSearch),
       'nav-bar-content-after': () => [h(ThemeToggle)],
       'home-hero-info-before': () => h(HeroKicker),
@@ -64,5 +66,6 @@ export default {
     app.component('StepChecklist', StepChecklist)
     app.component('FilterBar', FilterBar)
     app.component('StoreLink', StoreLink)
+    app.component('UpdatesList', UpdatesList)
   }
 } satisfies Theme

@@ -1,0 +1,151 @@
+/* /updates index: feed buttons, tag filter, count and the post list.
+
+   The controls reuse the directory toolbar language (44px, 8px radius, card
+   surface) and the rows sit in the same card panel the rest of the site uses,
+   so the page reads as part of the project rather than a bolted-on blog. */
+
+/* ── Feed buttons (Markdown Subscribe block) ── */
+.updates-feeds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.vp-doc .updates-feed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--radius-base);
+  background: var(--vp-c-bg-alt);
+  color: var(--vp-c-text-1);
+  font-size: var(--type-2);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--motion-fast), background var(--motion-fast);
+}
+
+.vp-doc .updates-feed:hover {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-bg-soft);
+}
+
+.vp-doc .updates-feed:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+/* The subscription URL most readers expect, so it carries the brand button. */
+.vp-doc .updates-feed--primary {
+  border-color: transparent;
+  background: var(--vp-c-brand-3);
+  color: var(--brand-contrast);
+}
+
+.vp-doc .updates-feed--primary:hover {
+  border-color: transparent;
+  background: var(--vp-c-brand-2);
+}
+
+/* ── Filter and count ── */
+.updates-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Filter chips are controls, so they take the pill shape and 32px height of
+   .filter-current on the directory pages; tag chips in the rows stay small
+   because they are metadata. */
+.updates-tags .update-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  line-height: 1;
+}
+
+.vp-doc .updates-count {
+  margin: var(--space-3) 0 0;
+  color: var(--vp-c-text-2);
+  font-size: var(--type-1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Post list ── */
+.vp-doc .updates-items,
+.vp-doc .updates-item-tags {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vp-doc .updates-items {
+  margin-top: var(--space-4);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--radius-medium);
+  background: var(--vp-c-bg-alt);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.vp-doc .updates-item {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+}
+
+.vp-doc .updates-items > li + li {
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.updates-item time {
+  color: var(--vp-c-text-2);
+  font-size: var(--type-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.vp-doc .updates-item h2 {
+  margin: var(--space-1) 0 var(--space-2);
+  padding: 0;
+  border: 0;
+  font-size: var(--type-4);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.updates-item h2 a {
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+}
+
+.updates-item h2 a:hover {
+  color: var(--vp-c-brand-1);
+}
+
+.vp-doc .updates-item p {
+  margin: 0;
+  color: var(--vp-c-text-2);
+  font-size: var(--type-2);
+  line-height: 1.6;
+}
+
+.vp-doc .updates-item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.vp-doc .updates-item-tags > li {
+  margin: 0;
+  padding: 0;
+}

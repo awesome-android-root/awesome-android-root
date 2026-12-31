@@ -62,6 +62,9 @@ hero:
     - theme: alt
       text: Complete Rooting Guides
       link: /rooting-guides/
+    - theme: alt
+      text: Updates
+      link: /updates/
 ---
 
 <div class="vp-doc">
@@ -273,11 +276,15 @@ hero:
 
 ## Sponsors
 
-<div class="community-cards">
-  <a href="https://addy.io/?ref=awesome-android-root" class="community-card sponsor-card">
-    <img src="/images/addy-logo.svg" alt="" width="220" height="90" loading="lazy">
-    <strong>addy.io</strong>
-    <span>Our sponsor. A different email address for every website.</span>
+<div class="sponsor-spotlight">
+  <a href="https://addy.io/?ref=awesome-android-root" class="sponsor-card">
+    <span class="sponsor-logo"><img src="/images/addy-logo.svg" alt="" width="500" height="205" loading="lazy"></span>
+    <span class="sponsor-body">
+      <span class="entry-chip">Sponsor</span>
+      <strong>addy.io</strong>
+      <span class="sponsor-text">A different email address for every website.</span>
+    </span>
+    <span class="sponsor-cta">Visit addy.io</span>
   </a>
 </div>
 </div>

@@ -36,6 +36,7 @@ description: "[not a link](missing.md)"
 ![logo](/android-root/images/logo.svg)
 [hub](/android-root/rooting-guides/)
 [sitemap](/android-root/sitemap.xml)
+[updates feed](/android-root/updates/feed.xml)
 \`[inline example](missing.md)\`
 \`\`\`\`md
 \`\`\`
@@ -49,7 +50,8 @@ description: "[not a link](missing.md)"
   }, async (root) => {
     const result = await checkLinks(root, '/android-root/')
     expect(result.errors).toEqual([])
-    expect(result.checked).toBe(9)
+    // Generated files (the sitemap and the updates feeds) resolve without a source file.
+    expect(result.checked).toBe(10)
     // The heading API link and the AdAway entry link are external: skipped
     // here (reported separately), never counted as checked internal links.
     expect(result.externalSkipped).toBe(2)
