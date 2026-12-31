@@ -549,7 +549,7 @@ download a browser.
   search/fragment completion and cancellation, single-flight loader imports
   and initialization retries, and late-import Retry isolation with
   active-instance destruction. Run `bun test tests/unit/search.test.ts`.
-- `tests/browser.spec.ts`: **six** production-output smoke tests sharing a
+- `tests/browser.spec.ts`: **ten** production-output smoke tests sharing a
   single preview server and Chrome instance: three search tests (strict lazy
   loading, engine initialization on open from the configured base, Pagefind/WASM
   results, highlights, keyboard selection, IME Enter safety, entry navigation,
@@ -558,13 +558,14 @@ download a browser.
   recovery), one directory-filter test (framework/license/query filtering, URL
   state sync, section hiding and category navigation), one navbar test (the
   search trigger, theme toggle and menu button form one evenly spaced cluster
-  of 44px targets below 48rem), one updates test (tag filtering, `?tag=`
-  restoration, unknown-tag fallback, history replacement and the RSS, Atom and
-  JSON feed documents), one WebMCP test (tool registration, live callbacks and
-  router navigation), and one accessibility test (axe-core over the home page,
-  a category page and FAQs: no critical violations gate, serious ones are
-  printed for follow-up). Run `bun run test:browser` (or `test:search`,
-  `test:filter`, `test:navbar`, `test:updates`, `test:webmcp`, `test:a11y`).
+  of 44px targets below 48rem), three updates tests (tag filtering, `?tag=`
+  restoration, unknown-tag fallback, history replacement, the home page's
+  newest-three panel, and the RSS, Atom and JSON feed documents), one WebMCP
+  test (tool registration, live callbacks and router navigation), and one
+  accessibility test (axe-core over the home page, a category page and FAQs: no
+  critical violations gate, serious ones are printed for follow-up). Run
+  `bun run test:browser` (or `test:search`, `test:filter`, `test:navbar`,
+  `test:updates`, `test:webmcp`, `test:a11y`).
 
 Removed the broad third-party relevance matrix, generic theme-controls journey,
 mobile duplicate of entry navigation and fragment retry duplicate. The owned
