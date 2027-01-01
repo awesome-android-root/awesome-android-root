@@ -103,12 +103,14 @@ Frida allows you to inject your own scripts into black box processes, enabling y
 
 </details><br>
 
+- **[Android Injector](https://github.com/reveny/Android-Injector)** - Injects shared libraries and dex files into running apps from a GUI. Requires root; Android 7 to 17 on ARM and x86. `FOSS`
 - **[Florida](https://github.com/Ylarod/Florida)** - Anti-detection build of frida-server for Android, patched and built automatically from Frida upstream. `FOSS`
 - **[Jezail](https://github.com/zahidaz/jezail)** - On-device pentesting toolkit that exposes a REST API and web interface for device control, app management, Frida, ADB and logcat on a rooted phone. `FOSS`
 - **[MagiskFrida](https://github.com/ViRb3/magisk-frida)** - Lets you run frida-server on boot with multiple root solutions. `FOSS` `[M]` `[K]` `[A]`
 - **[MagiskHluda](https://github.com/youssefnoser/MagiskHluda)** - Starts a Florida-based, less detectable frida-server on boot, with a web UI to start, stop and configure it. `Proprietary` `[M]` `[K]` `[A]`
 - **[ReShift](https://github.com/fzer0x/ReShift)** - On-device Frida and Zygisk dynamic analysis suite with script repository management, memory inspection, an IL2CPP Unity dumper, local or cloud LLM script assistance and anti-detection stealth controls. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[Undetected Frida](https://github.com/zer0def/undetected-frida)** - Frida builds with community anti-detection patches applied, also shipped as Magisk/KernelSU modules. `FOSS` `[M]` `[K]`
+- **[XHermes](https://github.com/GokturkA1/XHermes)** - Injects JavaScript, native libraries and Frida Gadget into React Native bundles, with Web Studio, VS Code and MCP control. `FOSS` `[LSP]`
 
 
 ## Hardware & Sensors
@@ -132,6 +134,7 @@ Frida allows you to inject your own scripts into black box processes, enabling y
 - **[_patchHarmony](https://github.com/Dere3046/_patchHarmony)** - Provides out-of-tree kernel modules that add the namespace and IPC features stock GKI kernels lack, so container runtimes like DroidSpaces run without rebuilding the kernel. `FOSS` `[M]`
 - **[AnCLI](https://github.com/AHLLX/AnCLI)** - Manages a systemless Ubuntu PRoot container and installs or wraps CLI tools such as Claude Code and OpenCode. `FOSS` `[M]` `[K]` `[A]`
 - **[Boot Nethunter](https://github.com/cipherswami/boot-nethunter)** - Starts an existing Kali NetHunter chroot from Termux. `FOSS`
+- **[ChLinux](https://github.com/DX4GREY/chlinux)** - Manages Linux chroot installs with a multi-tab terminal and a built-in VNC desktop viewer. Root, arm64. `FOSS`
 - **[Chroot Distro](https://github.com/Magisk-Modules-Alt-Repo/chroot-distro)** - Installs GNU/Linux distributions in a chroot on Android. `FOSS` `[M]` `[A]`
 - **[DebDroid](https://github.com/NICUP14/DebDroid)** - Debian Container Runtime for Android. `FOSS` 
 - **[Droidspaces WebUI](https://github.com/latifangren/droidspaces-webui)** - Container dashboard and management daemon for Droidspaces, with a rootfs store, boot priority order and a terminal that enters containers. `FOSS` `[M]` `[K]` `[A]`

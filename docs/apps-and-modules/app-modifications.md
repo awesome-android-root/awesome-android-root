@@ -151,6 +151,7 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 
 - **[GramSieve](https://github.com/Xposed-Modules-Repo/com.tianqianguai.gramsieve)** - Filters messages and adds anti-recall and edit history features to Telegram. `FOSS` `[LSP]`
 - **[Killergram](https://github.com/shatyuka/Killergram)** - Removes sponsored messages from Telegram. `FOSS` `[LSP]`
+- **[OpenTeleVIP](https://github.com/wiredroid/OpenTeleVIP)** - Adds privacy controls, sponsored-message blocking, deleted-message archives and local Premium UI to Telegram and supported forks. `FOSS` `[LSP]`
 - **[Re: TeleVIP](https://github.com/Xposed-Modules-Repo/io.github.re_televip.televip)** - Adds privacy controls, ad blocking and media-saving tools to Telegram and its forks. `Proprietary` `[LSP]`
 - **[Telegami](https://github.com/aoya111/Telegami)** - Hides Telegram activity indicators and preserves deleted or edited messages. `FOSS` `[LSP]`
 - **[Telegram Speed Hook](https://github.com/araafroyall/Telegram-Speed-Hook)** - Changes Telegram file and media download speeds. `FOSS` `[LSP]`
@@ -174,11 +175,16 @@ Browse app patchers, social and browser mods, media and camera tools, and LSPose
 - **[TiktokPatchXposed](https://github.com/hik0w/TiktokPatchXposed)** - Adds ad blocking, downloads and interface customization to TikTok. `FOSS` `[LSP]`
 - **[Toki](https://github.com/MeiYongAI/Toki)** - Adds feed filters, playback controls, media tools and region settings to supported TikTok versions. `FOSS` `[LSP]`
 
+### Twitch
+
+- **[PurpleTV ReVive](https://github.com/alienware377/PurpleTV-ReVive)** - Adds 7TV, BTTV and FFZ emotes, third-party badges, pronouns and chat and player filters to the Twitch app. `FOSS` `[LSP]`
+
 ### WeChat
 
 - **[Escareal WeChat](https://github.com/Escareal/Escareal-WeChat)** - Enhances WeChat with anti-recall, themes and ad removal. `FOSS` `[M]` `[K]` `[A]` `[LSP]`
 - **[Inkhide](https://github.com/Xposed-Modules-Repo/com.lu.wxmask272)** - Hides selected contacts throughout WeChat. `Proprietary` `[LSP]`
 - **[NewMiko](https://github.com/Xposed-Modules-Repo/im.mingxi.miko)** - WeChat client tweaks including anti-recall, auto-reply and bubble customization. `Proprietary` `[LSP]`
+- **[Stay](https://github.com/diyiqiuye/Stay)** - Adds anti-recall, conversation grouping, hidden contacts and Moments ad removal to WeChat 8.0.79 to 8.0.81. Root and LSPosed; Android 12+. `FOSS` `[LSP]`
 - **[WeChat Auxiliary](https://github.com/HdShare/WAuxiliary_Public)** - WeChat client tweaks and customization. `Proprietary` `[LSP]`
 - **[WeChatTablet](https://github.com/Xposed-Modules-Repo/top.hookvip.wxtablet)** - Enables the tablet interface and features in the WeChat mobile app. `Proprietary` `[LSP]`
 - **[Wren](https://github.com/Xposed-Modules-Repo/top.haif.xposed)** - WeChat feature enhancements for chat and media. `Proprietary` `[LSP]`

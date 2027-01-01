@@ -37,6 +37,7 @@ Find Android file managers, storage tools and partition utilities, including opt
 - **[SD Flasher](https://github.com/theblazehen/sd_flasher)** - Flashes disk images and compressed archives to SD cards from Android. `FOSS`
 - **[StorageFixer](https://github.com/omersusin/StorageFixer)** - Root app, with an optional Xposed module, that repairs the broken `Android/data`, `Android/obb` and `Android/media` directories and appops left by Android 16 QPR1+ on AOSP-based ROMs. `FOSS` `[LSP]`
 - **[StorageRedirect](https://github.com/AcE77505/storage-redirect-module)** - Redirects an app's external storage directories to its own private data directory, bypassing the Android 11+ FUSE forwarding layer. `FOSS` `[LSP]`
+- **[Ventoid](https://github.com/GPLaider/Ventoid)** - Prepares Ventoy-style bootable USB drives over OTG from the phone, offline and without root. `FOSS` | [🌱](https://f-droid.org/packages/com.ventoid.app/)
 
 ## File Managers
 
