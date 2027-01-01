@@ -54,6 +54,7 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 - **[Universal Installer](https://github.com/pass-with-high-score/universal-installer)** - Installs and manages APK packages, including split APKs. `FOSS`
 - **[Update Locker](https://github.com/Xposed-Modules-Repo/ru.mike.updatelocker/)** - Block updates (and auto-updates) selected apps via popular markets including Google Play Market, Huawei AppGallery and Samsung Galaxy Store. `Proprietary`
 - **[Updates Manager Extended](https://github.com/Senliast/xposed-modules/tree/main/Updates_Manager_Extended)** - Allows to block app updates (including automatic updates) for specific apps, no matter from which app store they were installed. `FOSS` `[LSP]`
+- **[VD-Installer](https://github.com/VD171/VD-Installer)** - Installs single, batch and split APKs from a root-manager WebUI, with a Play Protect verifier toggle and install-source spoofing. `FOSS` `[M]` `[K]` `[A]`
 
 > [!TIP]
 >
@@ -84,6 +85,7 @@ Browse Android system tools for System UI and OEM software, boot and startup, pa
 - **[Castro - system info](https://play.google.com/store/apps/details?id=com.itemstudio.castro)** - Shows detailed device information and monitoring tools. `Proprietary`
 - **[Device Info HW](https://play.google.com/store/apps/details?id=ru.andr7e.deviceinfohw)** - A hardware and software information app for Android devices. `Proprietary`
 - **[Infamick Script](https://github.com/Infamousmick/Infamick-script/)** - Provides access to system information and settings. `FOSS` `[M]` `[A]`
+- **[VD-Google](https://github.com/VD171/VD-Google)** - Reads the Google RCS, Wallet, DroidGuard and Play Integrity state stored on the device; requires root. `FOSS` `[M]` `[K]` `[A]`
 
 
 ## System Tweaks
@@ -133,6 +135,7 @@ A built-in Android component that lets apps display web pages or web-based conte
 
 - **[AstraFlow](https://github.com/Xposed-Modules-Repo/com.astraflow.tool)** - Enhances Fluid Cloud with live lyrics, resident capsules and status bar tweaks on ColorOS 16 and realme UI 7. `Proprietary` `[LSP]`
 - **[ColorOS 17 Home Toolkit](https://github.com/brokenstring777/ColorOS17HomeToolkit)** - Fixes third-party launcher swipe gestures on ColorOS 17. `FOSS` `[LSP]`
+- **[ColorOS 5.2 Root Banner Disabler](https://github.com/Naitik4516/coloros-5.2-root-warning-fix)** - Removes the ColorOS 5.2 root-detected status-bar banner and OTA warning by setting `persist.sys.ce.version` at boot; tested on the Oppo A5s. Repository has no license file. `Proprietary` `[M]`
 - **[ColorOS Mod](https://github.com/Xposed-Modules-Repo/com.rikumi.colorosmod)** - Customizes the desktop, Control Center and system interface on ColorOS. `FOSS` `[LSP]`
 - **[ColorOSNotifyIcon](https://github.com/fankes/ColorOSNotifyIcon)** - Normalizes ColorOS notification icons to the stock monochrome specification, including colorful third-party icons that ColorOS 15 and newer force to the app icon. `FOSS` `[LSP]`
 - **[FCMFix ColorOS](https://github.com/ByteJuno/fcmfix-coloros)** - Restores Google FCM push delivery on Chinese ColorOS 16/17 by lifting the background restrictions that block Google services. `FOSS` `[LSP]`
@@ -196,6 +199,7 @@ A built-in Android component that lets apps display web pages or web-based conte
 ### One UI (Samsung)
 
 - **[⭐ KnoxPatch](https://github.com/salvogiangri/KnoxPatch)** - Get Samsung apps/features working again in your rooted Galaxy device. For better experience, please also [read this ↗](https://github.com/salvogiangri/KnoxPatch?tab=readme-ov-file#knoxpatch-enhancer) . `FOSS` `[LSP]`
+- **[Galaxy Settings Tools](https://github.com/OneUI-Mods/GalaxySettingsTools)** - Adds per-app audio control, battery health details and animation scale tuning to Samsung Settings and speeds up its app list and startup. Android 15+ with Vector. `FOSS` `[LSP]`
 - **[One Design](https://github.com/Xposed-Modules-Repo/qyz.onedesign)** - Customizes Samsung One UI themes, system apps and regional settings on Android 16+. `Proprietary` `[LSP]`
 - **[One UI X](https://github.com/SoClear/OneUIX)** - Removes restrictions and customizes the status bar, Quick Settings and native apps on Samsung's One UI. `FOSS` `[LSP]`
 - **[OneLab](https://github.com/pigerzhu/OneLab)** - One UI feature extensions and foldable app adaptations for Samsung devices. `FOSS` `[LSP]`

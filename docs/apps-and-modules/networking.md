@@ -41,6 +41,7 @@ Find Android VPN and proxy modules, network diagnostics, Wi-Fi and mobile-data t
 - **[Network Scanner](https://github.com/usamaiqb/network-scanner)** - Discovers local-network devices, open ports and device types; Shizuku or root optionally adds MAC addresses. `FOSS` | [🌱](https://f-droid.org/packages/com.networkscanner.app/) | [▶️](https://play.google.com/store/apps/details?id=com.networkscanner.app)
 - **[Network Utilities](https://play.google.com/store/apps/details?id=com.myprog.netutils)** - Provides network diagnostic tools. `Proprietary`
 - **[TCP Optimiser Module](https://github.com/fatalcoder524/TCP_Optimiser_Module)** - Changes TCP congestion algorithms based on the active connection. `FOSS` `[M]` `[K]` `[A]`
+- **[VD-dropbear](https://github.com/VD171/VD-dropbear)** - Runs a configurable Dropbear SSH server on the phone from a WebUI, with sftp-server, scp and rsync bundled. `FOSS` `[M]` `[K]` `[A]`
 
 ## VPN & Proxy
 
